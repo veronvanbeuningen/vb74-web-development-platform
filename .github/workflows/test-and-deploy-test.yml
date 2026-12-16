@@ -102,4 +102,5 @@ jobs:
         if: ${{ vars.TEST_BASE_URL != '' }}
         env:
           BASE_URL: ${{ vars.TEST_BASE_URL }}
+          EXPECTED_MARKER: TESTOMGEVING
         run: bash scripts/smoke-test.sh
