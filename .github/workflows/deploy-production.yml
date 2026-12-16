@@ -28,15 +28,16 @@ jobs:
           run-id: ${{ inputs.source_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: release/
-      - name: Deploy to production using FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Deploy to production using SFTP
+        uses: wangyucode/sftp-upload-action@v3
         with:
-          server: ${{ secrets.PROD_FTP_SERVER }}
-          username: ${{ secrets.PROD_FTP_USERNAME }}
-          password: ${{ secrets.PROD_FTP_PASSWORD }}
-          protocol: ftps
-          server-dir: ${{ secrets.PROD_FTP_SERVER_DIR }}
-          local-dir: release/
+          host: ${{ secrets.PROD_SFTP_HOST }}
+          port: ${{ secrets.PROD_SFTP_PORT || '22' }}
+          username: ${{ secrets.PROD_SFTP_USERNAME }}
+          password: ${{ secrets.PROD_SFTP_PASSWORD }}
+          localDir: release/
+          remoteDir: ${{ secrets.PROD_SFTP_REMOTE_DIR }}
+          removeExtraFilesOnServer: false
       - name: Production smoke test
         if: ${{ vars.PROD_BASE_URL != '' }}
         env:

@@ -1,17 +1,36 @@
 # Webreus hosting setup
 
-- FTP host: `ftp.vb74.nl`
-- TEST URL: `http://test.vb74.nl` (enable HTTPS before production-like acceptance)
-- TEST remote directory: hosting subfolder `test`; confirm the exact absolute remote path in Webreus.
-- PHP version: owner reports 8.6; confirm exact availability/support with Webreus. Runner PHP version must be aligned separately.
+## Target details
+- SFTP host: `ftp.vb74.nl` (use the host name supplied for this account)
+- SFTP port: `22` unless Webreus specifies another port.
+- TEST URL: `http://test.vb74.nl`
+- The SFTP login opens in the account's main directory. The TEST document root is the `test` subfolder directly below it. Set `TEST_SFTP_REMOTE_DIR=test` (relative to the SFTP starting directory). Confirm the path with a harmless test upload before relying on it.
+- Hosting PHP runtime: owner reports PHP 8.6. Confirm the selected version in the Webreus control panel.
 
-## GitHub Environments
-Create `test` and `production`. Add required reviewers to `production`.
+## GitHub Environments and secrets
+Create environment `test` and add:
+- `TEST_SFTP_HOST=ftp.vb74.nl`
+- `TEST_SFTP_PORT=22`
+- `TEST_SFTP_USERNAME`
+- `TEST_SFTP_PASSWORD`
+- `TEST_SFTP_REMOTE_DIR=test`
 
-TEST secrets: `TEST_FTP_SERVER`, `TEST_FTP_USERNAME`, `TEST_FTP_PASSWORD`, `TEST_FTP_SERVER_DIR`.
+Create environment `production` and enable required reviewers. Add:
+- `PROD_SFTP_HOST`
+- `PROD_SFTP_PORT=22`
+- `PROD_SFTP_USERNAME`
+- `PROD_SFTP_PASSWORD`
+- `PROD_SFTP_REMOTE_DIR` (actual production document root, not the TEST folder)
 
-PRODUCTION secrets: `PROD_FTP_SERVER`, `PROD_FTP_USERNAME`, `PROD_FTP_PASSWORD`, `PROD_FTP_SERVER_DIR`.
+Set environment variables:
+- TEST: `TEST_BASE_URL=http://test.vb74.nl`
+- Production: `PROD_BASE_URL` to the actual production URL.
 
-Environment variables: `TEST_BASE_URL` and `PROD_BASE_URL`.
+## Credential hygiene
+The SFTP password was pasted into a chat. Treat it as compromised: change it in the Webreus portal before use, then store the replacement only in GitHub Environment Secrets. Never put it in repository files, issues, or workflow YAML.
 
-Use FTPS if Webreus supports it. If only plain FTP is available, ask Webreus for a secure deployment option before sending credentials through GitHub Actions. The FTP password previously pasted into chat must be rotated immediately; do not reuse it.
+## Deployment safety
+The workflows use SFTP over SSH (port 22) and do not delete extra files on the server. First deployment must be checked to confirm the remote path is the intended test subfolder. Production remains a separate manually triggered workflow protected by required reviewers.
+
+## WordPress
+This starter deploys files only. It does not back up or migrate databases. Before WordPress production deployment, protect environment-specific `wp-config.php`, uploads and database content, and implement host-specific database backups/migrations.
