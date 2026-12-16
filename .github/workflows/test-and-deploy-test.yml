@@ -67,6 +67,36 @@ jobs:
           local-dir: release/
           server-dir: ${{ secrets.TEST_FTPS_REMOTE_DIR }}/
           dangerous-clean-slate: false
+      - name: Remove obsolete TEST index.html
+        env:
+          FTPS_HOST: ${{ secrets.TEST_FTPS_HOST }}
+          FTPS_USERNAME: ${{ secrets.TEST_FTPS_USERNAME }}
+          FTPS_PASSWORD: ${{ secrets.TEST_FTPS_PASSWORD }}
+          FTPS_REMOTE_DIR: ${{ secrets.TEST_FTPS_REMOTE_DIR }}
+        run: |
+          python3 - <<'PY'
+          import ftplib
+          import os
+
+          ftp = ftplib.FTP_TLS()
+          ftp.connect(os.environ["FTPS_HOST"], 21, timeout=30)
+          ftp.auth()
+          ftp.login(os.environ["FTPS_USERNAME"], os.environ["FTPS_PASSWORD"])
+          ftp.prot_p()
+          ftp.cwd(os.environ["FTPS_REMOTE_DIR"])
+          try:
+              ftp.delete("index.html")
+              print("Removed obsolete index.html from TEST document root.")
+          except ftplib.error_perm as exc:
+              if not str(exc).startswith("550"):
+                  raise
+              print("No obsolete index.html found; nothing to remove.")
+          finally:
+              try:
+                  ftp.quit()
+              except Exception:
+                  ftp.close()
+          PY
       - name: Smoke test TEST
         if: ${{ vars.TEST_BASE_URL != '' }}
         env:
