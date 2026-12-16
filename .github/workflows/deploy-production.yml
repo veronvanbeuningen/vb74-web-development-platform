@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - uses: actions/checkout@v4
       - name: Download exact TEST artifact
         uses: actions/download-artifact@v4
         with:
@@ -43,4 +44,5 @@ jobs:
         if: ${{ vars.PROD_BASE_URL != '' }}
         env:
           BASE_URL: ${{ vars.PROD_BASE_URL }}
+          EXPECTED_MARKER: PRODUCTIEOMGEVING
         run: bash scripts/smoke-test.sh
