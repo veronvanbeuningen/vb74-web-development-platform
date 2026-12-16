@@ -1,0 +1,44 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Actions run ID for the accepted TEST deployment
+        required: true
+        type: string
+      source_sha:
+        description: Exact commit SHA accepted on TEST
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Download exact TEST artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: website-release-${{ inputs.source_sha }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release/
+      - name: Deploy to production using FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.PROD_FTP_SERVER }}
+          username: ${{ secrets.PROD_FTP_USERNAME }}
+          password: ${{ secrets.PROD_FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ secrets.PROD_FTP_SERVER_DIR }}
+          local-dir: release/
+      - name: Production smoke test
+        if: ${{ vars.PROD_BASE_URL != '' }}
+        env:
+          BASE_URL: ${{ vars.PROD_BASE_URL }}
+        run: bash scripts/smoke-test.sh
