@@ -1,6 +1,14 @@
 <?php
 declare(strict_types=1);
 
+$host = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? 'localhost')[0]);
+$isProduction = $host === 'productie.vb74.nl';
+$environment = $isProduction ? 'PRODUCTIE' : 'TEST';
+$environmentLabel = $environment . 'OMGEVING';
+$pageTitle = 'VB74 Web Development Platform – ' . $environment;
+$description = $isProduction
+    ? 'De productieomgeving van het VB74 Web Development Platform is bereikbaar.'
+    : 'De testwebsite is bereikbaar. Deze pagina bevestigt dat de PHP-applicatie via de Webreus-testomgeving wordt uitgevoerd.';
 $phpVersion = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
 $release = htmlspecialchars(getenv('GITHUB_SHA') ?: 'local', ENT_QUOTES, 'UTF-8');
 ?><!doctype html>
@@ -9,7 +17,7 @@ $release = htmlspecialchars(getenv('GITHUB_SHA') ?: 'local', ENT_QUOTES, 'UTF-8'
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>VB74 Web Development Platform – TEST</title>
+  <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; background:#f3f6fb; color:#172033; }
     * { box-sizing:border-box; }
@@ -26,13 +34,13 @@ $release = htmlspecialchars(getenv('GITHUB_SHA') ?: 'local', ENT_QUOTES, 'UTF-8'
 </head>
 <body>
 <main>
-  <span class="tag">TESTOMGEVING</span>
+  <span class="tag"><?= htmlspecialchars($environmentLabel, ENT_QUOTES, 'UTF-8') ?></span>
   <h1>VB74 Web Development Platform</h1>
-  <p>De testwebsite is bereikbaar. Deze pagina bevestigt dat de PHP-applicatie via de Webreus-testomgeving wordt uitgevoerd.</p>
+  <p><?= htmlspecialchars($description, ENT_QUOTES, 'UTF-8') ?></p>
   <dl>
     <dt>Webserverstatus</dt><dd class="ok">Online</dd>
     <dt>PHP-runtime</dt><dd><?= htmlspecialchars($phpVersion, ENT_QUOTES, 'UTF-8') ?></dd>
-    <dt>Omgeving</dt><dd>TEST</dd>
+    <dt>Omgeving</dt><dd><?= htmlspecialchars($environment, ENT_QUOTES, 'UTF-8') ?></dd>
   </dl>
   <footer>VB74 · Release <?= $release ?></footer>
 </main>
