@@ -55,16 +55,17 @@ jobs:
         with:
           name: website-release-${{ github.sha }}
           path: release/
-      - name: Deploy to TEST using SFTP
-        uses: wangyucode/sftp-upload-action@v3
+      - name: Deploy to TEST using explicit FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          host: ${{ secrets.TEST_SFTP_HOST }}
-          port: ${{ secrets.TEST_SFTP_PORT || '22' }}
+          server: ${{ secrets.TEST_SFTP_HOST }}
           username: ${{ secrets.TEST_SFTP_USERNAME }}
           password: ${{ secrets.TEST_SFTP_PASSWORD }}
-          localDir: release/
-          remoteDir: ${{ secrets.TEST_SFTP_REMOTE_DIR }}
-          removeExtraFilesOnServer: false
+          port: 21
+          protocol: ftps
+          local-dir: release/
+          server-dir: ${{ secrets.TEST_SFTP_REMOTE_DIR }}/
+          dangerous-clean-slate: false
       - name: Smoke test TEST
         if: ${{ vars.TEST_BASE_URL != '' }}
         env:
