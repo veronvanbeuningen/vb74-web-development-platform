@@ -58,13 +58,13 @@ jobs:
       - name: Deploy to TEST using explicit FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.TEST_SFTP_HOST }}
-          username: ${{ secrets.TEST_SFTP_USERNAME }}
-          password: ${{ secrets.TEST_SFTP_PASSWORD }}
+          server: ${{ secrets.TEST_FTPS_HOST }}
+          username: ${{ secrets.TEST_FTPS_USERNAME }}
+          password: ${{ secrets.TEST_FTPS_PASSWORD }}
           port: 21
           protocol: ftps
           local-dir: release/
-          server-dir: ${{ secrets.TEST_SFTP_REMOTE_DIR }}/
+          server-dir: ${{ secrets.TEST_FTPS_REMOTE_DIR }}/
           dangerous-clean-slate: false
       - name: Smoke test TEST
         if: ${{ vars.TEST_BASE_URL != '' }}
