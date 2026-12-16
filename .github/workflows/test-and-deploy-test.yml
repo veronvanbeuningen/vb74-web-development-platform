@@ -1,0 +1,71 @@
+name: Test and deploy TEST
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-deploy
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Setup PHP for PHP projects
+        if: ${{ vars.APP_TYPE == 'php' || vars.APP_TYPE == 'wordpress' }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: Install root Node dependencies when present
+        run: |
+          if [ -f package-lock.json ]; then npm ci
+          elif [ -f package.json ]; then npm install
+          fi
+      - name: Run project checks
+        env:
+          APP_TYPE: ${{ vars.APP_TYPE || 'static' }}
+          TEST_COMMAND: ${{ vars.TEST_COMMAND }}
+        run: bash scripts/test.sh
+      - name: Package immutable release
+        env:
+          APP_TYPE: ${{ vars.APP_TYPE || 'static' }}
+        run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-release-${{ github.sha }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy-test:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-release-${{ github.sha }}
+          path: release/
+      - name: Deploy to TEST using FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.TEST_FTP_SERVER }}
+          username: ${{ secrets.TEST_FTP_USERNAME }}
+          password: ${{ secrets.TEST_FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ secrets.TEST_FTP_SERVER_DIR }}
+          local-dir: release/
+      - name: Smoke test TEST
+        if: ${{ vars.TEST_BASE_URL != '' }}
+        env:
+          BASE_URL: ${{ vars.TEST_BASE_URL }}
+        run: bash scripts/smoke-test.sh
