@@ -1,48 +1,28 @@
 <?php
 declare(strict_types=1);
-
-$host = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? 'localhost')[0]);
-$isProduction = $host === 'productie.vb74.nl';
-$environment = $isProduction ? 'PRODUCTIE' : 'TEST';
-$environmentLabel = $environment . 'OMGEVING';
-$pageTitle = 'VB74 Web Development Platform – ' . $environment;
-$description = $isProduction
-    ? 'De productieomgeving van het VB74 Web Development Platform is bereikbaar.'
-    : 'De testwebsite is bereikbaar. Deze pagina bevestigt dat de PHP-applicatie via de Webreus-testomgeving wordt uitgevoerd.';
-$phpVersion = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
-$release = htmlspecialchars(getenv('GITHUB_SHA') ?: 'local', ENT_QUOTES, 'UTF-8');
-?><!doctype html>
-<html lang="nl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; background:#f3f6fb; color:#172033; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; }
-    main { width:min(680px,100%); background:white; border:1px solid #dce4ef; border-radius:18px; padding:clamp(24px,5vw,44px); box-shadow:0 18px 50px #18345a12; }
-    .tag { display:inline-block; padding:6px 11px; border-radius:99px; background:#e8f2ff; color:#1554a0; font-size:12px; font-weight:700; letter-spacing:.06em; }
-    h1 { margin:18px 0 8px; font-size:clamp(28px,5vw,40px); letter-spacing:-.03em; }
-    p { color:#526078; line-height:1.65; }
-    dl { display:grid; grid-template-columns:1fr auto; gap:12px; border-top:1px solid #e8edf4; margin-top:28px; padding-top:20px; }
-    dt { color:#526078; } dd { margin:0; font-weight:650; font-variant-numeric:tabular-nums; }
-    .ok { color:#167447; }
-    footer { margin-top:28px; font-size:12px; color:#77849a; overflow-wrap:anywhere; }
-  </style>
-</head>
-<body>
-<main>
-  <span class="tag"><?= htmlspecialchars($environmentLabel, ENT_QUOTES, 'UTF-8') ?></span>
-  <h1>VB74 Web Development Platform</h1>
-  <p><?= htmlspecialchars($description, ENT_QUOTES, 'UTF-8') ?></p>
-  <dl>
-    <dt>Webserverstatus</dt><dd class="ok">Online</dd>
-    <dt>PHP-runtime</dt><dd><?= htmlspecialchars($phpVersion, ENT_QUOTES, 'UTF-8') ?></dd>
-    <dt>Omgeving</dt><dd><?= htmlspecialchars($environment, ENT_QUOTES, 'UTF-8') ?></dd>
-  </dl>
-  <footer>VB74 · Release <?= $release ?></footer>
-</main>
-</body>
-</html>
+require_once __DIR__ . '/app/bootstrap.php';
+$path=trim(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/','/');
+$opmaat=$path==='opmaat'||str_starts_with($path,'opmaat/');
+$env=(strtolower(explode(':',$_SERVER['HTTP_HOST']??'')[0])==='productie.vb74.nl')?'PRODUCTIE':'TEST';
+$site=$opmaat?[
+'name'=>'Muziekschool OPMAAT','eyebrow'=>'Muziek leren · Samen muziek maken','title'=>'Geef jouw muzikale talent de ruimte.',
+'intro'=>'Muziekonderwijs voor jong en oud. Ontdek het aanbod, maak kennis met docenten en zet jouw eerste stap op weg naar muziek.',
+'image'=>'https://www.muziekschoolopmaat.nl/media/random/foto13.jpg','accent'=>'#824c8c','soft'=>'#f5eef6',
+'nav'=>[['Aanbod','#aanbod'],['Lesgeld','#lesgeld'],['Docenten','#docenten'],['Locaties','#locaties'],['Inschrijven','#inschrijven']],
+'cards'=>[['Muziekles voor ieder talent','OPMAAT biedt mogelijkheden voor verschillende leeftijden en niveaus. Van een eerste kennismaking tot het verder ontwikkelen van muzikale vaardigheden.'],['HaFaBra en instrumentlessen','Ontdek de mogelijkheden voor harmonie, fanfare en brassband, en bekijk welk instrument bij jou past.'],['Samenwerking met verenigingen','OPMAAT is een zelfstandige stichting die samenwerkt met aangesloten muziekverenigingen.']]
+]:[
+'name'=>'Muziekvereniging Eendracht','eyebrow'=>'Afferden · Sinds 1908','title'=>'Samen muziek maken. Samen beleven.',
+'intro'=>'Welkom bij Eendracht Afferden. Een vereniging waar muziek, plezier, ontwikkeling en verbondenheid samenkomen.',
+'image'=>'https://www.eendrachtafferden.nl/media/randomfotos/DSC_4408.JPG','accent'=>'#174b86','soft'=>'#edf4fb',
+'nav'=>[['De vereniging','#over'],['Orkesten','#orkesten'],['Agenda','#agenda'],['Nieuws','#nieuws'],['Muziekles','#opmaat']],
+'cards'=>[['Een vereniging met muziek in het hart','Eendracht brengt mensen samen door muziek. Van concerten en optredens tot repetities en activiteiten in Afferden.'],['Voor iedere muzikant','Ontdek de mogelijkheden om mee te spelen, een instrument te leren of betrokken te zijn bij onze vereniging.'],['Muziekopleiding OPMAAT','Voor muziekonderwijs werkt Eendracht samen met Stichting Muziekschool OPMAAT. OPMAAT heeft een eigen website, identiteit en administratie.']]
+];
+function h(string $s):string{return htmlspecialchars($s,ENT_QUOTES,'UTF-8');}
+?><!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="<?=h($site['intro'])?>"><meta name="theme-color" content="<?=h($site['accent'])?>"><title><?=h($site['name'])?></title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/site.css"><style>:root{--accent:<?=h($site['accent'])?>;--soft:<?=h($site['soft'])?>}</style></head>
+<body class="<?=$opmaat?'brand-opmaat':'brand-eendracht'?>">
+<header class="site-header"><a class="brand" href="<?=$opmaat?'/opmaat':'/'?>"><span class="brand-mark">♪</span><span><?=h($site['name'])?><small><?=$opmaat?'Zelfstandige stichting':'Muziekvereniging Afferden'?></small></span></a><nav class="desktop-nav"><?php foreach($site['nav'] as [$label,$href]):?><a href="<?=h($href)?>"><?=h($label)?></a><?php endforeach;?></nav><a class="nav-cta" href="<?=$opmaat?'#inschrijven':'#agenda'?>"><?=$opmaat?'Inschrijven':'Bekijk agenda'?></a></header>
+<main><section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i><?=h($site['eyebrow'])?></span><h1><?=h($site['title'])?></h1><p class="lead"><?=h($site['intro'])?></p><div class="hero-actions"><a class="button button-primary" href="<?=$opmaat?'#aanbod':'#over'?>"><?=$opmaat?'Ontdek het lesaanbod':'Ontdek Eendracht'?> <b>→</b></a><a class="button button-quiet" href="<?=$opmaat?'#inschrijven':'#agenda'?>"><?=$opmaat?'Inschrijven':'Bekijk de agenda'?></a></div><div class="hero-note">♫ <span><?=h($site['name'])?></span></div></div><div class="hero-visual"><div class="photo-frame"><img src="<?=h($site['image'])?>" alt="Muziek en muzikanten" onerror="this.style.display='none';this.parentElement.classList.add('photo-fallback')"><span class="photo-caption"><?=$opmaat?'Muziekonderwijs voor iedereen':'Samen muziek maken in Afferden'?></span></div><div class="floating-note">♪</div></div></section>
+<section class="intro-strip" id="over"><div><span class="section-kicker"><?=$opmaat?'ONTDEK OPMAAT':'ONTDEK EENDRACHT'?></span><h2><?=$opmaat?'Muziek maakt ruimte voor groei.':'Meer dan samen muziek maken.'?></h2></div><p><?=$opmaat?'Persoonlijke aandacht, plezier in leren en samen musiceren vormen de basis.':'Een actieve vereniging met aandacht voor muziek, mensen en de gemeenschap.'?></p></section>
+<section class="feature-grid" id="<?=$opmaat?'aanbod':'orkesten'?>"><?php foreach($site['cards'] as $i=>$card):?><article class="feature-card"><span class="feature-number">0<?=$i+1?></span><div class="feature-symbol"><?=['♫','♪','♬'][$i]?></div><h3><?=h($card[0])?></h3><p><?=h($card[1])?></p><a href="<?=$opmaat?'#inschrijven':'#agenda'?>">Meer informatie →</a></article><?php endforeach;?></section>
+<?php if($opmaat):?><section class="info-grid"><article id="lesgeld"><span class="section-kicker">PRAKTISCHE INFORMATIE</span><h2>Heldere informatie voor leerlingen en ouders.</h2><p>Lesgeld, lesvoorwaarden, locaties en het actuele lesaanbod worden onderdeel van het OPMAAT-beheer. We controleren de actuele inhoud voordat publicatie plaatsvindt.</p></article><article id="docenten"><span class="section-kicker">ONS TEAM</span><h2>Maak kennis met de docenten.</h2><p>Een overzicht van docenten, instrumenten en contactmogelijkheden volgt na verificatie van de actuele gegevens.</p></article></section><section class="opmaat-banner" id="inschrijven"><div><span class="section-kicker">ZET DE EERSTE STAP</span><h2>Benieuwd welke opleiding bij je past?</h2><p>De inschrijvingsmodule wordt gekoppeld aan de leerlingenadministratie.</p></div><a class="button button-light" href="mailto:info@muziekschoolopmaat.nl">Neem contact op →</a></section><section class="agenda-preview" id="locaties"><div><span class="section-kicker">WAAR VIND JE ONS?</span><h2>Leslocaties en verenigingen</h2><p>Locaties en aangesloten verenigingen worden straks centraal beheerd.</p></div><div class="agenda-placeholder">♫<strong>Locatieoverzicht volgt</strong><small>Beheerbaar vanuit OPMAAT</small></div></section><?php else:?><section class="opmaat-banner" id="opmaat"><div><span class="section-kicker">MUZIEKONDERWIJS</span><h2>Start jouw muzikale avontuur bij OPMAAT.</h2><p>De muziekschool heeft een eigen identiteit en verzorgt muziekopleidingen voor aangesloten verenigingen.</p></div><a class="button button-light" href="/opmaat">Naar Muziekschool OPMAAT →</a></section><section class="agenda-preview" id="agenda"><div><span class="section-kicker">SAMEN OP PAD</span><h2>Binnenkort op de agenda</h2><p>Concerten, optredens en activiteiten krijgen straks een plek in de gezamenlijke agenda.</p></div><div class="agenda-placeholder">♫<strong>Agenda volgt</strong><small>Beheerbaar vanuit Eendracht Digitaal</small></div></section><?php endif;?></main>
+<footer class="site-footer"><strong><?=h($site['name'])?></strong><p><?=$opmaat?'Zelfstandige stichting voor muziekonderwijs':'Muziekvereniging Eendracht Afferden'?></p><div class="footer-links"><?php if($opmaat):?><a href="/">Muziekvereniging Eendracht</a><?php else:?><a href="/opmaat">Muziekschool OPMAAT</a><?php endif;?><a href="mailto:<?=$opmaat?'info@muziekschoolopmaat.nl':'info@eendrachtafferden.nl'?>">Contact</a></div><small>© <?=date('Y')?> · <?=h($site['name'])?> · <?=$env?>omgeving · <?=h(getenv('GITHUB_SHA')?:'development')?></small></footer></body></html>
