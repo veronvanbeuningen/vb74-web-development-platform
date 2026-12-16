@@ -3,7 +3,7 @@
 ## Target details
 - FTP host: `ftp.vb74.nl`
 - TEST URL: `http://test.vb74.nl`
-- TEST remote directory: the hosting subfolder named `test`. Confirm the exact absolute remote path in the Webreus panel or FTP client before enabling deployment.
+- FTP starts in the account's main directory. The TEST document root is the `test` subfolder directly below it. Configure `TEST_FTP_SERVER_DIR` as `/test/` (verify the exact path in the FTP client before the first deployment).
 - Hosting PHP runtime: owner reports PHP 8.6. The GitHub validation runner is configured for PHP 8.6 as well; confirm the hosting control panel's selected version.
 
 ## GitHub Environments and secrets
