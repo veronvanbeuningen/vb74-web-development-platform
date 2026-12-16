@@ -1,7 +1,14 @@
-# VB74 Web Development Platform
+# Eendracht Digitaal
 
-Reusable platform for static, PHP, WordPress and modern web applications on existing hosting.
+Modular PHP application foundation for Muziekvereniging Eendracht Afferden and Stichting Muziekschool OPMAAT.
 
-TEST deployment is automatic after successful checks on `develop`. Production is manual and protected by a required GitHub Environment reviewer. Production must deploy the same artifact tested on TEST.
+- Eendracht public site: `/` (blue association identity).
+- OPMAAT public site: `/opmaat` (independent foundation identity).
+- Shared technical platform with organization-scoped data and roles.
+- MySQL/MariaDB schema and PDO bootstrap.
+- TEST deploys automatically from `develop`; production remains a separate protected manual deployment.
 
-See `docs/` for setup and operating instructions. Never store hosting passwords in Git; use GitHub Environment Secrets. Prefer FTPS/SFTP over plain FTP.
+See [the foundation setup guide](docs/eendracht-digitaal-foundation.md) before configuring databases or deploying.
+
+## Important
+The first delivery is a public-site and database foundation, not a finished administration system. Login, administration screens, API endpoints, form processing and actual database connection settings are not yet enabled. Do not enter real personal data until those features and access controls have been implemented and reviewed.

@@ -1,6 +1,15 @@
 Options -Indexes
 DirectoryIndex index.php index.html
 
-<FilesMatch "^(\.env|composer\.(json|lock)|package(-lock)?\.json)$">
+# Internal PHP code, migrations and private files must never be served.
+RewriteEngine On
+RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
+
+<FilesMatch "^(\.env|\.env\..*|composer\.(json|lock)|package(-lock)?\.json|.*\.sql|.*\.log)$">
   Require all denied
 </FilesMatch>
+
+# Prevent PHP execution in future public upload folders.
+<IfModule mod_rewrite.c>
+  RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
+</IfModule>
