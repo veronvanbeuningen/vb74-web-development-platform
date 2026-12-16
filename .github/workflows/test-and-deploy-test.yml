@@ -17,27 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Setup PHP for PHP projects
-        if: ${{ vars.APP_TYPE == 'php' || vars.APP_TYPE == 'wordpress' }}
-        uses: shivammathur/setup-php@v2
+      - uses: actions/setup-php@v2
         with:
           php-version: '8.6'
-      - name: Install root Node dependencies when present
-        run: |
-          if [ -f package-lock.json ]; then npm ci
-          elif [ -f package.json ]; then npm install
-          fi
-      - name: Run project checks
+      - name: Run PHP syntax and project checks
         env:
-          APP_TYPE: ${{ vars.APP_TYPE || 'static' }}
+          APP_TYPE: ${{ vars.APP_TYPE || 'php' }}
           TEST_COMMAND: ${{ vars.TEST_COMMAND }}
         run: bash scripts/test.sh
       - name: Package immutable release
         env:
-          APP_TYPE: ${{ vars.APP_TYPE || 'static' }}
+          APP_TYPE: ${{ vars.APP_TYPE || 'php' }}
         run: bash scripts/package.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -76,9 +66,7 @@ jobs:
           FTPS_REMOTE_DIR: ${{ secrets.TEST_FTPS_REMOTE_DIR }}
         run: |
           python3 - <<'PY'
-          import ftplib
-          import os
-
+          import ftplib, os
           ftp = ftplib.FTP_TLS()
           ftp.connect(os.environ["FTPS_HOST"], 21, timeout=30)
           ftp.auth()
@@ -89,14 +77,11 @@ jobs:
               ftp.delete("index.html")
               print("Removed obsolete index.html from TEST document root.")
           except ftplib.error_perm as exc:
-              if not str(exc).startswith("550"):
-                  raise
-              print("No obsolete index.html found; nothing to remove.")
+              if not str(exc).startswith("550"): raise
+              print("No obsolete index.html found.")
           finally:
-              try:
-                  ftp.quit()
-              except Exception:
-                  ftp.close()
+              try: ftp.quit()
+              except Exception: ftp.close()
           PY
       - name: Smoke test TEST
         if: ${{ vars.TEST_BASE_URL != '' }}
