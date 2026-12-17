@@ -13,3 +13,10 @@ RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
 <IfModule mod_rewrite.c>
   RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
 </IfModule>
+
+# Route application pages (for example /opmaat) through the front controller.
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [L]
+</IfModule>
