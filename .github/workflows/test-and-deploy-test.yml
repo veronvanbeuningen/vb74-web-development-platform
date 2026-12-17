@@ -93,16 +93,8 @@ jobs:
               try: ftp.quit()
               except Exception: ftp.close()
           PY
-      - name: Deploy to TEST using SFTP
-        uses: wangyucode/sftp-upload-action@v3
-        with:
-          host: ${{ secrets.TEST_SFTP_HOST }}
-          port: ${{ secrets.TEST_SFTP_PORT || '22' }}
-          username: ${{ secrets.TEST_SFTP_USERNAME }}
-          password: ${{ secrets.TEST_SFTP_PASSWORD }}
-          localDir: release/
-          remoteDir: ${{ secrets.TEST_SFTP_REMOTE_DIR }}
-          removeExtraFilesOnServer: false
+      # SFTP upload is intentionally omitted: TEST is deployed via FTPS above.
+      # This avoids a failing duplicate transfer when SFTP credentials are not configured.
       - name: Smoke test TEST
         if: ${{ vars.TEST_BASE_URL != '' }}
         env:
