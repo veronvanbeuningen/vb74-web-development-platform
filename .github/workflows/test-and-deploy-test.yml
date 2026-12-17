@@ -108,15 +108,34 @@ jobs:
           ftp.prot_p()
 
           try:
-              ftp.cwd(os.environ["FTPS_REMOTE_DIR"].rstrip("/"))
-              ftp.cwd("..")
-              try:
-                  ftp.mkd("private-config")
-              except ftplib.error_perm as exc:
-                  if not str(exc).startswith("550"):
-                      raise
-              ftp.cwd("private-config")
+              remote_dir = os.environ["FTPS_REMOTE_DIR"].rstrip("/")
+              ftp.cwd(remote_dir)
+              print(f"Deployment directory: {ftp.pwd()}")
 
+              # The private config directory must be a sibling of the public
+              # document root, not a subdirectory inside it.
+              ftp.cwd("..")
+              parent_dir = ftp.pwd()
+              print(f"Private config parent: {parent_dir}")
+
+              try:
+                  ftp.cwd("private-config")
+                  print("Using existing private-config directory.")
+              except ftplib.error_perm as cwd_error:
+                  try:
+                      ftp.mkd("private-config")
+                      print("Created private-config directory.")
+                      ftp.cwd("private-config")
+                  except ftplib.error_perm as mkdir_error:
+                      raise RuntimeError(
+                          f"Cannot access or create private-config under "
+                          f"{parent_dir}. CWD error: {cwd_error}; "
+                          f"MKD error: {mkdir_error}. Check the Webreus FTP "
+                          f"account's start directory and write permissions, "
+                          f"and verify TEST_FTPS_REMOTE_DIR."
+                      ) from mkdir_error
+
+              print(f"Writing config files in: {ftp.pwd()}")
               configs = {
                   "test.php": """<?php
           return [
