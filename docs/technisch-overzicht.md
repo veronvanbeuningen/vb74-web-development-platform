@@ -101,3 +101,12 @@ Voer migraties eerst uit op TEST. PRODUCTIE alleen na expliciete releasegoedkeur
 
 ## Documentatiebeheer
 Werk dit document, README en de pagina **Techniek & documentatie** bij wanneer tools, architectuur, database, routes, rollen, functionaliteit of releaseproces veranderen. Vermeld in iedere feature-PR welke documentatie is bijgewerkt en welke tests daadwerkelijk zijn uitgevoerd.
+
+
+## Facebook-nieuws
+- Publieke route: `/nieuws`; de homepage toont de drie meest recente berichten.
+- Integratie via Meta Graph API met server-side `FACEBOOK_PAGE_ID` en `FACEBOOK_PAGE_ACCESS_TOKEN` in de beschermde omgevingsconfiguratie.
+- Opslag en synchronisatiestatus via migratie 007 (`facebook_news_posts`, `facebook_news_sync_state`).
+- Synchronisatie via `site/cron/facebook-news-sync.php` (CLI), bedoeld voor een uurlijkse hosting-cronjob.
+- Beheer via `/beheer?module=nieuws`: handmatig synchroniseren en berichten verbergen/tonen.
+- Zie `docs/facebook-news.md` voor installatie en operationele inrichting.
