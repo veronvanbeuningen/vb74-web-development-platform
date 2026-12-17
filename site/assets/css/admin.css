@@ -1,0 +1,66 @@
+:root{font-family:"DM Sans",Arial,sans-serif;color:#17283d;background:#f3f6f9}*{box-sizing:border-box}body{margin:0}header{height:76px;background:#fff;border-bottom:1px solid #e4eaf0;display:flex;align-items:center;gap:22px;padding:0 clamp(18px,4vw,60px)}header>a{display:flex;flex-direction:column;text-decoration:none;color:#17324b;font-size:17px}header small{font-size:11px;color:#718096;font-weight:500}header>span{margin-left:auto;color:#607086;font-size:13px}header form{margin:0}button{border:0;border-radius:9px;padding:11px 16px;background:#174b86;color:white;font-weight:700;cursor:pointer}input,select{width:100%;padding:11px 12px;border:1px solid #d5dee8;border-radius:8px;background:#fff;color:#17283d;font:inherit}label{display:flex;flex-direction:column;gap:6px;color:#526278;font-size:13px;font-weight:600}.layout{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:calc(100vh - 76px)}nav{background:#17324b;padding:28px 16px;display:flex;flex-direction:column;gap:7px}nav a{padding:12px 14px;border-radius:9px;color:#e5edf5;text-decoration:none;font-size:14px}nav a:hover{background:#ffffff18}main{padding:clamp(22px,4vw,48px);min-width:0}h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.04em;margin:0 0 24px;color:#17324b}h2{font-size:19px;margin:0 0 18px;color:#17324b}.panel{background:#fff;border:1px solid #e1e8ef;border-radius:15px;padding:22px;margin:0 0 22px;box-shadow:0 8px 26px #18345a08}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.grid button{align-self:end}.inline{display:flex;gap:6px;min-width:460px}.inline input,.inline select{min-width:90px;padding:7px}.inline button{padding:8px}.panel{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e8edf2;vertical-align:middle}th{color:#607086;font-size:11px;text-transform:uppercase;letter-spacing:.05em}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.tiles a{padding:25px;border:1px solid #e1e8ef;border-radius:15px;background:#fff;text-decoration:none;color:#17324b;display:flex;flex-direction:column;gap:10px}.tiles span{color:#718096;font-size:13px}.login{max-width:430px;margin:9vh auto;background:white;border:1px solid #e1e8ef;border-radius:18px;padding:30px;box-shadow:0 18px 50px #18345a12}.login h1{margin-bottom:8px}.login p{color:#718096;line-height:1.6}.login form{display:grid;gap:16px;margin-top:24px}.login button{margin-top:5px}.flash{margin:18px auto 0;max-width:900px;padding:12px 18px;background:#e8f3ec;color:#24633d;border-radius:9px}@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:1fr 1fr}}@media(max-width:650px){header{padding:0 14px}.layout{grid-template-columns:1fr}nav{padding:10px;display:flex;flex-direction:row;overflow-x:auto}nav a{white-space:nowrap}main{padding:18px}.grid,.tiles{grid-template-columns:1fr}.inline{min-width:440px}.panel{padding:16px}}
+
+/* Consistente Eendracht-stijl voor beheer en documentatie */
+.page-intro{max-width:900px;color:#607086;line-height:1.7;margin:-12px 0 26px}
+nav a[aria-current="page"]{background:#ffffff24;color:#fff;font-weight:700}
+.wiki-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.wiki-toc{position:sticky;top:18px;display:flex;flex-direction:column;gap:5px;padding:18px}
+.wiki-toc strong{color:#17324b;margin:0 0 8px}
+.wiki-toc a{padding:8px 10px;border-radius:8px;color:#526278;text-decoration:none;font-size:13px}
+.wiki-toc a:hover{background:#edf3f8;color:#174b86}
+.wiki-content{min-width:0}
+.wiki-section{scroll-margin-top:18px;padding:clamp(18px,2.4vw,28px)}
+.wiki-section p,.wiki-section li{color:#526278;line-height:1.75;font-size:14px}
+.wiki-section ul,.wiki-section ol{padding-left:22px}
+.wiki-section li{margin:5px 0}
+.wiki-section h3{font-size:15px;color:#17324b;margin:22px 0 8px}
+.wiki-section h2{margin-bottom:14px}
+.wiki-section a{color:#174b86;font-weight:600}
+.wiki-section code{background:#f0f4f8;border-radius:5px;padding:2px 5px;color:#294a69}
+.eyebrow{display:block;color:#4777a4;font-size:10px;font-weight:800;letter-spacing:.12em;margin-bottom:8px}
+.wiki-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 4px}
+.wiki-facts>div{background:#f5f8fb;border:1px solid #e6edf3;border-radius:11px;padding:15px;display:flex;flex-direction:column;gap:7px}
+.wiki-facts strong{color:#17324b;font-size:14px}
+.wiki-facts span{color:#607086;font-size:12px;line-height:1.6}
+.wiki-table-wrap{overflow-x:auto}
+.wiki-table-wrap table{min-width:560px}
+@media(max-width:900px){.wiki-layout{grid-template-columns:1fr}.wiki-toc{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wiki-toc strong{grid-column:1/-1}.wiki-facts{grid-template-columns:1fr}}
+@media(max-width:650px){.wiki-toc{grid-template-columns:1fr 1fr;gap:3px;padding:14px}.wiki-toc a{font-size:12px;padding:8px}.wiki-section{padding:17px}}
+
+
+/* Eendracht huisstijl voor alle beheerpagina's */
+body{font-family:"DM Sans",Arial,sans-serif;background:#f3f6f8;color:#17283d}
+.admin-header{height:88px;padding:0 clamp(22px,6vw,88px);display:flex;align-items:center;gap:24px;background:#fff;border-bottom:1px solid #e1e8ee}
+.admin-brand{display:flex;align-items:center;gap:18px;min-width:0;color:#17283d;text-decoration:none}
+.admin-brand img{display:block;width:clamp(170px,18vw,220px);height:64px;object-fit:contain;object-position:left center;flex:0 0 auto}
+.admin-brand span{display:flex;flex-direction:column;gap:4px}
+.admin-brand strong{font:800 16px Manrope,"DM Sans",Arial,sans-serif;letter-spacing:-.03em;color:#142d46}
+.admin-brand small{font:500 11px "DM Sans",Arial,sans-serif;color:#718096}
+.admin-user{margin-left:auto;color:#607086;font-size:12px}
+.admin-header form{margin:0}
+.admin-header button{border-radius:999px;background:#15558d;padding:11px 19px}
+.layout{min-height:calc(100vh - 88px);grid-template-columns:250px minmax(0,1fr)}
+.layout>nav{background:#142b43;padding:30px 18px}
+.layout>nav a{border-radius:8px;padding:13px 15px;font-size:13px}
+.layout>nav a:hover,.layout>nav a[aria-current="page"]{background:#ffffff20}
+.layout>main{padding:clamp(26px,4vw,58px);max-width:1600px}
+h1,h2,.tiles strong{font-family:Manrope,"DM Sans",Arial,sans-serif}
+h1{color:#142d46;font-size:clamp(30px,4vw,42px);letter-spacing:-.05em}
+h2{color:#17324b;font-size:20px;letter-spacing:-.025em}
+.panel,.tiles a{border:1px solid #e1e8ee;border-radius:8px 8px 26px 8px;box-shadow:0 16px 40px #1735530b}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.tiles a{padding:25px;min-height:150px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.tiles a:hover{transform:translateY(-3px);border-color:#b8cbdc;box-shadow:0 20px 42px #17355312}
+.tiles strong{font-size:17px;color:#142d46}
+.tiles span{font-size:13px;line-height:1.6;color:#607086}
+.tiles .wiki-tile{background:#edf4f8;border-color:#c9d9e5}
+.tiles .wiki-tile em{font-style:normal;color:#15558d;font-size:12px;font-weight:800;margin-top:auto}
+.login{border-radius:8px 8px 28px 8px;max-width:460px;padding:38px}
+.login-logo{display:block;width:min(100%,245px);height:78px;object-fit:contain;object-position:left center;margin-bottom:20px}
+.login-eyebrow{display:block;color:#4777a4;font-size:10px;font-weight:800;letter-spacing:.14em;margin-bottom:8px}
+.login h1{margin-bottom:8px}
+button{background:#15558d}
+button:hover{background:#124675}
+.page-intro{font-size:14px}
+@media(max-width:900px){.admin-header{height:auto;min-height:80px;padding:12px 18px;flex-wrap:wrap}.admin-brand img{width:160px;height:54px}.admin-user{margin-left:auto}.layout{grid-template-columns:1fr;min-height:calc(100vh - 80px)}.layout>nav{padding:10px;display:flex;flex-direction:row;overflow-x:auto}.layout>nav a{white-space:nowrap}.layout>main{padding:22px}}
+@media(max-width:580px){.admin-header{gap:10px}.admin-brand{gap:8px}.admin-brand img{width:128px;height:46px}.admin-brand strong{font-size:13px}.admin-brand small{font-size:10px}.admin-user{font-size:10px}.admin-header button{padding:9px 12px;font-size:11px}.login{margin:5vh auto;padding:25px}}

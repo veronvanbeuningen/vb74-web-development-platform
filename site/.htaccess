@@ -14,12 +14,21 @@ RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
   RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
 </IfModule>
 
-# Route application pages (for example /opmaat) through the front controller.
+# Eendracht Digitaal routes.
+RewriteRule ^privacyverklaring/?$ privacyverklaring.php [L,QSA]
+RewriteRule ^gegevensverwijderen/?$ - [G,L]
+RewriteRule ^beheer/?$ admin/index.php [L,QSA]
+RewriteRule ^bestellen/?$ /kaarten [R=301,L]
+RewriteRule ^kaarten/?$ shop/index.php [L,QSA]
+RewriteRule ^acties/?$ shop/index.php [L,QSA]
+RewriteRule ^account-activeren/?$ account-activeren.php [L,QSA]
+RewriteRule ^wachtwoord-vergeten/?$ wachtwoord-vergeten.php [L,QSA]
+RewriteRule ^wachtwoord-resetten/?$ wachtwoord-resetten.php [L,QSA]
+RewriteRule ^beheer/mailinstellingen/?$ admin/mail-settings.php [L,QSA]
+
+# Route application pages through the front controller.
 <IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.php [L]
 </IfModule>
-<FilesMatch "^(\.env|composer\.(json|lock)|package(-lock)?\.json)$">
-  Require all denied
-</FilesMatch>

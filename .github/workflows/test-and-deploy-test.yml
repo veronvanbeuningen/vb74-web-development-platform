@@ -17,16 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.6'
-      - name: Run PHP syntax and project checks
-          node-version: 22
-      - name: Setup PHP for PHP projects
-        if: ${{ vars.APP_TYPE == 'php' || vars.APP_TYPE == 'wordpress' }}
+      - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.6'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Install root Node dependencies when present
         run: |
           if [ -f package-lock.json ]; then npm ci
@@ -95,23 +93,8 @@ jobs:
               try: ftp.quit()
               except Exception: ftp.close()
           PY
-      - name: Deploy to TEST using SFTP
-        uses: wangyucode/sftp-upload-action@v3
-        with:
-          host: ${{ secrets.TEST_SFTP_HOST }}
-          port: ${{ secrets.TEST_SFTP_PORT || '22' }}
-          username: ${{ secrets.TEST_SFTP_USERNAME }}
-          password: ${{ secrets.TEST_SFTP_PASSWORD }}
-          localDir: release/
-          remoteDir: ${{ secrets.TEST_SFTP_REMOTE_DIR }}
-          removeExtraFilesOnServer: false
-      - name: Smoke test TEST
-        if: ${{ vars.TEST_BASE_URL != '' }}
-        env:
-          BASE_URL: ${{ vars.TEST_BASE_URL }}
-          EXPECTED_MARKER: TESTOMGEVING
-        run: bash scripts/smoke-test.sh
-
+      # SFTP upload is intentionally omitted: TEST is deployed via FTPS above.
+      # This avoids a failing duplicate transfer when SFTP credentials are not configured.
       - name: Create protected database config files if missing
         env:
           FTPS_HOST: ${{ secrets.TEST_FTPS_HOST }}
@@ -130,8 +113,6 @@ jobs:
           ftp.prot_p()
 
           try:
-              # Stay inside the FTP user's assigned document-root directory.
-              # Webreus FTP users may be restricted to this directory.
               ftp.cwd(os.environ["FTPS_REMOTE_DIR"].rstrip("/"))
               print(f"Website directory: {ftp.pwd()}")
 
@@ -177,3 +158,8 @@ jobs:
               except Exception:
                   ftp.close()
           PY
+      - name: Smoke test TEST (required)
+        env:
+          BASE_URL: http://test.vb74.nl
+          EXPECTED_MARKER: TESTOMGEVING
+        run: bash scripts/smoke-test.sh
