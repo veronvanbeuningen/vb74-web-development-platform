@@ -20,7 +20,7 @@ $me=$_SESSION['admin_user']??null;
 if($_SERVER['REQUEST_METHOD']==='POST'){
  check_csrf();$action=(string)($_POST['action']??'');
  if($action==='login'){
-  $u=one($db,"SELECT u.id,u.email,u.password_hash,u.status,GROUP_CONCAT(DISTINCT r.code) AS role_codes FROM users u JOIN organization_user_roles our ON our.user_id=u.id JOIN roles r ON r.id=our.role_id WHERE u.email=? AND our.organization_id=? GROUP BY u.id LIMIT 1",[trim((string)($_POST['email']??'')),$orgId]);
+  $u=one($db,"SELECT u.id,u.email,u.password_hash,u.status,GROUP_CONCAT(DISTINCT r.code) AS role_codes FROM users u JOIN organization_user_roles our ON our.user_id=u.id JOIN roles r ON r.id=our.role_id WHERE u.email=? AND our.organization_id=? AND r.code IN ('platform_admin','organization_admin','board','membership_admin','finance','music_manager') GROUP BY u.id LIMIT 1",[trim((string)($_POST['email']??'')),$orgId]);
   if($u&&$u['status']==='active'&&password_verify((string)($_POST['password']??''),$u['password_hash'])){
    session_regenerate_id(true);$_SESSION['admin_user']=['id'=>(int)$u['id'],'email'=>$u['email'],'roles'=>explode(',',(string)$u['role_codes'])];
    $db->prepare("UPDATE users SET last_login_at=NOW() WHERE id=?")->execute([$u['id']]);go();
