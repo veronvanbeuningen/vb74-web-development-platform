@@ -90,7 +90,7 @@ jobs:
           EXPECTED_MARKER: TESTOMGEVING
         run: bash scripts/smoke-test.sh
 
-      - name: Create private database config files if missing
+      - name: Create protected database config files if missing
         env:
           FTPS_HOST: ${{ secrets.TEST_FTPS_HOST }}
           FTPS_USERNAME: ${{ secrets.TEST_FTPS_USERNAME }}
@@ -108,14 +108,18 @@ jobs:
           ftp.prot_p()
 
           try:
+              # Stay inside the FTP user's assigned document-root directory.
+              # Webreus FTP users may be restricted to this directory.
               ftp.cwd(os.environ["FTPS_REMOTE_DIR"].rstrip("/"))
-              ftp.cwd("..")
+              print(f"Website directory: {ftp.pwd()}")
+
               try:
-                  ftp.mkd("private-config")
-              except ftplib.error_perm as exc:
-                  if not str(exc).startswith("550"):
-                      raise
-              ftp.cwd("private-config")
+                  ftp.cwd("config")
+                  print("Using existing config directory.")
+              except ftplib.error_perm:
+                  ftp.mkd("config")
+                  ftp.cwd("config")
+                  print("Created config directory inside website directory.")
 
               configs = {
                   "test.php": """<?php
