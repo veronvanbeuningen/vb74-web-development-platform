@@ -18,6 +18,8 @@ RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
 RewriteRule ^beheer/?$ admin/index.php [L,QSA]
 RewriteRule ^bestellen/?$ shop/index.php [L,QSA]
 RewriteRule ^account-activeren/?$ account-activeren.php [L,QSA]
+RewriteRule ^wachtwoord-vergeten/?$ wachtwoord-vergeten.php [L,QSA]
+RewriteRule ^wachtwoord-resetten/?$ wachtwoord-resetten.php [L,QSA]
 
 # Route application pages through the front controller.
 <IfModule mod_rewrite.c>
