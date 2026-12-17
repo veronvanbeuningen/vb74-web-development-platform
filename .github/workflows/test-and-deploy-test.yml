@@ -17,8 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: shivammathur/setup-php@v2
         with:
+          php-version: '8.6'
+      - name: Run PHP syntax and project checks
           node-version: 22
       - name: Setup PHP for PHP projects
         if: ${{ vars.APP_TYPE == 'php' || vars.APP_TYPE == 'wordpress' }}
@@ -32,18 +34,19 @@ jobs:
           fi
       - name: Run project checks
         env:
-          APP_TYPE: ${{ vars.APP_TYPE || 'static' }}
+          APP_TYPE: ${{ vars.APP_TYPE || 'php' }}
           TEST_COMMAND: ${{ vars.TEST_COMMAND }}
         run: bash scripts/test.sh
       - name: Package immutable release
         env:
-          APP_TYPE: ${{ vars.APP_TYPE || 'static' }}
+          APP_TYPE: ${{ vars.APP_TYPE || 'php' }}
         run: bash scripts/package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: website-release-${{ github.sha }}
           path: release/
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 30
 
   deploy-test:
@@ -51,10 +54,47 @@ jobs:
     runs-on: ubuntu-latest
     environment: test
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: website-release-${{ github.sha }}
           path: release/
+      - name: Deploy to TEST using explicit FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.TEST_FTPS_HOST }}
+          username: ${{ secrets.TEST_FTPS_USERNAME }}
+          password: ${{ secrets.TEST_FTPS_PASSWORD }}
+          port: 21
+          protocol: ftps
+          local-dir: release/
+          server-dir: ${{ secrets.TEST_FTPS_REMOTE_DIR }}/
+          dangerous-clean-slate: false
+      - name: Remove obsolete TEST index.html
+        env:
+          FTPS_HOST: ${{ secrets.TEST_FTPS_HOST }}
+          FTPS_USERNAME: ${{ secrets.TEST_FTPS_USERNAME }}
+          FTPS_PASSWORD: ${{ secrets.TEST_FTPS_PASSWORD }}
+          FTPS_REMOTE_DIR: ${{ secrets.TEST_FTPS_REMOTE_DIR }}
+        run: |
+          python3 - <<'PY'
+          import ftplib, os
+          ftp = ftplib.FTP_TLS()
+          ftp.connect(os.environ["FTPS_HOST"], 21, timeout=30)
+          ftp.auth()
+          ftp.login(os.environ["FTPS_USERNAME"], os.environ["FTPS_PASSWORD"])
+          ftp.prot_p()
+          ftp.cwd(os.environ["FTPS_REMOTE_DIR"])
+          try:
+              ftp.delete("index.html")
+              print("Removed obsolete TEST index.html.")
+          except ftplib.error_perm as exc:
+              if not str(exc).startswith("550"): raise
+              print("No obsolete index.html found.")
+          finally:
+              try: ftp.quit()
+              except Exception: ftp.close()
+          PY
       - name: Deploy to TEST using SFTP
         uses: wangyucode/sftp-upload-action@v3
         with:
@@ -69,4 +109,71 @@ jobs:
         if: ${{ vars.TEST_BASE_URL != '' }}
         env:
           BASE_URL: ${{ vars.TEST_BASE_URL }}
+          EXPECTED_MARKER: TESTOMGEVING
         run: bash scripts/smoke-test.sh
+
+      - name: Create protected database config files if missing
+        env:
+          FTPS_HOST: ${{ secrets.TEST_FTPS_HOST }}
+          FTPS_USERNAME: ${{ secrets.TEST_FTPS_USERNAME }}
+          FTPS_PASSWORD: ${{ secrets.TEST_FTPS_PASSWORD }}
+          FTPS_REMOTE_DIR: ${{ secrets.TEST_FTPS_REMOTE_DIR }}
+        run: |
+          python3 - <<'PY'
+          import ftplib, os
+          from io import BytesIO
+
+          ftp = ftplib.FTP_TLS()
+          ftp.connect(os.environ["FTPS_HOST"], 21, timeout=30)
+          ftp.auth()
+          ftp.login(os.environ["FTPS_USERNAME"], os.environ["FTPS_PASSWORD"])
+          ftp.prot_p()
+
+          try:
+              # Stay inside the FTP user's assigned document-root directory.
+              # Webreus FTP users may be restricted to this directory.
+              ftp.cwd(os.environ["FTPS_REMOTE_DIR"].rstrip("/"))
+              print(f"Website directory: {ftp.pwd()}")
+
+              try:
+                  ftp.cwd("config")
+                  print("Using existing config directory.")
+              except ftplib.error_perm:
+                  ftp.mkd("config")
+                  ftp.cwd("config")
+                  print("Created config directory inside website directory.")
+
+              configs = {
+                  "test.php": """<?php
+          return [
+              'DB_HOST' => 'localhost',
+              'DB_NAME' => 'c27433_eendracht_test',
+              'DB_USER' => 'c27433_eendracht_test',
+              'DB_PASSWORD' => 'CHANGE_ME_TEST_DATABASE_PASSWORD',
+              'APP_TIMEZONE' => 'Europe/Amsterdam',
+          ];
+          """,
+                  "productie.php": """<?php
+          return [
+              'DB_HOST' => 'localhost',
+              'DB_NAME' => 'c27433_eendracht_prod',
+              'DB_USER' => 'c27433_eendracht_prod',
+              'DB_PASSWORD' => 'CHANGE_ME_PRODUCTION_DATABASE_PASSWORD',
+              'APP_TIMEZONE' => 'Europe/Amsterdam',
+          ];
+          """,
+              }
+
+              existing = set(ftp.nlst())
+              for filename, body in configs.items():
+                  if filename in existing:
+                      print(f"Preserved existing {filename}; no overwrite.")
+                      continue
+                  ftp.storbinary("STOR " + filename, BytesIO(body.encode("utf-8")))
+                  print(f"Created {filename} with password placeholder.")
+          finally:
+              try:
+                  ftp.quit()
+              except Exception:
+                  ftp.close()
+          PY

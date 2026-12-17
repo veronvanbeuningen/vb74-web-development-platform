@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - uses: actions/checkout@v4
       - name: Download exact TEST artifact
         uses: actions/download-artifact@v4
         with:
@@ -28,18 +29,20 @@ jobs:
           run-id: ${{ inputs.source_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: release/
-      - name: Deploy to production using SFTP
-        uses: wangyucode/sftp-upload-action@v3
+      - name: Deploy to production using explicit FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          host: ${{ secrets.PROD_SFTP_HOST }}
-          port: ${{ secrets.PROD_SFTP_PORT || '22' }}
-          username: ${{ secrets.PROD_SFTP_USERNAME }}
-          password: ${{ secrets.PROD_SFTP_PASSWORD }}
-          localDir: release/
-          remoteDir: ${{ secrets.PROD_SFTP_REMOTE_DIR }}
-          removeExtraFilesOnServer: false
+          server: ${{ secrets.PROD_FTPS_HOST }}
+          username: ${{ secrets.PROD_FTPS_USERNAME }}
+          password: ${{ secrets.PROD_FTPS_PASSWORD }}
+          port: 21
+          protocol: ftps
+          local-dir: release/
+          server-dir: ${{ secrets.PROD_FTPS_REMOTE_DIR }}/
+          dangerous-clean-slate: false
       - name: Production smoke test
         if: ${{ vars.PROD_BASE_URL != '' }}
         env:
           BASE_URL: ${{ vars.PROD_BASE_URL }}
+          EXPECTED_MARKER: PRODUCTIEOMGEVING
         run: bash scripts/smoke-test.sh
