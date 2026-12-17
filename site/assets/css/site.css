@@ -53,3 +53,37 @@
 .news-preview p{color:var(--muted);line-height:1.8;font-size:14px}
 @media(max-width:1050px){.site-header{grid-template-columns:1fr auto;row-gap:8px;height:auto;min-height:88px;padding-top:14px;padding-bottom:14px}.desktop-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-wrap:wrap;gap:4px 24px}.nav-cta{grid-column:2;grid-row:1}.desktop-nav>a,.nav-dropdown>summary{min-height:38px}}
 @media(max-width:580px){.site-header{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.brand{font-size:13px}.brand small{font-size:9px}.desktop-nav{gap:2px 15px}.desktop-nav>a,.nav-dropdown>summary{font-size:11px;min-height:34px}.news-preview{grid-template-columns:1fr;gap:12px;padding-top:45px;padding-bottom:45px}}
+
+
+/* Eendracht: professioneel podiumgevoel met warme verenigingsuitstraling */
+.brand-eendracht{--accent:#15558d;--soft:#eef4f8}
+.brand-eendracht .site-header{background:#fff}
+.brand-eendracht .hero{max-width:1440px;padding-top:clamp(58px,7vw,96px);padding-bottom:92px}
+.brand-eendracht .hero h1{max-width:720px;color:#142d46}
+.brand-eendracht .photo-frame{border-radius:8px 8px 90px 8px;box-shadow:0 26px 65px #122b451c}
+.brand-eendracht .floating-note{border-radius:50%;background:#f4f7fa}
+.brand-eendracht .intro-strip{background:#f3f6f8}
+.brand-eendracht .feature-card{border-radius:8px 8px 28px 8px;transition:transform .2s,box-shadow .2s}
+.brand-eendracht .feature-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px #17355312}
+.media-section{padding:76px clamp(22px,8vw,116px) 88px;background:#142b43;color:#fff}
+.media-heading{max-width:700px;margin-bottom:32px}
+.media-heading h2,.sponsors-section h2{font:800 clamp(30px,4vw,48px)/1.1 Manrope,sans-serif;letter-spacing:-.05em;margin:13px 0}
+.media-heading p,.sponsors-section p{color:#c4d0dc;line-height:1.8;font-size:15px;max-width:620px}
+.media-section .section-kicker{color:#a9c7df}
+.media-tiles{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px}
+.media-tile{min-height:230px;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;text-decoration:none;color:#fff;border:1px solid #ffffff30;background:linear-gradient(145deg,#2c5272,#1a354e);border-radius:8px 8px 34px 8px;transition:transform .2s,background .2s}
+.media-tile-large{min-height:300px;background:linear-gradient(145deg,#42627a,#1a354e)}
+.media-tile:hover{transform:translateY(-4px);background:linear-gradient(145deg,#37658d,#1a354e)}
+.media-tile span{font-size:10px;letter-spacing:.14em;color:#c5d8e8;font-weight:800}
+.media-tile strong{font:700 21px/1.2 Manrope,sans-serif;max-width:280px}
+.sponsors-section{padding:76px clamp(22px,8vw,116px);display:grid;grid-template-columns:1fr .8fr;gap:9%;align-items:center;background:#f3f6f8}
+.sponsors-section .section-kicker{color:var(--accent)}
+.sponsors-section h2{color:#172e45;max-width:570px}
+.sponsors-section p{color:#607086}
+.sponsor-panel{padding:30px;background:#fff;border:1px solid #e1e8ee;border-radius:8px 8px 30px 8px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px #1735530c}
+.sponsor-panel strong{font:700 21px Manrope,sans-serif;color:#172e45}
+.sponsor-panel span{font-size:14px;line-height:1.7;color:#607086}
+.sponsor-panel a,.text-link{color:var(--accent);font-size:13px;font-weight:800;text-decoration:none;margin-top:8px}
+.news-preview .text-link{display:inline-block}
+@media(max-width:800px){.media-tiles{grid-template-columns:1fr 1fr}.media-tile-large{grid-column:1/-1}.sponsors-section{grid-template-columns:1fr;gap:22px}}
+@media(max-width:520px){.media-tiles{grid-template-columns:1fr}.media-tile-large{grid-column:auto;min-height:220px}.media-tile{min-height:190px}.media-section,.sponsors-section{padding-top:52px;padding-bottom:58px}}
