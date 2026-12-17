@@ -276,11 +276,15 @@ $module=(string)($_GET['module']??'dashboard');$flash=$_SESSION['flash']??'';uns
 <section class="panel wiki-section" id="onderhoud"><span class="eyebrow">12 · DOCUMENTATIE</span><h2>Onderhoud & wijzigingen</h2><p>Deze wiki is het functionele en operationele naslagwerk. Het technisch detaildocument staat in de repository. Houd beide actueel wanneer een module, route, rol, databasekolom, hostinginstelling of releaseproces verandert.</p><ul><li>Leg nieuwe functionaliteit vast onder Functionaliteiten en Inrichting.</li><li>Werk rollen en routes bij als toegang of navigatie verandert.</li><li>Vermeld nieuwe migraties en expliciet of ze automatisch of handmatig worden uitgevoerd.</li><li>Documenteer alleen versies die aantoonbaar zijn vastgesteld; noteer onbekende versies als nog te verifiëren.</li><li>Neem bij iedere pull request op welke documentatie is aangepast en welke tests daadwerkelijk zijn uitgevoerd.</li></ul><p><a href="https://github.com/veronvanbeuningen/vb74-web-development-platform/blob/develop/docs/website-wiki.md" target="_blank" rel="noopener">Volledige wiki in GitHub</a> · <a href="https://github.com/veronvanbeuningen/vb74-web-development-platform/blob/develop/docs/technisch-overzicht.md" target="_blank" rel="noopener">Technisch overzicht</a></p></section>
 </div></div>
 <?php elseif($module==='nieuws'):?><?php if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Geen toegang.');}
-$newsState=one($db,'SELECT last_synced_at,last_error FROM facebook_news_sync_state WHERE organization_id=?',[$orgId]);
-$newsItems=rows($db,'SELECT id,message,published_at,permalink_url,is_hidden FROM facebook_news_posts WHERE organization_id=? ORDER BY published_at DESC LIMIT 100',[$orgId]);
+$newsTableMissing=false;
+try {
+ $newsState=one($db,'SELECT last_synced_at,last_error FROM facebook_news_sync_state WHERE organization_id=?',[$orgId]);
+ $newsItems=rows($db,'SELECT id,message,published_at,permalink_url,is_hidden FROM facebook_news_posts WHERE organization_id=? ORDER BY published_at DESC LIMIT 100',[$orgId]);
+} catch(Throwable $e) { $newsState=null; $newsItems=[]; $newsTableMissing=true; }
 ?>
 <h1>Facebook-nieuws</h1>
 <p class="page-intro">Beheer de automatische nieuwsberichten van de Facebook-pagina Muziekvereniging Eendracht Afferden.</p>
+<?php if($newsTableMissing):?><section class="panel"><h2>Database nog niet ingericht</h2><p>Voer eerst migratie <code>007_facebook_news.sql</code> uit op de TEST-database. Daarna kun je de Facebook-koppeling synchroniseren.</p></section><?php endif;?>
 <section class="panel">
 <h2>Facebook-koppeling</h2>
 <p><strong>Page ID:</strong> <?=e((string)app_setting('FACEBOOK_PAGE_ID','Niet ingesteld'))?></p>
