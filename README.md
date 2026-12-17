@@ -19,11 +19,12 @@ Eendracht Digitaal is een maatwerk PHP-applicatie voor Muziekvereniging Eendrach
 ## Documentatie
 - [Technisch overzicht en beheerafspraken](docs/technisch-overzicht.md)
 - [Hosting-, configuratie- en databasebasis](docs/eendracht-digitaal-foundation.md)
-
-De beheeromgeving bevat daarnaast een pagina **Techniek & documentatie** met de actuele samenvatting.
+- [Design system en verplichte UI-guardrails](docs/design-system.md)
 
 ## Werkwijze
-Werk altijd in een feature-branch. Werk bij iedere wijziging ook de technische documentatie en de beheerpagina bij als architectuur, tools, database, branches, deployments of functionaliteit veranderen. Test wijzigingen eerst op TEST. Gebruik nooit productiegegevens in ontwikkel- of testomgevingen.
+Werk altijd in een feature-branch. Volg voor alle UI-wijzigingen verplicht de repository-instructies in [AGENTS.md](AGENTS.md) en de [design system-guardrails](docs/design-system.md). De startpagina is de visuele referentie; gedeelde navigatie, typografie, kleuren, contentbreedte, buitenmarges, spacing en responsive gedrag moeten sitebreed consistent blijven. Een afwijking vereist een expliciete opdracht of aantoonbare functionele reden en moet worden gedocumenteerd.
+
+Werk bij iedere wijziging ook de technische documentatie en de beheerpagina bij als architectuur, tools, database, branches, deployments of functionaliteit veranderen. Test wijzigingen eerst op TEST. Gebruik nooit productiegegevens in ontwikkel- of testomgevingen.
 
 ## Veiligheid
 Zet geen wachtwoorden, SMTP-geheimen, API-sleutels of persoonsgegevens in Git. Databaseconfiguratie staat in afgeschermde configuratiebestanden op de server. Gebruik afzonderlijke TEST- en PRODUCTIE-databases en -gebruikers.
