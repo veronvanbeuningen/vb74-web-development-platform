@@ -1,14 +1,29 @@
 # Eendracht Digitaal
 
-Modular PHP application foundation for Muziekvereniging Eendracht Afferden and Stichting Muziekschool OPMAAT.
+Eendracht Digitaal is een maatwerk PHP-applicatie voor Muziekvereniging Eendracht Afferden. De repository bevat ook de gedeelde basis voor een tweede organisatiedomein (Muziekschool OPMAAT).
 
-- Eendracht public site: `/` (blue association identity).
-- OPMAAT public site: `/opmaat` (independent foundation identity).
-- Shared technical platform with organization-scoped data and roles.
-- MySQL/MariaDB schema and PDO bootstrap.
-- TEST deploys automatically from `develop`; production remains a separate protected manual deployment.
+## Omgevingen en releases
+- **TEST:** `http://test.vb74.nl`; integratieomgeving, gekoppeld aan de Git-branch `develop`.
+- **PRODUCTIE:** `http://productie.vb74.nl`; afzonderlijke omgeving en database. Productie wordt apart en handmatig vrijgegeven.
+- Feature-branches worden via pull requests naar `develop` gebracht. Een merge naar `develop` is de route voor de TEST-release.
+- Productie wordt nooit bijgewerkt zonder expliciete vrijgave.
 
-See [the foundation setup guide](docs/eendracht-digitaal-foundation.md) before configuring databases or deploying.
+## Techniek in het kort
+- PHP 8.2, server-rendered PHP-pagina's.
+- MySQL/MariaDB via PDO en prepared statements.
+- Apache/.htaccess voor routes, toegangsbeperking en beveiliging van interne mappen.
+- GitHub voor broncode, branches, pull requests en Actions.
+- GitHub Actions voor PHP-lint en TEST-deployment; FTP(S)-deploy-instellingen staan als GitHub Secrets.
+- Geen WordPress: dit is een eigen PHP-applicatie.
 
-## Important
-The first delivery is a public-site and database foundation, not a finished administration system. Login, administration screens, API endpoints, form processing and actual database connection settings are not yet enabled. Do not enter real personal data until those features and access controls have been implemented and reviewed.
+## Documentatie
+- [Technisch overzicht en beheerafspraken](docs/technisch-overzicht.md)
+- [Hosting-, configuratie- en databasebasis](docs/eendracht-digitaal-foundation.md)
+
+De beheeromgeving bevat daarnaast een pagina **Techniek & documentatie** met de actuele samenvatting.
+
+## Werkwijze
+Werk altijd in een feature-branch. Werk bij iedere wijziging ook de technische documentatie en de beheerpagina bij als architectuur, tools, database, branches, deployments of functionaliteit veranderen. Test wijzigingen eerst op TEST. Gebruik nooit productiegegevens in ontwikkel- of testomgevingen.
+
+## Veiligheid
+Zet geen wachtwoorden, SMTP-geheimen, API-sleutels of persoonsgegevens in Git. Databaseconfiguratie staat in afgeschermde configuratiebestanden op de server. Gebruik afzonderlijke TEST- en PRODUCTIE-databases en -gebruikers.
