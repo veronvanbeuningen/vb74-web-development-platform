@@ -2,19 +2,17 @@
 declare(strict_types=1);
 
 /**
- * Load private Webreus configuration from the sibling directory:
- * /eendracht/private-config/{test|productie}.php
- *
- * The private-config directory must be outside every public document root.
- * The file returns an array and is never part of the deployment artifact.
+ * Load environment-specific database settings from the protected config
+ * directory inside this site's document root. The directory has its own
+ * .htaccess deny rule and is also blocked by the site's root rewrite rules.
  */
 $hostName = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
 $environment = $hostName === 'productie.vb74.nl' ? 'productie' : 'test';
-$privateConfigFile = dirname(__DIR__, 2) . '/private-config/' . $environment . '.php';
+$configFile = dirname(__DIR__, 2) . '/config/' . $environment . '.php';
 $privateConfig = [];
 
-if (is_file($privateConfigFile)) {
-    $loadedConfig = require $privateConfigFile;
+if (is_file($configFile)) {
+    $loadedConfig = require $configFile;
     if (is_array($loadedConfig)) {
         $privateConfig = $loadedConfig;
     }
