@@ -131,3 +131,25 @@ body.brand-eendracht .feature-grid,
 body.brand-eendracht .vereniging-details,
 body.brand-eendracht .association-next{width:100%;max-width:none;margin-left:0;margin-right:0}
 body.brand-eendracht .opmaat-banner{width:auto}
+
+
+/* Header must span the same full viewport width as the page body */
+body.brand-eendracht>header.site-header{
+  display:grid;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin:0;
+  box-sizing:border-box;
+  justify-self:stretch;
+  align-self:stretch;
+}
+body.brand-eendracht>main{
+  width:100%;
+  max-width:none;
+}
+@media(min-width:1051px){
+  body.brand-eendracht>header.site-header{
+    grid-template-columns:minmax(230px,1fr) auto auto;
+  }
+}
