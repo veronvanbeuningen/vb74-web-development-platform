@@ -5,7 +5,7 @@ require_once __DIR__ . '/app/facebook-news.php';
 $path=trim(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/','/');
 $opmaat=$path==='opmaat'||str_starts_with($path,'opmaat/');
 $newsPosts=[];
-try { $newsDb=app_db(); $newsOrg=$newsDb?->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch(PDO::FETCH_ASSOC); if($newsDb && $newsOrg) $newsPosts=facebook_news_posts($newsDb,(int)$newsOrg['id'],6); } catch(Throwable $ignored) { $newsPosts=[]; }
+try { $newsDb=app_db(); $newsOrg=$newsDb?->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch(PDO::FETCH_ASSOC); if($newsDb && $newsOrg) $newsPosts=facebook_news_posts($newsDb,(int)$newsOrg['id'],$path==='nieuws'?200:6); } catch(Throwable $ignored) { $newsPosts=[]; }
 
 $associationPages = [
  'vereniging/informatie'=>['eyebrow'=>'WELKOM BIJ EENDRACHT','title'=>'Muziek verbindt. Al generaties lang.','intro'=>'In Afferden maken we samen muziek, beleven we mooie momenten en geven we muzikaal talent de ruimte.','body'=>'Muziekvereniging Eendracht is meer dan een orkest. Het is een plek waar mensen elkaar ontmoeten, samen leren en met plezier muziek maken. Van repetities tot concerten en dorpsactiviteiten: we brengen muziek tot leven in Afferden. Of je nu al jaren speelt, wilt beginnen of de vereniging wilt steunen: je bent welkom.','image'=>'/assets/images/Eendracht_Groepsfoto_2008.jpg','alt'=>'Groepsfoto van Muziekvereniging Eendracht uit 2008','tagline'=>'Samen muziek maken sinds 1908'],
