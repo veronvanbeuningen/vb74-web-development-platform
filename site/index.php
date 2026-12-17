@@ -23,7 +23,7 @@ $site=$opmaat?[
 'name'=>'Muziekvereniging Eendracht','eyebrow'=>'Afferden · Sinds 1908','title'=>'Samen muziek maken. Samen beleven.',
 'intro'=>'Welkom bij Eendracht Afferden. Een vereniging waar muziek, plezier, ontwikkeling en verbondenheid samenkomen.',
 'image'=>'/assets/images/Eendracht_Groepsfoto_2008.jpg','accent'=>'#174b86','soft'=>'#edf4fb',
-'nav'=>[['Agenda','/#agenda'],['Nieuws','/#nieuws'],['Media','/#media'],['Sponsors','/#sponsors'],['Bestellen','/bestellen'],['Muziekles','/opmaat']],
+'nav'=>[['Agenda','/#agenda'],['Nieuws','/#nieuws'],['Media','/#media'],['Sponsors','/#sponsors'],['Concertkaarten','/kaarten'],['Acties','/acties'],['Muziekles','/opmaat']],
 'cards'=>[['Een vereniging met muziek in het hart','Eendracht brengt mensen samen door muziek. Van concerten en optredens tot repetities en activiteiten in Afferden.'],['Voor iedere muzikant','Ontdek de mogelijkheden om mee te spelen, een instrument te leren of betrokken te zijn bij onze vereniging.'],['Muziekopleiding OPMAAT','Voor muziekonderwijs werkt Eendracht samen met Stichting Muziekschool OPMAAT. OPMAAT heeft een eigen website, identiteit en administratie.']]
 ];
 function h(string $s):string{return htmlspecialchars($s,ENT_QUOTES,'UTF-8');}
