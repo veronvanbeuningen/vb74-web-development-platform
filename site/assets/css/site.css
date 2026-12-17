@@ -37,3 +37,19 @@
 .association-links a span{color:var(--accent);font-size:17px}
 @media(max-width:900px){.association-hero{grid-template-columns:1fr;gap:36px}.association-photo{height:390px}.association-story{grid-template-columns:1fr;gap:16px}.association-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.association-hero{padding-top:35px;padding-bottom:48px}.back-link{margin-bottom:30px}.association-photo{height:300px;border-radius:22px 22px 70px 22px}.association-story{padding-top:48px;padding-bottom:48px}.association-links{grid-template-columns:1fr}.association-next{padding-top:48px;padding-bottom:55px}}
+
+/* Consistent header alignment and usable navigation */
+.site-header{display:grid;grid-template-columns:minmax(210px,1fr) auto auto;align-items:center;gap:clamp(18px,3vw,42px)}
+.brand{min-width:0;white-space:nowrap}
+.desktop-nav{display:flex;align-items:center;justify-content:center;gap:clamp(18px,2.2vw,32px);min-height:44px}
+.desktop-nav>a,.nav-dropdown>summary{display:flex;align-items:center;min-height:44px;line-height:1;white-space:nowrap}
+.nav-dropdown{align-self:stretch;display:flex;align-items:center}
+.nav-dropdown[open] .dropdown-menu{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+.dropdown-menu{top:calc(100% - 5px);left:0;min-width:220px}
+.dropdown-menu a{display:block;width:100%;text-align:left;white-space:nowrap}
+.nav-cta{justify-self:end;white-space:nowrap}
+.news-preview{padding:60px clamp(22px,10vw,145px);display:grid;grid-template-columns:1fr .8fr;gap:9%;align-items:center;background:#fff}
+.news-preview h2{font-size:clamp(28px,3.4vw,43px);line-height:1.12;margin:12px 0}
+.news-preview p{color:var(--muted);line-height:1.8;font-size:14px}
+@media(max-width:1050px){.site-header{grid-template-columns:1fr auto;row-gap:8px;height:auto;min-height:88px;padding-top:14px;padding-bottom:14px}.desktop-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-wrap:wrap;gap:4px 24px}.nav-cta{grid-column:2;grid-row:1}.desktop-nav>a,.nav-dropdown>summary{min-height:38px}}
+@media(max-width:580px){.site-header{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.brand{font-size:13px}.brand small{font-size:9px}.desktop-nav{gap:2px 15px}.desktop-nav>a,.nav-dropdown>summary{font-size:11px;min-height:34px}.news-preview{grid-template-columns:1fr;gap:12px;padding-top:45px;padding-bottom:45px}}
