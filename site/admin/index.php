@@ -48,7 +48,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $newAccount=false;
    if(!$user){$db->prepare("INSERT INTO users(person_id,email,password_hash,status) VALUES(?,?,?,'invited')")->execute([$personId,$member['email'],password_hash(bin2hex(random_bytes(32)),PASSWORD_DEFAULT)]);$userId=(int)$db->lastInsertId();$newAccount=true;}
    else{$userId=(int)$user['id'];$db->prepare("UPDATE users SET person_id=? WHERE id=?")->execute([$personId,$userId]);}
-   $db->prepare("DELETE our FROM organization_user_roles our JOIN roles r ON r.id=our.role_id WHERE our.organization_id=? AND our.user_id=? AND r.code NOT IN ('platform_admin','organization_admin')")->execute([$orgId,$userId]);
+   if(in_array('platform_admin',$roles,true))$db->prepare("DELETE FROM organization_user_roles WHERE organization_id=? AND user_id=?")->execute([$orgId,$userId]);else $db->prepare("DELETE our FROM organization_user_roles our JOIN roles r ON r.id=our.role_id WHERE our.organization_id=? AND our.user_id=? AND r.code NOT IN ('platform_admin','organization_admin')")->execute([$orgId,$userId]);
    $findRole=$db->prepare("SELECT id FROM roles WHERE code=?");
    $addRole=$db->prepare("INSERT IGNORE INTO organization_user_roles(organization_id,user_id,role_id) VALUES(?,?,?)");
    foreach($selected as $code){$findRole->execute([$code]);$rid=$findRole->fetchColumn();if($rid)$addRole->execute([$orgId,$userId,(int)$rid]);}
