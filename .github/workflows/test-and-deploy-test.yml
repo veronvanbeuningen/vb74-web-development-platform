@@ -125,8 +125,8 @@ jobs:
                   "test.php": """<?php
           return [
               'DB_HOST' => 'localhost',
-              'DB_NAME' => 'c27433_1dr8_test',
-              'DB_USER' => 'c27433_1dr8_test',
+              'DB_NAME' => 'c27433_eendracht_test',
+              'DB_USER' => 'c27433_eendracht_test',
               'DB_PASSWORD' => 'CHANGE_ME_TEST_DATABASE_PASSWORD',
               'APP_TIMEZONE' => 'Europe/Amsterdam',
           ];
@@ -134,8 +134,8 @@ jobs:
                   "productie.php": """<?php
           return [
               'DB_HOST' => 'localhost',
-              'DB_NAME' => 'c27433_1dr8_prod',
-              'DB_USER' => 'c27433_1dr8_prod',
+              'DB_NAME' => 'c27433_eendracht_prod',
+              'DB_USER' => 'c27433_eendracht_prod',
               'DB_PASSWORD' => 'CHANGE_ME_PRODUCTION_DATABASE_PASSWORD',
               'APP_TIMEZONE' => 'Europe/Amsterdam',
           ];
