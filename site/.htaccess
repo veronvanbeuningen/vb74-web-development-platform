@@ -20,6 +20,7 @@ RewriteRule ^bestellen/?$ shop/index.php [L,QSA]
 RewriteRule ^account-activeren/?$ account-activeren.php [L,QSA]
 RewriteRule ^wachtwoord-vergeten/?$ wachtwoord-vergeten.php [L,QSA]
 RewriteRule ^wachtwoord-resetten/?$ wachtwoord-resetten.php [L,QSA]
+RewriteRule ^beheer/mailinstellingen/?$ admin/mail-settings.php [L,QSA]
 
 # Route application pages through the front controller.
 <IfModule mod_rewrite.c>
