@@ -11,11 +11,11 @@ Onderstaande tabel maakt onderscheid tussen de gekozen component en de versie di
 
 | Laag | Exact gekozen oplossing/product | Versie / configuratie aantoonbaar in repository | Opmerking |
 |---|---|---|---|
-| Applicatie | Eigen maatwerkapplicatie in PHP; geen WordPress | PHP **8.2** in de PHP-lintworkflow (shivammathur/setup-php@v2) | Hosting-runtimeversie moet op TEST en PRODUCTIE worden gecontroleerd. |
+| Applicatie | Eigen maatwerkapplicatie in PHP; geen WordPress | PHP **8.6** ingesteld bij WebReus; CI wordt eveneens op PHP 8.6 gezet | Hosting-runtimeversie moet op TEST en PRODUCTIE worden gecontroleerd. |
 | Database | MySQL-compatibele relationele database, InnoDB, utf8mb4 | MySQL/MariaDB-versie niet vastgelegd in code | Exacte serverdistributie en versie op hosting nog verifiëren. |
 | Database-API | PHP PDO met MySQL-driver (pdo_mysql) | Native PHP-extensie; versie volgt PHP-runtime | PDO-emulated prepares uitgeschakeld; foutmodus exception. |
 | Webserver/routing | Apache met .htaccess en rewrite-regels | Apache-versie niet vastgelegd | Exacte webserver en modules op hosting nog verifiëren. |
-| CI | GitHub Actions | actions/checkout@v4; shivammathur/setup-php@v2; PHP 8.2 | Workflow voert php -l uit over PHP-bestanden. |
+| CI | GitHub Actions | actions/checkout@v4; shivammathur/setup-php@v2; PHP 8.6 | Workflow voert php -l uit over PHP-bestanden. |
 | TEST-publicatie | GitHub Actions + FTPS | Exacte workflowbestandsnaam en FTPS-clientversie moeten nog worden bevestigd in de repository-inventaris | FTPS-gegevens uitsluitend via GitHub Secrets. |
 | Broncodebeheer | GitHub repository veronvanbeuningen/vb74-web-development-platform | Git; branches main, develop, feature/*, fix/* | PR's zijn de route naar develop. |
 | Mailtransport | Eigen PHP SMTP-helper (site/app/mailer.php) | SMTP via PHP stream sockets; TLS via STARTTLS of implicit SSL; AES-256-GCM voor opslag SMTP-wachtwoord | SMTP-server/leverancier wordt door beheerder ingesteld. |
@@ -23,8 +23,8 @@ Onderstaande tabel maakt onderscheid tussen de gekozen component en de versie di
 | Front-end | Server-rendered PHP en HTML/CSS | Geen vastgelegde React/Vue/Angular- of buildtoolversie | Browsercode wordt vanuit de PHP-site geleverd. |
 
 ### Versies die nog op de hosting moeten worden vastgesteld
-De repository legt de PHP-versie voor de CI-check vast, maar bewijst niet welke versies op de daadwerkelijke webhosting draaien. Registreer bij de hostingcontrole minimaal:
-- PHP-runtimeversie op TEST en PRODUCTIE, inclusief extensies pdo_mysql, openssl en fileinfo.
+WebReus is door de gebruiker bevestigd als hostingpartij met PHP 8.6 ingesteld. De PHP-versie op de afzonderlijke TEST- en PRODUCTIE-hosts moet nog in het hostingpaneel worden gecontroleerd. Registreer bij de hostingcontrole minimaal:
+- Controleer dat TEST en PRODUCTIE bij WebReus daadwerkelijk PHP 8.6 gebruiken, inclusief extensies pdo_mysql, openssl en fileinfo.
 - MySQL- of MariaDB-productnaam en volledige serverversie.
 - Apache-versie en ingeschakelde modules/rewrite-ondersteuning.
 - Hostingprovider/pakket en beschikbare FTPS-implementatie.
