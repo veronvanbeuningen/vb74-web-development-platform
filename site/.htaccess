@@ -20,3 +20,6 @@ RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.php [L]
 </IfModule>
+<FilesMatch "^(\.env|composer\.(json|lock)|package(-lock)?\.json)$">
+  Require all denied
+</FilesMatch>

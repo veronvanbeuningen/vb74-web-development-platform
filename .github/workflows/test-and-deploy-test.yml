@@ -21,6 +21,18 @@ jobs:
         with:
           php-version: '8.6'
       - name: Run PHP syntax and project checks
+          node-version: 22
+      - name: Setup PHP for PHP projects
+        if: ${{ vars.APP_TYPE == 'php' || vars.APP_TYPE == 'wordpress' }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+      - name: Install root Node dependencies when present
+        run: |
+          if [ -f package-lock.json ]; then npm ci
+          elif [ -f package.json ]; then npm install
+          fi
+      - name: Run project checks
         env:
           APP_TYPE: ${{ vars.APP_TYPE || 'php' }}
           TEST_COMMAND: ${{ vars.TEST_COMMAND }}
@@ -83,6 +95,16 @@ jobs:
               try: ftp.quit()
               except Exception: ftp.close()
           PY
+      - name: Deploy to TEST using SFTP
+        uses: wangyucode/sftp-upload-action@v3
+        with:
+          host: ${{ secrets.TEST_SFTP_HOST }}
+          port: ${{ secrets.TEST_SFTP_PORT || '22' }}
+          username: ${{ secrets.TEST_SFTP_USERNAME }}
+          password: ${{ secrets.TEST_SFTP_PASSWORD }}
+          localDir: release/
+          remoteDir: ${{ secrets.TEST_SFTP_REMOTE_DIR }}
+          removeExtraFilesOnServer: false
       - name: Smoke test TEST
         if: ${{ vars.TEST_BASE_URL != '' }}
         env:
