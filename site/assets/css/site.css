@@ -87,3 +87,21 @@
 .news-preview .text-link{display:inline-block}
 @media(max-width:800px){.media-tiles{grid-template-columns:1fr 1fr}.media-tile-large{grid-column:1/-1}.sponsors-section{grid-template-columns:1fr;gap:22px}}
 @media(max-width:520px){.media-tiles{grid-template-columns:1fr}.media-tile-large{grid-column:auto;min-height:220px}.media-tile{min-height:190px}.media-section,.sponsors-section{padding-top:52px;padding-bottom:58px}}
+
+
+/* Eendracht and DCAP identity assets */
+.brand-eendracht .brand-logo{display:block;width:clamp(150px,17vw,205px);height:58px;object-fit:contain;object-position:left center}
+.brand-eendracht .brand{gap:14px}
+.association-photo-logo{background:#fff;box-shadow:0 24px 70px #122b4510}
+.association-photo-logo img{object-fit:contain;padding:clamp(28px,5vw,70px)}
+.media-tile{position:relative;overflow:hidden}
+.media-tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;transition:transform .35s,opacity .25s}
+.media-tile>span,.media-tile>strong{position:relative;z-index:1}
+.media-history>img{opacity:.55}
+.media-dcap{background:#f7f9fb;color:#17324b}
+.media-dcap>img{object-fit:contain;padding:34px;opacity:.95}
+.media-dcap>span{color:#31516d}
+.media-dcap>strong{color:#17324b}
+.media-dcap:hover{background:#eaf1f6}
+.media-dcap:hover>img{transform:scale(1.04);opacity:1}
+@media(max-width:580px){.brand-eendracht .brand-logo{width:135px;height:48px}}
