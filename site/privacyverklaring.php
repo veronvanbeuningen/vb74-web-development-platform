@@ -42,4 +42,4 @@ function ph(string $value): string { return htmlspecialchars($value, ENT_QUOTES,
 <h2>11. Wijzigingen</h2>
 <p>We kunnen deze privacyverklaring aanpassen wanneer onze dienstverlening, website of wetgeving verandert. De meest recente versie staat altijd op deze pagina. Bij belangrijke wijzigingen informeren we betrokkenen waar dat passend is.</p>
 <div class="legal-nav"><a href="mailto:info@eendrachtafferden.nl?subject=Privacyverzoek">Privacyverzoek indienen</a><a href="/">Terug naar Eendracht</a></div>
-</main><footer class="site-footer"><strong>Muziekvereniging Eendracht Afferden</strong><p>Privacy en gegevensbescherming</p><div class="footer-links"><a href="/gegevensverwijderen">Gegevens verwijderen</a><a href="mailto:info@eendrachtafferden.nl">Contact</a></div><small>© <?=date('Y')?> · Muziekvereniging Eendracht Afferden</small></footer></body></html>
+</main><footer class="site-footer"><strong>Muziekvereniging Eendracht Afferden</strong><p>Privacy en gegevensbescherming</p><div class="footer-links"><a href="mailto:info@eendrachtafferden.nl">Contact</a></div><small>© <?=date('Y')?> · Muziekvereniging Eendracht Afferden</small></footer></body></html>
