@@ -26,3 +26,41 @@ nav a[aria-current="page"]{background:#ffffff24;color:#fff;font-weight:700}
 .wiki-table-wrap table{min-width:560px}
 @media(max-width:900px){.wiki-layout{grid-template-columns:1fr}.wiki-toc{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wiki-toc strong{grid-column:1/-1}.wiki-facts{grid-template-columns:1fr}}
 @media(max-width:650px){.wiki-toc{grid-template-columns:1fr 1fr;gap:3px;padding:14px}.wiki-toc a{font-size:12px;padding:8px}.wiki-section{padding:17px}}
+
+
+/* Eendracht huisstijl voor alle beheerpagina's */
+body{font-family:"DM Sans",Arial,sans-serif;background:#f3f6f8;color:#17283d}
+.admin-header{height:88px;padding:0 clamp(22px,6vw,88px);display:flex;align-items:center;gap:24px;background:#fff;border-bottom:1px solid #e1e8ee}
+.admin-brand{display:flex;align-items:center;gap:18px;min-width:0;color:#17283d;text-decoration:none}
+.admin-brand img{display:block;width:clamp(170px,18vw,220px);height:64px;object-fit:contain;object-position:left center;flex:0 0 auto}
+.admin-brand span{display:flex;flex-direction:column;gap:4px}
+.admin-brand strong{font:800 16px Manrope,"DM Sans",Arial,sans-serif;letter-spacing:-.03em;color:#142d46}
+.admin-brand small{font:500 11px "DM Sans",Arial,sans-serif;color:#718096}
+.admin-user{margin-left:auto;color:#607086;font-size:12px}
+.admin-header form{margin:0}
+.admin-header button{border-radius:999px;background:#15558d;padding:11px 19px}
+.layout{min-height:calc(100vh - 88px);grid-template-columns:250px minmax(0,1fr)}
+.layout>nav{background:#142b43;padding:30px 18px}
+.layout>nav a{border-radius:8px;padding:13px 15px;font-size:13px}
+.layout>nav a:hover,.layout>nav a[aria-current="page"]{background:#ffffff20}
+.layout>main{padding:clamp(26px,4vw,58px);max-width:1600px}
+h1,h2,.tiles strong{font-family:Manrope,"DM Sans",Arial,sans-serif}
+h1{color:#142d46;font-size:clamp(30px,4vw,42px);letter-spacing:-.05em}
+h2{color:#17324b;font-size:20px;letter-spacing:-.025em}
+.panel,.tiles a{border:1px solid #e1e8ee;border-radius:8px 8px 26px 8px;box-shadow:0 16px 40px #1735530b}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.tiles a{padding:25px;min-height:150px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.tiles a:hover{transform:translateY(-3px);border-color:#b8cbdc;box-shadow:0 20px 42px #17355312}
+.tiles strong{font-size:17px;color:#142d46}
+.tiles span{font-size:13px;line-height:1.6;color:#607086}
+.tiles .wiki-tile{background:#edf4f8;border-color:#c9d9e5}
+.tiles .wiki-tile em{font-style:normal;color:#15558d;font-size:12px;font-weight:800;margin-top:auto}
+.login{border-radius:8px 8px 28px 8px;max-width:460px;padding:38px}
+.login-logo{display:block;width:min(100%,245px);height:78px;object-fit:contain;object-position:left center;margin-bottom:20px}
+.login-eyebrow{display:block;color:#4777a4;font-size:10px;font-weight:800;letter-spacing:.14em;margin-bottom:8px}
+.login h1{margin-bottom:8px}
+button{background:#15558d}
+button:hover{background:#124675}
+.page-intro{font-size:14px}
+@media(max-width:900px){.admin-header{height:auto;min-height:80px;padding:12px 18px;flex-wrap:wrap}.admin-brand img{width:160px;height:54px}.admin-user{margin-left:auto}.layout{grid-template-columns:1fr;min-height:calc(100vh - 80px)}.layout>nav{padding:10px;display:flex;flex-direction:row;overflow-x:auto}.layout>nav a{white-space:nowrap}.layout>main{padding:22px}}
+@media(max-width:580px){.admin-header{gap:10px}.admin-brand{gap:8px}.admin-brand img{width:128px;height:46px}.admin-brand strong{font-size:13px}.admin-brand small{font-size:10px}.admin-user{font-size:10px}.admin-header button{padding:9px 12px;font-size:11px}.login{margin:5vh auto;padding:25px}}
