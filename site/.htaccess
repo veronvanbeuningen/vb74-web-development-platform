@@ -16,7 +16,7 @@ RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
 
 # Eendracht Digitaal routes.
 RewriteRule ^privacyverklaring/?$ privacyverklaring.php [L,QSA]
-RewriteRule ^gegevensverwijderen/?$ /privacyverklaring#gegevens-verwijderen [R=301,L]
+RewriteRule ^gegevensverwijderen/?$ - [G,L]
 RewriteRule ^beheer/?$ admin/index.php [L,QSA]
 RewriteRule ^bestellen/?$ shop/index.php [L,QSA]
 RewriteRule ^account-activeren/?$ account-activeren.php [L,QSA]
