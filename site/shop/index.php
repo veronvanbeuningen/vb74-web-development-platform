@@ -4,121 +4,66 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
 session_name('eendracht_shop');
 session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','samesite'=>'Lax','path'=>'/']);
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-$db = app_db();
-if (!$db) { http_response_code(503); exit('Bestellen is tijdelijk niet beschikbaar.'); }
-function sh(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
-function token(): string {
-    if (empty($_SESSION['shop_csrf'])) $_SESSION['shop_csrf'] = bin2hex(random_bytes(32));
-    return $_SESSION['shop_csrf'];
+$db=app_db(); if(!$db){http_response_code(503);exit('Bestellen is tijdelijk niet beschikbaar.');}
+function sh(string $v):string{return htmlspecialchars($v,ENT_QUOTES,'UTF-8');}
+function token():string{if(empty($_SESSION['shop_csrf']))$_SESSION['shop_csrf']=bin2hex(random_bytes(32));return $_SESSION['shop_csrf'];}
+function available(PDO $db,string $kind,int $id):?int{
+ if($kind==='ticket'){$q=$db->prepare("SELECT ticket_capacity FROM events WHERE id=?");$q->execute([$id]);$cap=$q->fetchColumn();if($cap===false||$cap===null)return null;$q=$db->prepare("SELECT COALESCE(SUM(i.quantity),0) FROM sales_order_items i JOIN sales_orders o ON o.id=i.order_id WHERE i.event_id=? AND o.status<>'cancelled'");$q->execute([$id]);return max(0,(int)$cap-(int)$q->fetchColumn());}
+ $q=$db->prepare("SELECT stock FROM shop_products WHERE id=?");$q->execute([$id]);$cap=$q->fetchColumn();if($cap===false||$cap===null)return null;$q=$db->prepare("SELECT COALESCE(SUM(i.quantity),0) FROM sales_order_items i JOIN sales_orders o ON o.id=i.order_id WHERE i.product_id=? AND o.status<>'cancelled'");$q->execute([$id]);return max(0,(int)$cap-(int)$q->fetchColumn());
 }
-$org = $db->query("SELECT id,name FROM organizations WHERE code='eendracht' AND is_active=1")->fetch();
-if (!$org) { http_response_code(503); exit('Vereniging niet beschikbaar.'); }
-$notice = '';
-$confirmation = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['shop_csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) {
-        http_response_code(400); exit('Ongeldige aanvraag.');
-    }
-    $kind = ($_POST['kind'] ?? '') === 'ticket' ? 'ticket' : 'product';
-    $id = (int)($_POST['item_id'] ?? 0);
-    $qty = max(1, min(20, (int)($_POST['quantity'] ?? 1)));
-    $name = trim((string)($_POST['customer_name'] ?? ''));
-    $email = trim((string)($_POST['customer_email'] ?? ''));
-    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $notice = 'Vul je naam en een geldig e-mailadres in.';
-    } else {
-        if ($kind === 'product') {
-            $itemQuery = $db->prepare("SELECT id,name,price,stock FROM shop_products WHERE id=? AND organization_id=? AND is_active=1");
-        } else {
-            $itemQuery = $db->prepare("SELECT id,title AS name,ticket_price AS price,ticket_capacity AS stock FROM events WHERE id=? AND organization_id=? AND sales_open=1 AND starts_at>NOW()");
-        }
-        $itemQuery->execute([$id, $org['id']]);
-        $item = $itemQuery->fetch();
-        if (!$item) {
-            $notice = 'Dit artikel of concert is niet meer beschikbaar.';
-        } else {
-            $soldQuery = $kind === 'product'
-                ? "SELECT COALESCE(SUM(i.quantity),0) FROM sales_order_items i JOIN sales_orders o ON o.id=i.order_id WHERE i.product_id=? AND o.status<>'cancelled'"
-                : "SELECT COALESCE(SUM(i.quantity),0) FROM sales_order_items i JOIN sales_orders o ON o.id=i.order_id WHERE i.event_id=? AND o.status<>'cancelled'";
-            $soldStmt = $db->prepare($soldQuery);
-            $soldStmt->execute([$id]);
-            $sold = (int)$soldStmt->fetchColumn();
-            $capacity = $item['stock'] === null ? null : (int)$item['stock'];
-            if ($capacity !== null && $sold + $qty > $capacity) {
-                $notice = $kind === 'ticket' ? 'Er zijn niet voldoende kaarten beschikbaar.' : 'Er is onvoldoende voorraad beschikbaar.';
-            } else {
-                $db->beginTransaction();
-                try {
-                    $number = 'EA-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
-                    $total = $qty * (float)$item['price'];
-                    $db->prepare("INSERT INTO sales_orders(organization_id,order_number,customer_name,customer_email,order_type,total_amount,status) VALUES(?,?,?,?,?,?,'open')")
-                        ->execute([$org['id'], $number, $name, $email, $kind, $total]);
-                    $order = (int)$db->lastInsertId();
-                    $db->prepare("INSERT INTO sales_order_items(order_id,product_id,event_id,description,quantity,unit_price,line_total) VALUES(?,?,?,?,?,?,?)")
-                        ->execute([$order, $kind === 'product' ? $id : null, $kind === 'ticket' ? $id : null, $item['name'], $qty, $item['price'], $total]);
-                    $db->commit();
-                    $confirmation = $number;
-                } catch (Throwable $error) {
-                    if ($db->inTransaction()) $db->rollBack();
-                    throw $error;
-                }
-            }
-        }
-    }
+$org=$db->query("SELECT id,name FROM organizations WHERE code='eendracht' AND is_active=1")->fetch();if(!$org){http_response_code(503);exit('Vereniging niet beschikbaar.');}
+$notice='';$confirmation='';
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ if(!hash_equals($_SESSION['shop_csrf']??'',(string)($_POST['csrf']??''))){http_response_code(400);exit('Ongeldige aanvraag.');}
+ $actionId=(int)($_POST['event_id']??0);$name=trim((string)($_POST['customer_name']??''));$email=trim((string)($_POST['customer_email']??''));
+ if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL))$notice='Vul je naam en een geldig e-mailadres in.';
+ else{
+  $event=null;
+  if($actionId){$q=$db->prepare("SELECT id,title,ticket_price,ticket_capacity FROM events WHERE id=? AND organization_id=? AND sales_open=1 AND starts_at>NOW()");$q->execute([$actionId,$org['id']]);$event=$q->fetch()?:null;if(!$event)$notice='Deze actie of dit evenement is niet meer beschikbaar.';}
+  $lines=[];$total=0.0;$hasTicket=false;
+  $ticketQty=max(0,min(20,(int)($_POST['ticket_quantity']??0)));
+  if(!$notice&&$ticketQty>0){
+   if(!$event)$notice='Selecteer een geldig evenement voor de kaarten.';
+   elseif(($left=available($db,'ticket',(int)$event['id']))!==null&&$ticketQty>$left)$notice='Er zijn niet voldoende kaarten beschikbaar.';
+   else{$price=(float)$event['ticket_price'];$lines[]=['product_id'=>null,'event_id'=>(int)$event['id'],'description'=>$event['title'].' – ticket','quantity'=>$ticketQty,'unit_price'=>$price,'line_total'=>$ticketQty*$price];$total+=$ticketQty*$price;$hasTicket=true;}
+  }
+  $posted=$_POST['products']??[];
+  if(!$notice&&is_array($posted))foreach($posted as $pid=>$rawQty){
+   $qty=max(0,min(99,(int)$rawQty));if(!$qty)continue;$pid=(int)$pid;
+   $q=$db->prepare("SELECT id,name,price,stock FROM shop_products WHERE id=? AND organization_id=? AND is_active=1");$q->execute([$pid,$org['id']]);$p=$q->fetch();
+   if(!$p){$notice='Een van de gekozen producten is niet meer beschikbaar.';break;}
+   if(($left=available($db,'product',$pid))!==null&&$qty>$left){$notice='Onvoldoende voorraad voor '.$p['name'].'.';break;}
+   $price=(float)$p['price'];$line=$qty*$price;$lines[]=['product_id'=>$pid,'event_id'=>null,'description'=>$p['name'],'quantity'=>$qty,'unit_price'=>$price,'line_total'=>$line];$total+=$line;
+  }
+  if(!$notice&&!$lines)$notice='Kies minimaal één product of ticket.';
+  if(!$notice){
+   $db->beginTransaction();
+   try{$number='EA-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
+    $db->prepare("INSERT INTO sales_orders(organization_id,order_number,customer_name,customer_email,order_type,total_amount,status,notes) VALUES(?,?,?,?,?,?,'open',?)")->execute([$org['id'],$number,$name,$email,$hasTicket?'ticket':'product',$total,$event?'Bestelling voor: '.$event['title']:null]);
+    $oid=(int)$db->lastInsertId();$ins=$db->prepare("INSERT INTO sales_order_items(order_id,product_id,event_id,description,quantity,unit_price,line_total) VALUES(?,?,?,?,?,?,?)");
+    foreach($lines as $line)$ins->execute([$oid,$line['product_id'],$line['event_id'],$line['description'],$line['quantity'],$line['unit_price'],$line['line_total']]);
+    $db->commit();$confirmation=$number;
+   }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+  }
+ }
 }
-$products = $db->prepare("SELECT id,name,description,price FROM shop_products WHERE organization_id=? AND is_active=1 ORDER BY name");
-$products->execute([$org['id']]);
-$products = $products->fetchAll();
-$events = $db->prepare("SELECT id,title,description,venue,starts_at,ticket_price FROM events WHERE organization_id=? AND sales_open=1 AND starts_at>NOW() ORDER BY starts_at");
-$events->execute([$org['id']]);
-$events = $events->fetchAll();
+$eventsQ=$db->prepare("SELECT id,title,description,venue,starts_at,ticket_price,ticket_capacity,event_type FROM events WHERE organization_id=? AND sales_open=1 AND starts_at>NOW() ORDER BY starts_at");$eventsQ->execute([$org['id']]);$events=$eventsQ->fetchAll();
+$groups=[];
+foreach($events as $ev){$q=$db->prepare("SELECT p.id,p.name,p.description,p.price,p.stock FROM event_products ep JOIN shop_products p ON p.id=ep.product_id WHERE ep.event_id=? AND p.organization_id=? AND p.is_active=1 ORDER BY ep.sort_order,p.name");$q->execute([$ev['id'],$org['id']]);$ev['products']=$q->fetchAll();$groups[]=$ev;}
+$general=$db->prepare("SELECT p.id,p.name,p.description,p.price,p.stock FROM shop_products p WHERE p.organization_id=? AND p.is_active=1 AND NOT EXISTS(SELECT 1 FROM event_products ep WHERE ep.product_id=p.id) ORDER BY p.name");$general->execute([$org['id']]);$generalProducts=$general->fetchAll();
 ?>
-<!doctype html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bestellen bij Eendracht</title>
-<link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body>
-<header><a href="/"><strong>Muziekvereniging Eendracht</strong><small>Bestellen &amp; concertkaarten</small></a><span>Steun onze vereniging</span></header>
-<main>
-<h1>Bestellen bij Eendracht</h1>
-<p>Met je bestelling steun je de muziekvereniging. Concertkaarten en actieproducten bestel je hier.</p>
-<?php if ($confirmation): ?>
-<section class="panel">
-<h2>Bedankt voor je bestelling!</h2>
-<p>Je bestelnummer is <strong><?= sh($confirmation) ?></strong>. We hebben je bestelling geregistreerd. De vereniging neemt contact met je op over de betaling en afhandeling.</p>
-<p><strong>Let op:</strong> dit is nog geen online betaling of toegangsbewijs.</p>
-</section>
-<?php else: ?>
-<?php if ($notice): ?><div class="flash"><?= sh($notice) ?></div><?php endif; ?>
-<?php foreach ([['Producten voor de vereniging',$products,'product'],['Concertkaarten',$events,'ticket']] as [$heading,$items,$itemKind]): ?>
-<section class="panel">
-<h2><?= sh($heading) ?></h2>
-<?php if (!$items): ?><p>Er zijn momenteel geen <?= sh(strtolower($heading)) ?> beschikbaar.</p><?php endif; ?>
-<?php foreach ($items as $item): ?>
-<form method="post" class="grid" style="border-top:1px solid #e8edf2;padding:15px 0">
-<input type="hidden" name="csrf" value="<?= sh(token()) ?>">
-<input type="hidden" name="kind" value="<?= sh($itemKind) ?>">
-<input type="hidden" name="item_id" value="<?= (int)$item['id'] ?>">
-<div>
-<strong><?= sh($item['name'] ?? $item['title']) ?></strong>
-<p><?= sh($item['description'] ?? '') ?></p>
-<?php if ($itemKind === 'ticket'): ?><small><?= sh(date('d-m-Y H:i',strtotime($item['starts_at']))) ?> · <?= sh($item['venue'] ?? '') ?></small><?php endif; ?>
-<p><strong>€ <?= number_format((float)($item['price'] ?? $item['ticket_price']),2,',','.') ?></strong></p>
-</div>
-<label>Aantal<input type="number" name="quantity" min="1" max="20" value="1" required></label>
-<label>Naam<input name="customer_name" required></label>
-<label>E-mailadres<input type="email" name="customer_email" required></label>
-<button type="submit">Bestelling plaatsen</button>
-</form>
-<?php endforeach; ?>
-</section>
-<?php endforeach; ?>
-<?php endif; ?>
-<p><a href="/">← Terug naar Eendracht</a></p>
-</main>
-</body>
-</html>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bestellen bij Eendracht</title><link rel="stylesheet" href="/assets/css/admin.css"><style>
+.order-card{max-width:900px;margin:22px auto;padding:24px;border:1px solid #dfe6ee;border-radius:14px;background:#fff;box-shadow:0 5px 20px #17324d0b}.order-card h2{margin-top:0}.order-row{display:grid;grid-template-columns:minmax(0,1fr) 110px 120px;gap:16px;align-items:center;padding:13px 0;border-top:1px solid #edf0f4}.order-row input{width:100%;box-sizing:border-box}.order-row small{display:block;color:#637386;margin-top:4px}.order-total{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #dfe6ee;padding:18px 0;font-size:1.15rem;font-weight:700}.customer-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.customer-fields label{display:grid;gap:6px}.customer-fields input{width:100%;box-sizing:border-box}.order-card button{background:#174b86;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer}@media(max-width:650px){.order-row{grid-template-columns:1fr 85px}.order-row .price{grid-column:1}.customer-fields{grid-template-columns:1fr}}
+</style></head><body><header><a href="/"><strong>Muziekvereniging Eendracht</strong><small>Bestellen &amp; concertkaarten</small></a><span>Steun onze vereniging</span></header><main><h1>Bestellen bij Eendracht</h1><p>Bestel meerdere artikelen en/of kaarten tegelijk. Je ziet direct het totaalbedrag.</p>
+<?php if($confirmation):?><section class="panel"><h2>Bedankt voor je bestelling!</h2><p>Je bestelnummer is <strong><?=sh($confirmation)?></strong>. We nemen contact met je op over betaling en afhandeling.</p><p><strong>Let op:</strong> dit is nog geen online betaling of toegangsbewijs.</p></section>
+<?php else:?><?php if($notice):?><div class="flash"><?=sh($notice)?></div><?php endif;?>
+<?php foreach($groups as $ev):?><form method="post" class="order-card order-form"><input type="hidden" name="csrf" value="<?=sh(token())?>"><input type="hidden" name="event_id" value="<?=(int)$ev['id']?>"><h2><?=sh($ev['title'])?><?=($ev['event_type']==='action'?' – actie':'')?></h2><?php if($ev['description']):?><p><?=sh($ev['description'])?></p><?php endif;?><small><?=sh(date('d-m-Y H:i',strtotime($ev['starts_at'])))?> · <?=sh($ev['venue']??'')?></small>
+<?php if((float)$ev['ticket_price']>0):?><div class="order-row"><div><strong>Toegang / ticket</strong><small>€ <?=number_format((float)$ev['ticket_price'],2,',','.')?> per stuk</small></div><label>Aantal<input class="qty" type="number" name="ticket_quantity" min="0" max="20" value="0" data-price="<?=sh((string)$ev['ticket_price'])?>"></label><div class="price">€ <span class="line-total">0,00</span></div></div><?php endif;?>
+<?php foreach($ev['products'] as $p):?><div class="order-row"><div><strong><?=sh($p['name'])?></strong><small><?=sh($p['description']??'')?> · € <?=number_format((float)$p['price'],2,',','.')?></small></div><label>Aantal<input class="qty" type="number" name="products[<?=(int)$p['id']?>]" min="0" max="99" value="0" data-price="<?=sh((string)$p['price'])?>"></label><div class="price">€ <span class="line-total">0,00</span></div></div><?php endforeach;?>
+<?php if(!$ev['products']&&(float)$ev['ticket_price']<=0):?><p>Voor deze actie zijn nog geen bestelbare artikelen gekoppeld.</p><?php endif;?>
+<div class="customer-fields"><label>Naam<input name="customer_name" required></label><label>E-mailadres<input type="email" name="customer_email" required></label></div><div class="order-total"><span>Totaalbedrag</span><span>€ <span class="grand-total">0,00</span></span></div><button type="submit">Bestelling plaatsen</button></form><?php endforeach;?>
+<?php if($generalProducts):?><form method="post" class="order-card order-form"><input type="hidden" name="csrf" value="<?=sh(token())?>"><input type="hidden" name="event_id" value="0"><h2>Verenigingsproducten</h2><?php foreach($generalProducts as $p):?><div class="order-row"><div><strong><?=sh($p['name'])?></strong><small><?=sh($p['description']??'')?> · € <?=number_format((float)$p['price'],2,',','.')?></small></div><label>Aantal<input class="qty" type="number" name="products[<?=(int)$p['id']?>]" min="0" max="99" value="0" data-price="<?=sh((string)$p['price'])?>"></label><div class="price">€ <span class="line-total">0,00</span></div></div><?php endforeach;?><div class="customer-fields"><label>Naam<input name="customer_name" required></label><label>E-mailadres<input type="email" name="customer_email" required></label></div><div class="order-total"><span>Totaalbedrag</span><span>€ <span class="grand-total">0,00</span></span></div><button type="submit">Bestelling plaatsen</button></form><?php endif;?>
+<?php if(!$groups&&!$generalProducts):?><section class="panel"><p>Er zijn momenteel geen producten, acties of evenementen beschikbaar om te bestellen.</p></section><?php endif;?><?php endif;?><p><a href="/">← Terug naar Eendracht</a></p></main>
+<script>
+document.querySelectorAll('.order-form').forEach(form=>{const fmt=n=>n.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});function calc(){let sum=0;form.querySelectorAll('.qty').forEach(input=>{const line=Math.max(0,Number(input.value)||0)*Math.max(0,Number(input.dataset.price)||0);sum+=line;const out=input.closest('.order-row').querySelector('.line-total');if(out)out.textContent=fmt(line);});form.querySelector('.grand-total').textContent=fmt(sum);}form.querySelectorAll('.qty').forEach(input=>input.addEventListener('input',calc));calc();});
+</script></body></html>
