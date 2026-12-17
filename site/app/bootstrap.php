@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 $hostName = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
 $environment = $hostName === 'productie.vb74.nl' ? 'productie' : 'test';
-$configFile = dirname(__DIR__, 2) . '/config/' . $environment . '.php';
+$configFile = dirname(__DIR__) . '/config/' . $environment . '.php';
 $privateConfig = [];
 
 if (is_file($configFile)) {
