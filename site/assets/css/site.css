@@ -118,3 +118,16 @@
 .association-hero{max-width:1440px!important}
 @media(max-width:1050px){.brand-eendracht .brand-logo{width:190px!important;height:60px!important;min-width:160px}}
 @media(max-width:580px){.brand-eendracht .brand-logo{width:158px!important;height:52px!important;min-width:140px}}
+
+
+/* Full-width page canvas: main content spans exactly the same viewport as header */
+html,body{width:100%;max-width:100%;margin:0}
+body.brand-eendracht{overflow-x:hidden}
+body.brand-eendracht main{display:block;width:100%;max-width:none;margin:0;padding:0}
+body.brand-eendracht main>section{width:100%;max-width:none;margin-left:0;margin-right:0}
+body.brand-eendracht .hero,
+body.brand-eendracht .association-hero{width:100%;max-width:none;margin:0}
+body.brand-eendracht .feature-grid,
+body.brand-eendracht .vereniging-details,
+body.brand-eendracht .association-next{width:100%;max-width:none;margin-left:0;margin-right:0}
+body.brand-eendracht .opmaat-banner{width:auto}
