@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
+require_once dirname(__DIR__) . '/app/mailer.php';
 session_name('eendracht_shop');
 session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','samesite'=>'Lax','path'=>'/']);
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
@@ -43,6 +44,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $oid=(int)$db->lastInsertId();$ins=$db->prepare("INSERT INTO sales_order_items(order_id,product_id,event_id,description,quantity,unit_price,line_total) VALUES(?,?,?,?,?,?,?)");
     foreach($lines as $line)$ins->execute([$oid,$line['product_id'],$line['event_id'],$line['description'],$line['quantity'],$line['unit_price'],$line['line_total']]);
     $db->commit();$confirmation=$number;
+    $detailLines=[];foreach($lines as $line)$detailLines[]=$line['quantity'].' x '.$line['description'].' – € '.number_format($line['line_total'],2,',','.');
+    $receipt="Bedankt voor je bestelling bij Muziekvereniging Eendracht.\n\nBestelnummer: ".$number."\n".implode("\n",$detailLines)."\n\nTotaal: € ".number_format($total,2,',','.')."\n\nWe nemen contact met je op over betaling en afhandeling.";
+    smtp_send($db,(int)$org['id'],$email,'Bevestiging bestelling '.$number,$receipt);
+    $mailSettings=mail_settings($db,(int)$org['id']);
+    if(!empty($mailSettings['notification_email']))smtp_send($db,(int)$org['id'],$mailSettings['notification_email'],'Nieuwe bestelling '.$number,"Nieuwe bestelling van ".$name." (".$email.").\n\n".$receipt);
    }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
   }
  }
