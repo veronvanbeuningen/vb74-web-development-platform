@@ -1,69 +1,63 @@
-# Eendracht Digitaal – technische basis
+# Eendracht Digitaal – hosting en configuratie
 
-De VB74 starter wordt omgebouwd tot een modulaire PHP-applicatie voor Muziekvereniging Eendracht en Stichting Muziekschool OPMAAT. Beide organisaties krijgen een eigen merkidentiteit en eigen gegevensdomein.
+Dit document beschrijft de actuele technische inrichting. Het vervangt oudere instructies die uitgingen van een mapstructuur buiten de document root; de huidige PHP-bootstrap leest configuratie uit de afgeschermde map `site/config/`.
 
-## Eerste oplevering
-- Eendracht startpagina op `/`.
-- OPMAAT startpagina met afwijkende vormgeving op `/opmaat`.
-- PHP bootstrap met PDO-verbinding.
-- Eerste database-migratie voor organisaties, personen, accounts, rollen, lidmaatschappen, leerlingen, docenten, opleidingen, inschrijvingen, instrumenten, bladmuziek, vrienden, marketingtoestemming, bestellingen en auditlog.
+## Omgevingen
+| Omgeving | Hostnaam | Git-/deployroute | Database |
+|---|---|---|---|
+| TEST | `test.vb74.nl` | `develop` → automatische TEST-deployment na merge | Afzonderlijke TEST-database |
+| PRODUCTIE | `productie.vb74.nl` | Afzonderlijke, handmatige en beschermde vrijgave | Afzonderlijke PRODUCTIE-database |
 
-## Webreus mappenstructuur
+Productie wordt nooit automatisch bijgewerkt door een merge naar `develop`. Vraag altijd expliciete goedkeuring voordat een productie-release wordt uitgevoerd.
 
-Gebruik deze structuur op de FTP-server:
+## Applicatieconfiguratie
+`site/app/bootstrap.php` bepaalt de omgeving op basis van `HTTP_HOST`:
+- `productie.vb74.nl` → `site/config/productie.php`
+- overige hosts (waaronder TEST) → `site/config/test.php`
 
-```text
-FTP-root/
-├── web/                         # bestaande publieke hoofdwebsite
-└── eendracht/
-    ├── private-config/          # buiten de publieke document roots
-    │   ├── test.php
-    │   └── productie.php
-    ├── test/                    # document root test.vb74.nl
-    └── prod/                    # document root productie.vb74.nl
-```
+Elk configuratiebestand retourneert een PHP-array met minimaal `DB_HOST`, `DB_NAME`, `DB_USER` en `DB_PASSWORD`. Optioneel: `APP_TIMEZONE`. PHP-FPM-omgevingsvariabelen hebben voorrang op waarden uit het bestand.
 
-De GitHub-deployments publiceren de inhoud van `site/` naar de remote directory die in `TEST_FTPS_REMOTE_DIR` respectievelijk `PROD_FTPS_REMOTE_DIR` staat. Stel die secrets in op de exacte paden `/eendracht/test` en `/eendracht/prod` (of de overeenkomstige paden die Webreus in jouw FTP-account toont).
+**Belangrijk:** de map `config` wordt door de root-`.htaccess` geblokkeerd voor HTTP-verzoeken. Houd de configuratiebestanden uitsluitend op de server, zet ze nooit in Git en deel nooit wachtwoorden in tickets, chat of documentatie. Controleer bij hostingwijzigingen of de bestandsrechten en HTTP-blokkade blijven werken.
 
-## Private databaseconfiguratie
+## Database en migraties
+Gebruik MySQL/MariaDB met `utf8mb4`, aparte databasegebruikers en aparte databases voor TEST en PRODUCTIE. De SQL-bestanden staan in `site/database/migrations/` en worden in oplopende volgorde uitgevoerd.
 
-De bootstrap bepaalt op basis van de hostnaam welke configuratie geladen wordt:
-- `test.vb74.nl` leest `/eendracht/private-config/test.php`.
-- `productie.vb74.nl` leest `/eendracht/private-config/productie.php`.
+1. `001_initial_schema.sql` – organisaties, personen, accounts, rollen, lidmaatschappen, muziekcatalogus en basisdomeinen.
+2. `002_eendracht_digitaal_modules.sql` – bladmuziekbestanden, producten, evenementen en verkoop/bestellingen.
+3. `003_members_import_actions.sql` – instrument bij leden, type evenement/actie en productkoppelingen.
+4. `004_user_invitations.sql` – eenmalige accountuitnodigingen.
+5. `005_mail_and_password_resets.sql` – SMTP-instellingen en wachtwoordresets.
+6. `006_music_work_type.sql` – optioneel Type-veld bij muziekstukken (onderdeel van de huidige feature-PR; pas uitvoeren zodra deze wijziging is samengevoegd en op TEST wordt uitgerold).
 
-Elk bestand moet een PHP-array retourneren, bijvoorbeeld:
+Voer migraties eerst uit op TEST en controleer de werking. Voer ze pas op PRODUCTIE uit als de bijbehorende applicatieversie expliciet is vrijgegeven. Voer een niet-idempotente migratie niet nogmaals uit als de kolom al bestaat.
 
-```php
-<?php
-return [
-    'DB_HOST' => 'localhost',
-    'DB_NAME' => 'VUL_HIER_DATABASE_NAAM_IN',
-    'DB_USER' => 'VUL_HIER_DATABASE_GEBRUIKER_IN',
-    'DB_PASSWORD' => 'VUL_HIER_WACHTWOORD_IN',
-    'APP_TIMEZONE' => 'Europe/Amsterdam',
-];
-```
+## Deployments en Git
+- `main`: historische/baseline branch; niet de dagelijkse integratiebranch.
+- `develop`: integratiebranch en bron voor TEST.
+- `feature/*` en `fix/*`: werkbranches; wijziging via pull request.
+- GitHub Actions voert PHP-syntaxcontrole uit voor pull requests naar `develop`. De TEST-deployment gebruikt GitHub Actions en FTPS-secrets.
+- FTPS-host, gebruiker, token/wachtwoord en remote directory worden uitsluitend als GitHub Secrets beheerd. Zet waarden nooit in YAML of documentatie.
+- Controleer na merge de Actions-run en daarna de TEST-site. Een succesvolle workflow is geen vervanging voor functionele acceptatietest.
 
-Maak de bestanden handmatig aan via FTPS of een bestandsbeheerder, in `private-config` naast de mappen `test` en `prod`. Zet echte wachtwoorden nooit in GitHub, in deze repository of in de publieke webmap. Gebruik voor TEST uitsluitend de TEST-database en TEST-gebruiker; gebruik voor PRODUCTIE uitsluitend de PRODUCTIE-database en PRODUCTIE-gebruiker. Beperk leesrechten van de bestanden tot het hostingaccount/PHP-proces waar mogelijk (bijvoorbeeld `0600` of `0640` passend bij Webreus).
-
-De PHP-bootstrap gebruikt eerst echte PHP-FPM omgevingsvariabelen als die aanwezig zijn, en valt anders terug op het bijbehorende private configuratiebestand. De private map moet buiten alle publieke document roots blijven.
-
-## Database
-Maak aparte databases en databasegebruikers voor TEST en PRODUCTIE. De TEST-migratie `site/database/migrations/001_initial_schema.sql` is handmatig geïmporteerd. Importeer pas in PRODUCTIE na acceptatie van TEST. Gebruik `utf8mb4`.
+## Applicatieonderdelen
+- Publieke verenigingswebsite en aparte OPMAAT-route.
+- Beheeromgeving `/beheer`: leden, rollen/toegang, bladmuziek, producten, evenementen/acties, bestellingen en betalingen.
+- Publieke bestelroute `/bestellen`.
+- Account activeren via `/account-activeren`; wachtwoord aanvragen/resetten via `/wachtwoord-vergeten` en `/wachtwoord-resetten`.
+- SMTP-instellingen voor bevoegde beheerders via `/beheer/mailinstellingen`.
+- PDF-bladmuziek staat in beschermde serveropslag onder `site/storage/music`; de database bewaart bestandsmetadata.
 
 ## Beveiliging en privacy
-Er is nog geen login, registratieformulier of beheerdersscherm ingeschakeld. Geen echte persoonsgegevens in TEST. Geheimen nooit in Git. Plaats back-ups en uploads buiten de publieke document root. OPMAAT-gegevens zijn niet automatisch toegankelijk voor Eendracht-gebruikers. Leg per organisatie de verwerkingsverantwoordelijkheid en toegangsrechten vast.
+- PDO prepared statements en server-side validatie.
+- Beheersessies, CSRF-tokens en rolgebaseerde toegang.
+- Wachtwoorden worden gehasht; uitnodigings- en resetlinks gebruiken gehashte, eenmalige tokens met vervaltijd.
+- SMTP-wachtwoord wordt versleuteld opgeslagen. De huidige sleutelafleiding is gekoppeld aan `DB_PASSWORD`; bij wijziging van de databasewachtwoordconfiguratie moeten SMTP-gegevens opnieuw worden opgeslagen.
+- Gebruik geen echte persoonsgegevens in testdata tenzij daarvoor een expliciete grondslag en passende beveiliging zijn geregeld.
 
-## Content
-Neem de oude casino-SEO-tekst van de oude Eendracht-homepage niet over; behandel de oude site als mogelijk gecompromitteerd en maak eerst een back-up en malwarecontrole. OPMAAT wordt als zelfstandige stichting met eigen identiteit gepresenteerd. Controleer actuele lesgelden, voorwaarden, docenten en locaties voordat deze gegevens definitief worden gepubliceerd.
-
-Afbeeldingen van de oude websites zijn voorlopig als externe bron-URL opgenomen. Archiveer originele mediabestanden na controle van eigendom/gebruiksrechten; hotlinking is alleen een tijdelijke oplossing.
-
-## Volgende stappen
-1. Private TEST-configuratiebestand op Webreus plaatsen.
-2. TEST-deployment uitvoeren en databaseverbinding controleren.
-3. Authenticatie, sessiebeveiliging en organisatiegebonden autorisatie.
-4. Beheerdashboard en ledenadministratie.
-5. Agenda, nieuws en activiteitregistratie.
-6. OPMAAT leerlingen, docenten, opleidingen, inschrijvingen en lesgeld.
-7. Bestellingen, instrumenten, bladmuziek, vrienden en marketing.
+## Onderhoud van documentatie
+Bij iedere feature- of fix-PR:
+1. Controleer of README, dit document en `docs/technisch-overzicht.md` nog kloppen.
+2. Werk de beheerpagina **Techniek & documentatie** bij als zichtbare functionaliteit, rollen, routes, migraties, tools of deploymentafspraken wijzigen.
+3. Vermeld nieuwe migraties en uitvoervolgorde in de PR-beschrijving.
+4. Houd branchstatussen actueel; vermeld alleen branches die nog actief zijn.
+5. Noteer wat daadwerkelijk is getest en wat nog niet is getest. Claim nooit een deployment zonder een geslaagde Actions-run.
