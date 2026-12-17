@@ -124,9 +124,18 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   flash('Product bijgewerkt.');go('module=verkoop');
  }
  if($action==='edit_event'){
-  $id=(int)$_POST['id'];$db->prepare("UPDATE events SET title=?,description=?,venue=?,starts_at=?,ticket_price=?,ticket_capacity=?,sales_open=?,event_type=? WHERE id=? AND organization_id=?")->execute([trim($_POST['title']),trim($_POST['description']??''),trim($_POST['venue']??''),str_replace('T',' ',(string)$_POST['starts_at']).':00',(float)$_POST['ticket_price'],($_POST['ticket_capacity']??'')===''?null:(int)$_POST['ticket_capacity'],isset($_POST['sales_open'])?1:0,($_POST['event_type']??'event')==='action'?'action':'event',$id,$orgId]);
-  $db->prepare("DELETE ep FROM event_products ep JOIN events e ON e.id=ep.event_id WHERE ep.event_id=? AND e.organization_id=?")->execute([$id,$orgId]);
-  foreach(array_unique(array_map('intval',$_POST['product_ids']??[])) as $pid){$db->prepare("INSERT IGNORE INTO event_products(event_id,product_id) SELECT ?,id FROM shop_products WHERE id=? AND organization_id=?")->execute([$id,$pid,$orgId]);}
+  $id=(int)$_POST['id'];$eventType=($_POST['event_type']??'event')==='action'?'action':'event';
+  $startsAt=str_replace('T',' ',(string)$_POST['starts_at']);if(strlen($startsAt)===16)$startsAt.=':00';
+  $ticketPrice=$eventType==='event'?max(0,(float)($_POST['ticket_price']??0)):0.0;
+  $capacity=$eventType==='event'&&($_POST['ticket_capacity']??'')!==''?(int)$_POST['ticket_capacity']:null;
+  $db->beginTransaction();
+  try{
+   $db->prepare("UPDATE events SET title=?,description=?,venue=?,starts_at=?,ticket_price=?,ticket_capacity=?,sales_open=?,event_type=? WHERE id=? AND organization_id=?")->execute([trim($_POST['title']),trim($_POST['description']??''),trim($_POST['venue']??''),$startsAt,$ticketPrice,$capacity,isset($_POST['sales_open'])?1:0,$eventType,$id,$orgId]);
+   $db->prepare("DELETE ep FROM event_products ep JOIN events e ON e.id=ep.event_id WHERE ep.event_id=? AND e.organization_id=?")->execute([$id,$orgId]);
+   $link=$db->prepare("INSERT IGNORE INTO event_products(event_id,product_id) SELECT ?,id FROM shop_products WHERE id=? AND organization_id=? AND is_active=1");
+   foreach(array_unique(array_map('intval',$_POST['product_ids']??[])) as $pid){if($pid>0)$link->execute([$id,$pid,$orgId]);}
+   $db->commit();
+  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();error_log('Eendracht event update failed: '.$e->getMessage());flash('Bijwerken is niet gelukt. Controleer of database-migratie 003 is uitgevoerd.');go('module=verkoop');}
   flash('Evenement / actie bijgewerkt.');go('module=verkoop');
  }
  if($action==='product'){
