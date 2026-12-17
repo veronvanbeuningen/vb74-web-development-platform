@@ -26,7 +26,7 @@ foreach (['DB_HOST','DB_NAME','DB_USER','DB_PASSWORD'] as $key) {
     echo $key . "_SET: " . (($value !== null && $value !== '') ? "YES" : "NO") . "\n";
     echo $key . "_ENV_OVERRIDE: " . (($envValue !== false && $envValue !== '') ? "YES" : "NO") . "\n";
 }
-echo "DB_NAME_MATCHES_TEST: " . (($config['DB_NAME'] ?? '') === 'c27433_1dr8_test' ? "YES" : "NO") . "\n";
+echo "DB_NAME_MATCHES_TEST: " . (($config['DB_NAME'] ?? '') === ($environment === 'productie' ? 'c27433_eendracht_prod' : 'c27433_eendracht_test') ? "YES" : "NO") . "\n";
 require __DIR__ . '/app/bootstrap.php';
 try {
     $host = app_setting('DB_HOST'); $name = app_setting('DB_NAME');
@@ -38,7 +38,7 @@ try {
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db = $pdo->query('SELECT DATABASE()')->fetchColumn();
     echo "DB_CONNECTION: OK\n";
-    echo "CONNECTED_TO_EXPECTED_TEST_DB: " . ($db === 'c27433_1dr8_test' ? "YES" : "NO") . "\n";
+    echo "CONNECTED_TO_EXPECTED_TEST_DB: " . ($db === ($environment === 'productie' ? 'c27433_eendracht_prod' : 'c27433_eendracht_test') ? "YES" : "NO") . "\n";
 } catch (PDOException $e) {
     $sqlState = (string)$e->getCode();
     $driverCode = isset($e->errorInfo[1]) ? (string)$e->errorInfo[1] : 'UNAVAILABLE';
