@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/app/mailer.php';
 session_name('eendracht_admin');
 session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','samesite'=>'Lax','path'=>'/']);
 if(session_status()!==PHP_SESSION_ACTIVE) session_start();
@@ -57,7 +58,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $url=((!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':'http').'://'.($_SERVER['HTTP_HOST']??'').'/account-activeren?token='.$raw;
    $subject='Uitnodiging beheeromgeving Muziekvereniging Eendracht';
    $body="Beste ".$member['first_name'].",\n\nJe hebt toegang gekregen tot Eendracht Digitaal. Stel binnen 48 uur je wachtwoord in via deze persoonlijke link:\n".$url."\n\nHeb je deze uitnodiging niet verwacht? Dan kun je dit bericht negeren.\n\nMuziekvereniging Eendracht";
-   $sent=@mail($member['email'],$subject,$body,"From: Eendracht <no-reply@".preg_replace('/^www\\./','',($_SERVER['HTTP_HOST']??'localhost')).">\r\nContent-Type: text/plain; charset=UTF-8");
+   $sent=smtp_send($db,$orgId,$member['email'],$subject,$body);
    flash($sent?'Rol(len) toegekend; de uitnodiging is per e-mail verstuurd.':'Rol(len) toegekend, maar e-mail kon niet worden verstuurd. Controleer de mailconfiguratie en verstuur daarna een nieuwe uitnodiging.');
   }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
   go('module=leden');
