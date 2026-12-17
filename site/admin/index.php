@@ -37,8 +37,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if(!$member||!filter_var($member['email'],FILTER_VALIDATE_EMAIL)){flash('Lid niet gevonden of heeft geen geldig e-mailadres.');go('module=leden');}
   $selected=array_values(array_unique(array_filter(array_map('strval',$_POST['roles']??[]))));
   $allowed=['organization_admin','board','membership_admin','finance','music_manager','teacher','conductor','member'];
+  if(in_array('platform_admin',$roles,true))$allowed[]='platform_admin';
   if(in_array('organization_admin',$selected,true)&&!in_array('platform_admin',$roles,true)) {flash('Alleen een platformbeheerder kan organisatiebeheerder toekennen.');go('module=leden');}
-  if(in_array('platform_admin',$selected,true)){http_response_code(403);exit('Platformbeheer kan niet vanuit de ledenadministratie worden toegekend.');}
+  if(in_array('platform_admin',$selected,true)&&!in_array('platform_admin',$roles,true)){http_response_code(403);exit('Alleen een superbeheerder kan superbeheer toekennen.');}
   $selected=array_values(array_intersect($selected,$allowed));
   if(!$selected){flash('Selecteer minimaal één rol.');go('module=leden');}
   $db->beginTransaction();
@@ -62,6 +63,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    flash($sent?'Rol(len) toegekend; de uitnodiging is per e-mail verstuurd.':'Rol(len) toegekend, maar e-mail kon niet worden verstuurd. Controleer de mailconfiguratie en verstuur daarna een nieuwe uitnodiging.');
   }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
   go('module=leden');
+ }
+ if($action==='save_member'){
+  if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','membership_admin'])){http_response_code(403);exit('Niet toegestaan.');}
+  $pid=(int)($_POST['person_id']??0);$mid=(int)($_POST['membership_id']??0);$first=trim((string)($_POST['first_name']??''));$last=trim((string)($_POST['last_name']??''));$status=(string)($_POST['status']??'active');
+  $exists=one($db,'SELECT p.id FROM persons p JOIN memberships m ON m.person_id=p.id WHERE p.id=? AND m.id=? AND m.organization_id=?',[$pid,$mid,$orgId]);
+  if(!$exists||$first===''||$last===''||!in_array($status,['active','pending','paused','ended'],true)){flash('Controleer de lidgegevens.');go('module=leden');}
+  try{$db->beginTransaction();$db->prepare('UPDATE persons SET first_name=?,middle_name=?,last_name=?,email=?,phone=?,date_of_birth=?,instrument=? WHERE id=?')->execute([$first,trim((string)($_POST['middle_name']??''))?:null,$last,trim((string)($_POST['email']??''))?:null,trim((string)($_POST['phone']??''))?:null,($_POST['date_of_birth']??'')?:null,trim((string)($_POST['instrument']??''))?:null,$pid]);$db->prepare('UPDATE memberships SET membership_number=?,membership_type=?,status=?,start_date=? WHERE id=? AND organization_id=?')->execute([trim((string)($_POST['membership_number']??''))?:null,trim((string)($_POST['membership_type']??'Lid'))?:'Lid',$status,($_POST['start_date']??'')?:null,$mid,$orgId]);$db->commit();flash('Lidgegevens bijgewerkt.');}catch(Throwable $e){if($db->inTransaction())$db->rollBack();error_log('Eendracht member update failed: '.$e->getMessage());flash('Lid bijwerken is niet gelukt. Controleer het lidnummer.');}go('module=leden');
  }
  if($action==='member'){
   $first=trim((string)($_POST['first_name']??''));$last=trim((string)($_POST['last_name']??''));
