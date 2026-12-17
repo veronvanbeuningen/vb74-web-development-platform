@@ -105,3 +105,5 @@
 .media-dcap:hover{background:#eaf1f6}
 .media-dcap:hover>img{transform:scale(1.04);opacity:1}
 @media(max-width:580px){.brand-eendracht .brand-logo{width:135px;height:48px}}
+
+/* Eendracht asset integration finalized for TEST release */
