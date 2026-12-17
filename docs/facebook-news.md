@@ -8,7 +8,7 @@ Voeg uitsluitend op de TEST-server toe aan `site/config/test.php` (niet aan Git)
 - `FACEBOOK_PAGE_ID`
 - `FACEBOOK_PAGE_ACCESS_TOKEN`
 - `FACEBOOK_NEWS_CRON_SECRET`: een willekeurige sleutel van minimaal 32 tekens.
-- `FACEBOOK_NEWS_CRON_ALLOWED_IPS`: één of meer exacte bron-IP-adressen van de Webreus-cronservice, kommagescheiden.
+- `FACEBOOK_NEWS_CRON_ALLOWED_IPS`: het door Webreus opgegeven bron-IP-adres `46.235.42.143` (controleer bij de eerste test of dit ook als `REMOTE_ADDR` bij de website aankomt).
 - Optioneel `FACEBOOK_GRAPH_API_VERSION` als de gebruikte Meta-app een andere ondersteunde versie vereist.
 
 Genereer de sleutel bijvoorbeeld met PHP: `bin2hex(random_bytes(32))`. Bewaar tokens en sleutels uitsluitend in de beschermde serverconfiguratie. Deel de cron-URL niet en plaats geheimen nooit in broncode, GitHub, documentatie of chat.
@@ -21,7 +21,7 @@ Het script `site/cron/facebook-news-sync.php` ondersteunt PHP CLI en een beveili
 1. De geheime sleutel correct is.
 2. Het bron-IP-adres exact voorkomt in `FACEBOOK_NEWS_CRON_ALLOWED_IPS`.
 
-Vraag Webreus eerst naar het vaste uitgaande IP-adres (of de IP-adressen) van de cronservice. Zonder die gegevens blijft de HTTP-trigger geblokkeerd. Vertrouw niet op een zelf geraden IP-adres en gebruik geen forwarded-IP-header als vervanging voor `REMOTE_ADDR`.
+Webreus heeft aangegeven dat de cronjob op dezelfde server draait als de gehoste website en het IP-adres `46.235.42.143` gebruikt. Neem dit adres op in de TEST-configuratie. Controleer bij de eerste test of dit adres ook daadwerkelijk als `REMOTE_ADDR` wordt gezien; bij interne serververzoeken kan de webserver namelijk een lokaal adres registreren. Zonder een overeenkomende bron-IP blijft de HTTP-trigger geblokkeerd. Vertrouw niet op een zelf geraden IP-adres en gebruik geen forwarded-IP-header als vervanging voor `REMOTE_ADDR`.
 
 Na configuratie wordt de URL:
 `http://test.vb74.nl/cron/facebook-news-sync.php?key=JOUW_GEHEIME_SLEUTEL`
