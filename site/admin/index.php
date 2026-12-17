@@ -67,7 +67,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if($action==='payment'){
   $oid=(int)$_POST['order_id'];$amount=max(0,(float)$_POST['amount']);$status=$_POST['status']==='paid'?'paid':'pending';
   $db->prepare("INSERT INTO payments(order_id,amount,method,status,reference,paid_at,recorded_by) SELECT id,?,?,?,?,IF(?='paid',NOW(),NULL),? FROM sales_orders WHERE id=? AND organization_id=?")->execute([$amount,$_POST['method'],$status,trim($_POST['reference']??''),$status,$me['id'],$oid,$orgId]);
-  if($status==='paid'){$db->prepare("UPDATE sales_orders SET status='paid' WHERE id=? AND organization_id=?")->execute([$oid,$orgId]);}
+  $db->prepare("UPDATE sales_orders so SET status=CASE WHEN (SELECT COALESCE(SUM(amount),0) FROM payments WHERE order_id=so.id AND status='paid')>=so.total_amount THEN 'paid' ELSE 'open' END WHERE so.id=? AND so.organization_id=?")->execute([$oid,$orgId]);
   flash('Betaling geregistreerd.');go('module=verkoop');
  }
 }
