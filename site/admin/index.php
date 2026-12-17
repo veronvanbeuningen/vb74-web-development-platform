@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__).'/app/bootstrap.php';
+session_name('eendracht_admin');
+session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','samesite'=>'Lax','path'=>'/']);
+if(session_status()!==PHP_SESSION_ACTIVE) session_start();
+$db=app_db();
+function e(string $v):string{return htmlspecialchars($v,ENT_QUOTES,'UTF-8');}
+function go(string $q=''):never{header('Location: /beheer'.($q?'?'.$q:''));exit;}
+function csrf():string{if(empty($_SESSION['csrf']))$_SESSION['csrf']=bin2hex(random_bytes(32));return $_SESSION['csrf'];}
+function check_csrf():void{if(!hash_equals($_SESSION['csrf']??'',(string)($_POST['csrf']??''))){http_response_code(400);exit('Ongeldige sessie. Vernieuw de pagina.');}}
+function flash(string $s):void{$_SESSION['flash']=$s;}
+function rows(PDO $db,string $sql,array $p=[]):array{$q=$db->prepare($sql);$q->execute($p);return $q->fetchAll();}
+function one(PDO $db,string $sql,array $p=[]):?array{$q=$db->prepare($sql);$q->execute($p);return $q->fetch()?:null;}
+$org=one($db,"SELECT id FROM organizations WHERE code='eendracht' AND is_active=1");
+if(!$db||!$org){http_response_code(503);exit('Database niet beschikbaar of migraties ontbreken.');}
+$orgId=(int)$org['id'];
+$me=$_SESSION['admin_user']??null;
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ check_csrf();$action=(string)($_POST['action']??'');
+ if($action==='login'){
+  $u=one($db,"SELECT id,email,password_hash,status FROM users WHERE email=? LIMIT 1",[trim((string)($_POST['email']??''))]);
+  if($u&&$u['status']==='active'&&password_verify((string)($_POST['password']??''),$u['password_hash'])){
+   session_regenerate_id(true);$_SESSION['admin_user']=['id'=>(int)$u['id'],'email'=>$u['email']];
+   $db->prepare("UPDATE users SET last_login_at=NOW() WHERE id=?")->execute([$u['id']]);go();
+  } flash('Inloggen mislukt. Controleer je gegevens of accountstatus.');go('login');
+ }
+ if($action==='logout'){$_SESSION=[];session_destroy();go('login');}
+ if(!$me){http_response_code(403);exit('Log eerst in.');}
+ if($action==='member'){
+  $db->beginTransaction();
+  $db->prepare("INSERT INTO persons(first_name,middle_name,last_name,email,phone) VALUES(?,?,?,?,?)")->execute([trim($_POST['first_name']),trim($_POST['middle_name']??''),trim($_POST['last_name']),trim($_POST['email']??''),trim($_POST['phone']??'')]);
+  $person=(int)$db->lastInsertId();
+  $db->prepare("INSERT INTO memberships(organization_id,person_id,membership_number,membership_type,status,start_date) VALUES(?,?,?,?,?,?)")->execute([$orgId,$person,trim($_POST['membership_number']??'' )?:null,trim($_POST['membership_type']??'Lid'),$_POST['status']??'active',$_POST['start_date']?:null]);
+  $db->commit();flash('Lid opgeslagen.');go('module=leden');
+ }
+ if($action==='work'){
+  $db->prepare("INSERT INTO music_works(organization_id,title,composer,arranger,publisher,ensemble,notes) VALUES(?,?,?,?,?,?,?)")->execute([$orgId,trim($_POST['title']),trim($_POST['composer']??''),trim($_POST['arranger']??''),trim($_POST['publisher']??''),trim($_POST['ensemble']??''),trim($_POST['notes']??'')]);
+  flash('Muziekstuk opgeslagen.');go('module=bladmuziek');
+ }
+ if($action==='upload'){
+  $workId=(int)($_POST['work_id']??0);$f=$_FILES['sheet']??null;
+  if(!$f||$f['error']!==UPLOAD_ERR_OK||$f['size']>25000000) {flash('Upload mislukt. Maximaal 25 MB.');go('module=bladmuziek');}
+  $mime=(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+  if($mime!=='application/pdf'){flash('Alleen PDF-bestanden zijn toegestaan.');go('module=bladmuziek');}
+  $dir=dirname(__DIR__).'/storage/music';if(!is_dir($dir))mkdir($dir,0750,true);
+  $stored=bin2hex(random_bytes(20)).'.pdf';
+  if(!move_uploaded_file($f['tmp_name'],$dir.'/'.$stored)){flash('Bestand kon niet veilig worden opgeslagen.');go('module=bladmuziek');}
+  $db->prepare("INSERT INTO sheet_files(organization_id,work_id,original_name,stored_name,mime_type,file_size,uploaded_by) VALUES(?,?,?,?,?,?,?)")->execute([$orgId,$workId?:null,basename($f['name']),'music/'.$stored,'application/pdf',(int)$f['size'],$me['id']]);
+  flash('PDF toegevoegd aan het archief.');go('module=bladmuziek');
+ }
+ if($action==='product'){
+  $db->prepare("INSERT INTO shop_products(organization_id,name,description,price,stock) VALUES(?,?,?,?,?)")->execute([$orgId,trim($_POST['name']),trim($_POST['description']??''),(float)$_POST['price'],($_POST['stock']??'')===''?null:(int)$_POST['stock']]);
+  flash('Product opgeslagen.');go('module=verkoop');
+ }
+ if($action==='event'){
+  $db->prepare("INSERT INTO events(organization_id,title,description,venue,starts_at,ticket_price,ticket_capacity) VALUES(?,?,?,?,?,?,?)")->execute([$orgId,trim($_POST['title']),trim($_POST['description']??''),trim($_POST['venue']??''),str_replace('T',' ',(string)$_POST['starts_at']).':00',(float)$_POST['ticket_price'],($_POST['ticket_capacity']??'')===''?null:(int)$_POST['ticket_capacity']]);
+  flash('Concert en ticketinstellingen opgeslagen.');go('module=verkoop');
+ }
+ if($action==='order'){
+  $type=$_POST['order_type']==='ticket'?'ticket':'product';$qty=max(1,min(500,(int)$_POST['quantity']));$name=trim($_POST['item_name']);$price=max(0,(float)$_POST['unit_price']);$total=$qty*$price;
+  $db->beginTransaction();$number='EA-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
+  $db->prepare("INSERT INTO sales_orders(organization_id,order_number,customer_name,customer_email,order_type,total_amount,notes) VALUES(?,?,?,?,?,?,?)")->execute([$orgId,$number,trim($_POST['customer_name']),trim($_POST['customer_email']??''),$type,$total,trim($_POST['notes']??'')]);
+  $oid=(int)$db->lastInsertId();$db->prepare("INSERT INTO sales_order_items(order_id,description,quantity,unit_price,line_total) VALUES(?,?,?,?,?)")->execute([$oid,$name,$qty,$price,$total]);$db->commit();
+  flash('Verkoop geregistreerd: '.$number);go('module=verkoop');
+ }
+ if($action==='payment'){
+  $oid=(int)$_POST['order_id'];$amount=max(0,(float)$_POST['amount']);$status=$_POST['status']==='paid'?'paid':'pending';
+  $db->prepare("INSERT INTO payments(order_id,amount,method,status,reference,paid_at,recorded_by) SELECT id,?,?,?,?,IF(?='paid',NOW(),NULL),? FROM sales_orders WHERE id=? AND organization_id=?")->execute([$amount,$_POST['method'],$status,trim($_POST['reference']??''),$status,$me['id'],$oid,$orgId]);
+  if($status==='paid'){$db->prepare("UPDATE sales_orders SET status='paid' WHERE id=? AND organization_id=?")->execute([$oid,$orgId]);}
+  flash('Betaling geregistreerd.');go('module=verkoop');
+ }
+}
+if(isset($_GET['download'])&&$me){$f=one($db,"SELECT stored_name,original_name FROM sheet_files WHERE id=? AND organization_id=?",[(int)$_GET['download'],$orgId]);if($f){$path=dirname(__DIR__).'/storage/'.$f['stored_name'];if(is_file($path)){header('Content-Type: application/pdf');header('Content-Disposition: attachment; filename="'.rawurlencode($f['original_name']).'"');header('Content-Length: '.filesize($path));readfile($path);exit;}}http_response_code(404);exit('Bestand niet gevonden.');}
+$module=(string)($_GET['module']??'dashboard');$flash=$_SESSION['flash']??'';unset($_SESSION['flash']);
+?><!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Eendracht Digitaal</title><link rel="stylesheet" href="/assets/css/admin.css"></head><body><header><a href="/beheer"><strong>Eendracht Digitaal</strong><small>Beheeromgeving</small></a><?php if($me):?><span><?=e($me['email'])?></span><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><button name="action" value="logout">Uitloggen</button></form><?php endif;?></header>
+<?php if($flash):?><div class="flash"><?=e($flash)?></div><?php endif;?>
+<?php if(!$me):?><main class="login"><h1>Inloggen</h1><p>Beveiligde beheeromgeving van Muziekvereniging Eendracht.</p><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="login"><label>E-mailadres<input type="email" name="email" required autocomplete="username"></label><label>Wachtwoord<input type="password" name="password" required autocomplete="current-password"></label><button>Inloggen</button></form></main>
+<?php else:?><div class="layout"><nav><a href="/beheer">Dashboard</a><a href="/beheer?module=leden">Ledenadministratie</a><a href="/beheer?module=bladmuziek">Bladmuziekarchief</a><a href="/beheer?module=verkoop">Producten & concertkaarten</a></nav><main>
+<?php if($module==='leden'):?><h1>Ledenadministratie</h1><section class="panel"><h2>Nieuw lid</h2><form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="member"><label>Voornaam<input name="first_name" required></label><label>Tussenvoegsel<input name="middle_name"></label><label>Achternaam<input name="last_name" required></label><label>E-mail<input type="email" name="email"></label><label>Telefoon<input name="phone"></label><label>Lidnummer<input name="membership_number"></label><label>Type lid<input name="membership_type" value="Lid"></label><label>Status<select name="status"><option value="active">Actief</option><option value="pending">In afwachting</option><option value="paused">Gepauzeerd</option></select></label><label>Startdatum<input type="date" name="start_date"></label><button>Opslaan</button></form></section><section class="panel"><h2>Leden</h2><table><tr><th>Naam</th><th>E-mail</th><th>Lidnummer</th><th>Status</th></tr><?php foreach(rows($db,"SELECT p.first_name,p.middle_name,p.last_name,p.email,m.membership_number,m.status FROM memberships m JOIN persons p ON p.id=m.person_id WHERE m.organization_id=? ORDER BY p.last_name,p.first_name",[$orgId]) as $r):?><tr><td><?=e(trim($r['first_name'].' '.$r['middle_name'].' '.$r['last_name']))?></td><td><?=e($r['email']??'')?></td><td><?=e($r['membership_number']??'')?></td><td><?=e($r['status'])?></td></tr><?php endforeach;?></table></section>
+<?php elseif($module==='bladmuziek'):?><h1>Bladmuziekarchief</h1><section class="panel"><h2>Muziekstuk toevoegen</h2><form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="work"><label>Titel<input name="title" required></label><label>Componist<input name="composer"></label><label>Arrangeur<input name="arranger"></label><label>Uitgever<input name="publisher"></label><label>Orkest / sectie<input name="ensemble"></label><label>Notities<input name="notes"></label><button>Opslaan</button></form></section><section class="panel"><h2>Partituur uploaden (PDF)</h2><form method="post" enctype="multipart/form-data" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="upload"><label>Muziekstuk<select name="work_id"><option value="0">Niet gekoppeld</option><?php foreach(rows($db,"SELECT id,title FROM music_works WHERE organization_id=? ORDER BY title",[$orgId]) as $w):?><option value="<?=$w['id']?>"><?=e($w['title'])?></option><?php endforeach;?></select></label><label>PDF-bestand<input type="file" name="sheet" accept="application/pdf" required></label><button>Uploaden</button></form></section><section class="panel"><h2>Archief</h2><table><tr><th>Titel</th><th>Componist</th><th>Bestand</th></tr><?php foreach(rows($db,"SELECT w.title,w.composer,s.id,s.original_name FROM music_works w LEFT JOIN sheet_files s ON s.work_id=w.id WHERE w.organization_id=? ORDER BY w.title",[$orgId]) as $r):?><tr><td><?=e($r['title'])?></td><td><?=e($r['composer']??'')?></td><td><?php if($r['id']):?><a href="/beheer?download=<?=$r['id']?>"><?=e($r['original_name'])?></a><?php else:?>Nog geen PDF<?php endif;?></td></tr><?php endforeach;?></table></section>
+<?php elseif($module==='verkoop'):?><h1>Producten & concertkaarten</h1><section class="panel"><h2>Product toevoegen</h2><form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="product"><label>Product<input name="name" required></label><label>Prijs (€)<input type="number" step=".01" min="0" name="price" required></label><label>Voorraad (leeg = onbeperkt)<input type="number" min="0" name="stock"></label><label>Omschrijving<input name="description"></label><button>Product opslaan</button></form></section><section class="panel"><h2>Concert / kaartverkoop aanmaken</h2><form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="event"><label>Concertnaam<input name="title" required></label><label>Datum en tijd<input type="datetime-local" name="starts_at" required></label><label>Locatie<input name="venue"></label><label>Ticketprijs (€)<input type="number" step=".01" min="0" name="ticket_price" required></label><label>Capaciteit<input type="number" min="1" name="ticket_capacity"></label><label>Omschrijving<input name="description"></label><button>Concert opslaan</button></form></section><section class="panel"><h2>Verkoop registreren</h2><form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="order"><label>Type<select name="order_type"><option value="product">Product</option><option value="ticket">Concertkaart</option></select></label><label>Klantnaam<input name="customer_name" required></label><label>E-mail<input type="email" name="customer_email"></label><label>Artikel / concert<input name="item_name" required></label><label>Aantal<input type="number" name="quantity" min="1" max="500" value="1" required></label><label>Prijs per stuk (€)<input type="number" name="unit_price" min="0" step=".01" required></label><label>Notitie<input name="notes"></label><button>Verkoop registreren</button></form></section><section class="panel"><h2>Bestellingen en betalingen</h2><table><tr><th>Order</th><th>Klant</th><th>Type</th><th>Totaal</th><th>Status</th><th>Betaling registreren</th></tr><?php foreach(rows($db,"SELECT * FROM sales_orders WHERE organization_id=? ORDER BY created_at DESC LIMIT 100",[$orgId]) as $o):?><tr><td><?=e($o['order_number'])?></td><td><?=e($o['customer_name'])?></td><td><?=e($o['order_type'])?></td><td>€ <?=number_format((float)$o['total_amount'],2,',','.')?></td><td><?=e($o['status'])?></td><td><form method="post" class="inline"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="payment"><input type="hidden" name="order_id" value="<?=$o['id']?>"><input type="number" name="amount" step=".01" min="0" value="<?=e((string)$o['total_amount'])?>" required><select name="method"><option value="bank_transfer">Bank</option><option value="cash">Contant</option><option value="pin">Pin</option><option value="online">Online</option><option value="other">Anders</option></select><select name="status"><option value="paid">Betaald</option><option value="pending">Openstaand</option></select><input name="reference" placeholder="Kenmerk"><button>Opslaan</button></form></td></tr><?php endforeach;?></table></section>
+<?php else:?><h1>Eendracht Digitaal</h1><p>Centraal beheer voor de vereniging.</p><div class="tiles"><a href="/beheer?module=leden"><strong>Ledenadministratie</strong><span>Personen en lidmaatschappen</span></a><a href="/beheer?module=bladmuziek"><strong>Bladmuziekarchief</strong><span>Catalogus en beveiligde PDF's</span></a><a href="/beheer?module=verkoop"><strong>Producten & concertkaarten</strong><span>Verkoop, bestellingen en betalingen</span></a></div><?php endif;?></main></div><?php endif;?></body></html>
