@@ -7,3 +7,33 @@
 .association-page h1{max-width:800px}
 .association-page-body{max-width:760px;margin:36px 0 30px;padding:28px 30px;border:1px solid var(--line);border-radius:20px;background:#fff}
 .association-page-body p{color:var(--muted);font-size:15px;line-height:1.9;margin:0}
+
+/* Refined navigation: dropdown items always stack vertically */
+.nav-dropdown{align-self:center}
+.nav-dropdown[open]{z-index:50}
+.dropdown-menu{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;white-space:nowrap;min-width:220px;padding:10px!important}
+.dropdown-menu a{display:block!important;width:100%!important;padding:12px 14px!important;line-height:1.35!important;border-radius:9px!important;white-space:nowrap}
+.nav-dropdown summary{padding:12px 2px}
+.nav-dropdown summary:hover,.desktop-nav>a:hover{color:var(--accent)}
+/* Modern Eendracht pages */
+.association-hero{max-width:1440px;margin:0 auto;padding:clamp(52px,7vw,100px) clamp(22px,6vw,88px) 76px;display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center}
+.association-copy{max-width:650px}
+.back-link{display:inline-block;margin-bottom:42px;color:var(--muted);font-size:12px;font-weight:700;text-decoration:none}
+.back-link:hover{color:var(--accent)}
+.association-copy h1{font-size:clamp(44px,6.1vw,78px);max-width:680px;margin:20px 0}
+.association-copy .lead{max-width:570px}
+.association-tagline{display:inline-flex;margin-top:28px;padding:11px 16px;border-radius:999px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:800}
+.association-photo{height:clamp(330px,42vw,550px);position:relative;overflow:hidden;border-radius:30px 30px 110px 30px;background:var(--soft);box-shadow:0 24px 70px #122b451c}
+.association-photo img{width:100%;height:100%;object-fit:cover}
+.association-photo:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#07182a66)}
+.association-photo>span{position:absolute;z-index:1;right:18px;bottom:18px;padding:8px 11px;border:1px solid #ffffff70;border-radius:999px;background:#10243a88;color:#fff;font-size:9px;font-weight:800;letter-spacing:.12em;backdrop-filter:blur(8px)}
+.association-story{padding:clamp(52px,7vw,90px) clamp(22px,10vw,145px);display:grid;grid-template-columns:.7fr 1fr;gap:10%;align-items:start;background:var(--soft)}
+.association-story h2,.association-next h2{font:800 clamp(28px,3.8vw,46px)/1.12 Manrope,sans-serif;letter-spacing:-.05em;margin:14px 0}
+.association-story p{font-size:16px;line-height:1.95;color:#526278;margin:0 0 28px}
+.association-next{max-width:1300px;margin:0 auto;padding:70px clamp(22px,6vw,88px) 90px}
+.association-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:30px}
+.association-links a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 16px;border:1px solid var(--line);border-radius:15px;color:#263b52;text-decoration:none;font-size:12px;font-weight:800;transition:transform .2s,border-color .2s,background .2s}
+.association-links a:hover{transform:translateY(-3px);border-color:var(--accent);background:var(--soft)}
+.association-links a span{color:var(--accent);font-size:17px}
+@media(max-width:900px){.association-hero{grid-template-columns:1fr;gap:36px}.association-photo{height:390px}.association-story{grid-template-columns:1fr;gap:16px}.association-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.association-hero{padding-top:35px;padding-bottom:48px}.back-link{margin-bottom:30px}.association-photo{height:300px;border-radius:22px 22px 70px 22px}.association-story{padding-top:48px;padding-bottom:48px}.association-links{grid-template-columns:1fr}.association-next{padding-top:48px;padding-bottom:55px}}
