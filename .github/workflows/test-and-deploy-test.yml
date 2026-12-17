@@ -95,13 +95,6 @@ jobs:
           PY
       # SFTP upload is intentionally omitted: TEST is deployed via FTPS above.
       # This avoids a failing duplicate transfer when SFTP credentials are not configured.
-      - name: Smoke test TEST
-        if: ${{ vars.TEST_BASE_URL != '' }}
-        env:
-          BASE_URL: ${{ vars.TEST_BASE_URL }}
-          EXPECTED_MARKER: TESTOMGEVING
-        run: bash scripts/smoke-test.sh
-
       - name: Create protected database config files if missing
         env:
           FTPS_HOST: ${{ secrets.TEST_FTPS_HOST }}
@@ -120,8 +113,6 @@ jobs:
           ftp.prot_p()
 
           try:
-              # Stay inside the FTP user's assigned document-root directory.
-              # Webreus FTP users may be restricted to this directory.
               ftp.cwd(os.environ["FTPS_REMOTE_DIR"].rstrip("/"))
               print(f"Website directory: {ftp.pwd()}")
 
@@ -167,3 +158,8 @@ jobs:
               except Exception:
                   ftp.close()
           PY
+      - name: Smoke test TEST (required)
+        env:
+          BASE_URL: https://test.vb74.nl
+          EXPECTED_MARKER: TESTOMGEVING
+        run: bash scripts/smoke-test.sh
