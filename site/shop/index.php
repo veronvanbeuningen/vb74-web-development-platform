@@ -14,10 +14,19 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  else{
   if($kind==='product'){$item=$db->prepare("SELECT id,name,price,stock FROM shop_products WHERE id=? AND organization_id=? AND is_active=1");$item->execute([$id,$org['id']]);$item=$item->fetch();}
   else{$item=$db->prepare("SELECT id,title AS name,ticket_price AS price,ticket_capacity AS stock FROM events WHERE id=? AND organization_id=? AND sales_open=1 AND starts_at>NOW()");$item->execute([$id,$org['id']]);$item=$item->fetch();}
-  if(!$item){$notice='Dit artikel of concert is niet meer beschikbaar.';}
-  elseif($kind==='product'&&$item['stock']!==null&&(int)$db->query("SELECT COALESCE(SUM(i.quantity),0) FROM sales_order_items i JOIN sales_orders o ON o.id=i.order_id WHERE i.product_id=".(int)$id." AND o.status<>'cancelled'")->fetchColumn()+$qty>(int)$item['stock']){$notice='Er is onvoldoende voorraad beschikbaar.';}
-  elseif($kind==='ticket'&&$item['stock']!==null&&(int)$db->query("SELECT COALESCE(SUM(i.quantity),0) FROM sales_order_items i JOIN sales_orders o ON o.id=i.order_id WHERE i.event_id=".(int)$id." AND o.status<>'cancelled'")->fetchColumn()+$qty>(int)$item['stock']){$notice='Er zijn niet voldoende kaarten beschikbaar.';}
-  else{
+  if(!$item){
+   $notice='Dit artikel of concert is niet meer beschikbaar.';
+  } else {
+   $soldQuery = $kind === 'product'
+    ? "SELECT COALESCE(SUM(i.quantity),0) FROM sales_order_items i JOIN sales_orders o ON o.id=i.order_id WHERE i.product_id=? AND o.status<>'cancelled'"
+    : "SELECT COALESCE(SUM(i.quantity),0) FROM sales_order_items i JOIN sales_orders o ON o.id=i.order_id WHERE i.event_id=? AND o.status<>'cancelled'";
+   $soldStmt=$db->prepare($soldQuery);
+   $soldStmt->execute([$id]);
+   $sold=(int)$soldStmt->fetchColumn();
+   $capacity=$item['stock']===null?null:(int)$item['stock'];
+   if($capacity!==null && $sold+$qty>$capacity){
+    $notice=$kind==='ticket'?'Er zijn niet voldoende kaarten beschikbaar.':'Er is onvoldoende voorraad beschikbaar.';
+   } else {
    $db->beginTransaction();$number='EA-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(3)));$total=$qty*(float)$item['price'];
    $db->prepare("INSERT INTO sales_orders(organization_id,order_number,customer_name,customer_email,order_type,total_amount,status) VALUES(?,?,?,?,?,?,'open')")->execute([$org['id'],$number,$name,$email,$kind,$total]);
    $order=(int)$db->lastInsertId();$db->prepare("INSERT INTO sales_order_items(order_id,product_id,event_id,description,quantity,unit_price,line_total) VALUES(?,?,?,?,?,?,?)")->execute([$order,$kind==='product'?$id:null,$kind==='ticket'?$id:null,$item['name'],$qty,$item['price'],$total]);
