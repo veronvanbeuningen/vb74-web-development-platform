@@ -44,7 +44,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   if(!$f||$f['error']!==UPLOAD_ERR_OK||$f['size']>5000000){flash('Importbestand ontbreekt of is groter dan 5 MB.');go('module='.($action==='import_members'?'leden':'bladmuziek'));}
   $in=fopen($f['tmp_name'],'r');$header=fgetcsv($in,0,';');
   if(!$header){fclose($in);flash('CSV-bestand is leeg.');go('module='.($action==='import_members'?'leden':'bladmuziek'));}
-  $header=array_map(fn($v)=>strtolower(trim(str_replace("\\xEF\\xBB\\xBF",'',(string)$v))), $header);$count=0;$errors=0;
+  $header=array_map(fn($v)=>strtolower(trim(str_replace("\xEF\xBB\xBF",'',(string)$v))), $header);$count=0;$errors=0;
   while(($row=fgetcsv($in,0,';'))!==false){
    if(count($row)!==count($header)){$errors++;continue;}
    $r=array_combine($header,$row);
