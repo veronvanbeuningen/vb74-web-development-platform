@@ -6,18 +6,31 @@
 ## Architectuur
 Eendracht Digitaal is een server-rendered maatwerkapplicatie. Het is geen WordPress-installatie. PHP-pagina's verwerken verzoeken, PDO verzorgt de verbinding met MySQL/MariaDB en Apache rewrite-regels sturen publieke URL's naar de juiste PHP-bestanden.
 
-## Tools en platform
-| Onderdeel | Technologie / tool | Rol |
-|---|---|---|
-| Backend | PHP 8.2 | Applicatielogica en server-rendered pagina's |
-| Database | MySQL/MariaDB | Relationele gegevensopslag |
-| Databasekoppeling | PDO | Prepared statements en databaseverbinding |
-| Webserver | Apache + .htaccess | URL-rewrites, blokkeren van interne mappen en bescherming van uploads |
-| Broncode | GitHub | Repository, commits, branches en pull requests |
-| CI | GitHub Actions | PHP-lint op PHP-wijzigingen in PR's naar develop |
-| TEST-deployment | GitHub Actions + FTPS | Publiceren van `site/` naar de TEST-webmap |
-| Mail | Eigen SMTP-helper in PHP | SMTP-verzending vanuit beheermodules |
-| Documentopslag | Serveropslag | PDF-bestanden in beschermde muziekarchiefopslag |
+## Exacte technische inventaris (gekozen oplossingen en versies)
+Onderstaande tabel maakt onderscheid tussen de gekozen component en de versie die daadwerkelijk uit broncode of workflowconfiguratie is bevestigd. Een versie die niet in de repository staat, wordt bewust als **nog te verifiëren op de hosting** vermeld.
+
+| Laag | Exact gekozen oplossing/product | Versie / configuratie aantoonbaar in repository | Opmerking |
+|---|---|---|---|
+| Applicatie | Eigen maatwerkapplicatie in PHP; geen WordPress | PHP **8.2** in de PHP-lintworkflow (shivammathur/setup-php@v2) | Hosting-runtimeversie moet op TEST en PRODUCTIE worden gecontroleerd. |
+| Database | MySQL-compatibele relationele database, InnoDB, utf8mb4 | MySQL/MariaDB-versie niet vastgelegd in code | Exacte serverdistributie en versie op hosting nog verifiëren. |
+| Database-API | PHP PDO met MySQL-driver (pdo_mysql) | Native PHP-extensie; versie volgt PHP-runtime | PDO-emulated prepares uitgeschakeld; foutmodus exception. |
+| Webserver/routing | Apache met .htaccess en rewrite-regels | Apache-versie niet vastgelegd | Exacte webserver en modules op hosting nog verifiëren. |
+| CI | GitHub Actions | actions/checkout@v4; shivammathur/setup-php@v2; PHP 8.2 | Workflow voert php -l uit over PHP-bestanden. |
+| TEST-publicatie | GitHub Actions + FTPS | Exacte workflowbestandsnaam en FTPS-clientversie moeten nog worden bevestigd in de repository-inventaris | FTPS-gegevens uitsluitend via GitHub Secrets. |
+| Broncodebeheer | GitHub repository veronvanbeuningen/vb74-web-development-platform | Git; branches main, develop, feature/*, fix/* | PR's zijn de route naar develop. |
+| Mailtransport | Eigen PHP SMTP-helper (site/app/mailer.php) | SMTP via PHP stream sockets; TLS via STARTTLS of implicit SSL; AES-256-GCM voor opslag SMTP-wachtwoord | SMTP-server/leverancier wordt door beheerder ingesteld. |
+| Bestandsopslag | Lokale serveropslag in site/storage/music | PDF-bestanden; afgeschermd via serverconfiguratie/.htaccess | Geen externe object-storageoplossing vastgelegd. |
+| Front-end | Server-rendered PHP en HTML/CSS | Geen vastgelegde React/Vue/Angular- of buildtoolversie | Browsercode wordt vanuit de PHP-site geleverd. |
+
+### Versies die nog op de hosting moeten worden vastgesteld
+De repository legt de PHP-versie voor de CI-check vast, maar bewijst niet welke versies op de daadwerkelijke webhosting draaien. Registreer bij de hostingcontrole minimaal:
+- PHP-runtimeversie op TEST en PRODUCTIE, inclusief extensies pdo_mysql, openssl en fileinfo.
+- MySQL- of MariaDB-productnaam en volledige serverversie.
+- Apache-versie en ingeschakelde modules/rewrite-ondersteuning.
+- Hostingprovider/pakket en beschikbare FTPS-implementatie.
+- SMTP-provider, hostnaam, poort en beveiligingsmodus (geen wachtwoorden documenteren).
+
+Vul deze waarden pas in nadat ze rechtstreeks in het hostingpaneel, via een beveiligde servercontrole of bij de hostingprovider zijn bevestigd. Plaats geen publieke phpinfo()-pagina en sla geen geheimen op in Git.
 
 ## Branch- en releasemodel
 - `main`: baseline/historische branch.
