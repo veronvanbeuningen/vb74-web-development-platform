@@ -89,3 +89,65 @@ jobs:
           BASE_URL: ${{ vars.TEST_BASE_URL }}
           EXPECTED_MARKER: TESTOMGEVING
         run: bash scripts/smoke-test.sh
+
+      - name: Create private database config files if missing
+        env:
+          FTPS_HOST: ${{ secrets.TEST_FTPS_HOST }}
+          FTPS_USERNAME: ${{ secrets.TEST_FTPS_USERNAME }}
+          FTPS_PASSWORD: ${{ secrets.TEST_FTPS_PASSWORD }}
+          FTPS_REMOTE_DIR: ${{ secrets.TEST_FTPS_REMOTE_DIR }}
+        run: |
+          python3 - <<'PY'
+          import ftplib, os
+          from io import BytesIO
+
+          ftp = ftplib.FTP_TLS()
+          ftp.connect(os.environ["FTPS_HOST"], 21, timeout=30)
+          ftp.auth()
+          ftp.login(os.environ["FTPS_USERNAME"], os.environ["FTPS_PASSWORD"])
+          ftp.prot_p()
+
+          try:
+              ftp.cwd(os.environ["FTPS_REMOTE_DIR"].rstrip("/"))
+              ftp.cwd("..")
+              try:
+                  ftp.mkd("private-config")
+              except ftplib.error_perm as exc:
+                  if not str(exc).startswith("550"):
+                      raise
+              ftp.cwd("private-config")
+
+              configs = {
+                  "test.php": """<?php
+          return [
+              'DB_HOST' => 'localhost',
+              'DB_NAME' => 'c27433_1dr8_test',
+              'DB_USER' => 'c27433_1dr8_test',
+              'DB_PASSWORD' => 'CHANGE_ME_TEST_DATABASE_PASSWORD',
+              'APP_TIMEZONE' => 'Europe/Amsterdam',
+          ];
+          """,
+                  "productie.php": """<?php
+          return [
+              'DB_HOST' => 'localhost',
+              'DB_NAME' => 'c27433_1dr8_prod',
+              'DB_USER' => 'c27433_1dr8_prod',
+              'DB_PASSWORD' => 'CHANGE_ME_PRODUCTION_DATABASE_PASSWORD',
+              'APP_TIMEZONE' => 'Europe/Amsterdam',
+          ];
+          """,
+              }
+
+              existing = set(ftp.nlst())
+              for filename, body in configs.items():
+                  if filename in existing:
+                      print(f"Preserved existing {filename}; no overwrite.")
+                      continue
+                  ftp.storbinary("STOR " + filename, BytesIO(body.encode("utf-8")))
+                  print(f"Created {filename} with password placeholder.")
+          finally:
+              try:
+                  ftp.quit()
+              except Exception:
+                  ftp.close()
+          PY
