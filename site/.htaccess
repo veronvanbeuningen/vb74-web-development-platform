@@ -17,6 +17,7 @@ RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
 # Eendracht Digitaal routes.
 RewriteRule ^beheer/?$ admin/index.php [L,QSA]
 RewriteRule ^bestellen/?$ shop/index.php [L,QSA]
+RewriteRule ^account-activeren/?$ account-activeren.php [L,QSA]
 
 # Route application pages through the front controller.
 <IfModule mod_rewrite.c>
