@@ -17,16 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.6'
-      - name: Run PHP syntax and project checks
-          node-version: 22
-      - name: Setup PHP for PHP projects
-        if: ${{ vars.APP_TYPE == 'php' || vars.APP_TYPE == 'wordpress' }}
+      - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.6'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Install root Node dependencies when present
         run: |
           if [ -f package-lock.json ]; then npm ci
