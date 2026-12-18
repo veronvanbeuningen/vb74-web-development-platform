@@ -70,3 +70,214 @@ button:hover{background:#124675}
 .agenda-checks{display:flex;flex-wrap:wrap;gap:12px 24px}.agenda-checks label,.agenda-inline{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px}.agenda-checks input,.agenda-inline input{width:auto}
 .agenda-actions{display:flex;align-items:center;gap:14px}.button-secondary{display:inline-block;padding:11px 16px;border:1px solid #d5dee8;border-radius:9px;color:#294a69;text-decoration:none;font-weight:700}
 .agenda-delete{display:inline-block;margin-left:8px}.button-danger{background:#9b3434;padding:7px 10px;font-size:11px}.agenda-table-wrap{overflow-x:auto}.agenda-table-wrap table{min-width:720px}
+
+
+/* -------------------------------------------------------
+   Beheeromgeving – consistente formulieren en secties
+   ------------------------------------------------------- */
+.layout > main{
+  width:100%;
+  max-width:1680px;
+  margin:0 auto;
+  padding:clamp(24px,3.2vw,52px) clamp(20px,3.4vw,56px);
+}
+.layout > main > h1{margin-bottom:10px}
+.layout > main > .page-intro{
+  max-width:900px;
+  margin:0 0 30px;
+  font-size:14px;
+  line-height:1.75;
+}
+.layout > main > .panel{
+  margin:0 0 26px;
+  padding:clamp(20px,2.2vw,30px);
+  border:1px solid #dfe7ee;
+  border-radius:14px;
+  box-shadow:0 8px 26px #17355308;
+  overflow:visible;
+}
+.layout > main > .panel > h2{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 22px;
+  padding:0 0 15px;
+  border-bottom:1px solid #e8edf2;
+  font-size:18px;
+  line-height:1.35;
+}
+.layout > main > .panel > h2:before{
+  content:"";
+  display:block;
+  width:4px;
+  height:21px;
+  flex:0 0 4px;
+  border-radius:4px;
+  background:#2872a9;
+}
+.layout > main .panel > p{
+  color:#607086;
+  font-size:13px;
+  line-height:1.7;
+}
+.layout > main .grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+  column-gap:20px;
+  row-gap:18px;
+}
+.layout > main .grid > label{
+  min-width:0;
+  gap:8px;
+  color:#40546a;
+  font-size:12px;
+  line-height:1.4;
+}
+.layout > main input:not([type=checkbox]):not([type=radio]),
+.layout > main select,
+.layout > main textarea{
+  min-width:0;
+  width:100%;
+  min-height:43px;
+  padding:10px 12px;
+  border:1px solid #cfd9e3;
+  border-radius:8px;
+  background:#fff;
+  color:#17283d;
+  font:400 14px/1.45 "DM Sans",Arial,sans-serif;
+  transition:border-color .15s,box-shadow .15s;
+}
+.layout > main textarea{min-height:110px;resize:vertical}
+.layout > main input:focus,
+.layout > main select:focus,
+.layout > main textarea:focus{
+  outline:none;
+  border-color:#4787b8;
+  box-shadow:0 0 0 3px #4787b81c;
+}
+.layout > main label small{
+  color:#718096;
+  font-size:11px;
+  font-weight:400;
+  line-height:1.5;
+}
+.layout > main label:has(input[type=checkbox]),
+.layout > main label:has(input[type=radio]){
+  min-height:42px;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  padding:9px 12px;
+  border:1px solid #e3eaf0;
+  border-radius:8px;
+  background:#f8fafc;
+  font-size:13px;
+}
+.layout > main input[type=checkbox],
+.layout > main input[type=radio]{
+  width:17px;
+  height:17px;
+  flex:0 0 17px;
+  margin:0;
+  accent-color:#15558d;
+}
+.layout > main .grid > button,
+.layout > main form > button{
+  justify-self:start;
+  align-self:end;
+  min-height:43px;
+  padding:11px 20px;
+  border-radius:8px;
+}
+.layout > main .grid > hr,
+.layout > main .grid > h3{
+  grid-column:1/-1;
+  width:100%;
+}
+.layout > main .grid > h3{
+  margin:12px 0 0;
+  padding:13px 0 0;
+  border-top:1px solid #e5ebf0;
+  color:#17324b;
+  font-size:15px;
+}
+.layout > main .panel > table,
+.layout > main .panel > .agenda-table-wrap,
+.layout > main .panel > .wiki-table-wrap{
+  width:100%;
+}
+.layout > main .panel table{
+  min-width:640px;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:13px;
+}
+.layout > main .panel th{
+  padding:13px 12px;
+  background:#f5f8fb;
+  color:#52677d;
+  font-size:10px;
+  white-space:nowrap;
+}
+.layout > main .panel td{
+  padding:13px 12px;
+  border-bottom:1px solid #e9eef3;
+  line-height:1.5;
+}
+.layout > main .panel tbody tr:hover td{background:#fbfdff}
+.layout > main .panel td a{color:#15558d;font-weight:700;text-decoration:none}
+.layout > main .panel td a:hover{text-decoration:underline}
+.layout > main .panel form + form{
+  margin-top:14px;
+  padding-top:18px!important;
+  border-top:1px solid #e8edf2;
+}
+.layout > main .inline{
+  min-width:0;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.layout > main .inline input,
+.layout > main .inline select{min-width:100px;max-width:180px}
+.layout > main .agenda-fieldset{
+  padding:18px;
+  border:1px solid #dfe7ee;
+  border-radius:10px;
+  background:#f8fafc;
+}
+.layout > main .agenda-fieldset > strong{
+  color:#17324b;
+  font-size:13px;
+}
+.layout > main .agenda-actions{
+  padding-top:8px;
+}
+.layout > main .media-card{
+  min-width:0;
+  background:#fff;
+  border-radius:10px;
+}
+.layout > main .media-card strong{
+  overflow-wrap:anywhere;
+  font-size:13px;
+}
+.layout > main .media-card input{font-size:11px}
+.layout > main .tiles{margin-top:24px}
+.layout > main .tiles a{min-height:158px}
+@media(min-width:1200px){
+  .layout > main .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .layout > main .grid > label:has(textarea),
+  .layout > main .grid > label:has(input[type=file][multiple]){
+    grid-column:span 2;
+  }
+}
+@media(max-width:760px){
+  .layout > main{padding:22px 16px}
+  .layout > main > .panel{padding:18px;margin-bottom:18px}
+  .layout > main .grid{grid-template-columns:1fr;gap:14px}
+  .layout > main .grid > label:has(textarea){grid-column:auto}
+  .layout > main .inline{min-width:0;flex-direction:column;align-items:stretch}
+  .layout > main .inline input,
+  .layout > main .inline select{max-width:none;width:100%}
+}
