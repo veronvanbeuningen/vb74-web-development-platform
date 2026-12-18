@@ -179,7 +179,7 @@ body.brand-eendracht>main{
 @media(max-width:720px){.news-card{grid-template-columns:1fr;padding:19px;gap:12px}.news-card-media{grid-template-columns:repeat(2,minmax(0,1fr))}.news-feed{padding-top:28px;padding-bottom:58px}.news-page-hero{padding-top:45px;padding-bottom:28px}}
 
 
-/* Floating return-to-top control — Eendracht homepage only */
+/* Floating return-to-top control — shared public-site component */
 .back-to-top{
   position:fixed;
   right:clamp(18px,3vw,34px);
@@ -192,7 +192,7 @@ body.brand-eendracht>main{
   padding:0;
   border:1px solid #ffffff55;
   border-radius:50%;
-  background:#174b86;
+  background:var(--accent,#174b86);
   color:#fff;
   box-shadow:0 10px 28px #102b4650;
   font:700 28px/1 "DM Sans",sans-serif;
@@ -209,7 +209,7 @@ body.brand-eendracht>main{
   pointer-events:auto;
   transform:translateY(0);
 }
-.back-to-top:hover{background:#103b6d}
+.back-to-top:hover{filter:brightness(.9)}
 .back-to-top:focus-visible{outline:3px solid #f2c14e;outline-offset:4px}
 .back-to-top span{display:block;transform:translateY(-1px)}
 @media(max-width:580px){
