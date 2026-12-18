@@ -45,5 +45,8 @@ De migraties worden niet automatisch door GitHub Actions uitgevoerd. Maak vooraf
 
 Controleer voor de mediabibliotheek bovendien of PHP GD met WebP-ondersteuning actief is en `site/assets/uploads/` schrijfbaar is voor PHP. Een geslaagde code-deployment bewijst niet dat deze servervoorwaarden aanwezig zijn.
 
+### Fototags en homepage-selectie (migratie 015)
+Voer `site/database/migrations/015_content_media_tags_homepage.sql` uit op de TEST-database. In `/beheer?module=media` kunnen beheerders per foto meerdere thema-tags instellen (komma-gescheiden) en afzonderlijk aanvinken of de foto op de homepage mag verschijnen. De publieke mediapagina groepeert foto's op basis van deze tags; foto's zonder tags vallen onder 'Overige momenten'. De homepage toont uitsluitend foto's die expliciet zijn aangevinkt.
+
 ### Fanfare en slagwerkgroep
 De submenu's Repetities onder Fanfare en Slagwerk verwijzen naar de repetitiesectie op de betreffende ensemblepagina. De dirigentenprofielen blijven in het CMS bewaard en worden op de ensemblepagina getoond. De repetitiegegevens op beide pagina's zijn Kulturhus De Meent, Koningsplein 2, 6654 BX Afferden, 0487 - 512684, maandag 19.45–22.00 uur.
