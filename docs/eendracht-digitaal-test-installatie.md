@@ -32,3 +32,18 @@ Eerst TEST-database migreren en TEST beheeraccount aanmaken. Voer geen migratie 
 ## Agenda-module (migratie 008)
 
 Voer na migraties 001 t/m 007 ook `site/database/migrations/008_agenda_module.sql` uit op TEST. Deze migratie maakt de agenda-items en bijlagen aan en voegt de rollen Fanfare en Slagwerk toe. Ken deze rollen via Ledenadministratie toe aan de betreffende leden; `teacher` en `student` worden gebruikt voor Leerlingen en `board` voor Bestuur. De agenda is bereikbaar via `/beheer?module=agenda`. Besloten agenda-items en bijbehorende bestanden zijn alleen zichtbaar voor geselecteerde onderdelen/rollen. Publieke, gepubliceerde agenda-items verschijnen op de homepage.
+
+
+## CMS, mediabibliotheek en verenigingspagina's (migraties 009 t/m 012)
+Voer deze migraties pas uit nadat de vereiste eerdere migraties 001 t/m 008 op TEST zijn toegepast. Voer ze in deze volgorde uit:
+1. `site/database/migrations/009_content_management.sql` – CMS-pagina's en menu-items.
+2. `site/database/migrations/010_content_media.sql` – mediabibliotheek.
+3. `site/database/migrations/011_vereniging_menu_bestuur.sql` – Vereniging-menu en bestuursinformatie.
+4. `site/database/migrations/012_fanfare_slagwerk_repetities.sql` – fanfare- en slagwerkgroeppagina's, dirigentenprofielen op de bijbehorende pagina's en repetitiesubmenu's.
+
+De migraties worden niet automatisch door GitHub Actions uitgevoerd. Maak vooraf een databaseback-up en controleer na elke migratie of deze zonder SQL-fouten is afgerond. Voer migratie 012 niet uit voordat 009, 010 en 011 zijn toegepast.
+
+Controleer voor de mediabibliotheek bovendien of PHP GD met WebP-ondersteuning actief is en `site/assets/uploads/` schrijfbaar is voor PHP. Een geslaagde code-deployment bewijst niet dat deze servervoorwaarden aanwezig zijn.
+
+### Fanfare en slagwerkgroep
+De submenu's Repetities onder Fanfare en Slagwerk verwijzen naar de repetitiesectie op de betreffende ensemblepagina. De dirigentenprofielen blijven in het CMS bewaard en worden op de ensemblepagina getoond. De repetitiegegevens op beide pagina's zijn Kulturhus De Meent, Koningsplein 2, 6654 BX Afferden, 0487 - 512684, maandag 19.45–22.00 uur.

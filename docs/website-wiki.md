@@ -15,6 +15,27 @@ Eendracht Digitaal bestaat uit een publieke website en een afgeschermde beheerom
 - Hergebruik bestaande CSS-patronen. Beheerpagina's horen dezelfde visuele taal te gebruiken als de publieke website.
 
 ## 3. Publieke website
+
+### Verenigingsmenu en ensemblepagina's
+De pagina's Fanfare en Slagwerkgroep bevatten de informatie over het orkest/de groep, de repetities en de bijbehorende dirigent. De dirigenten zijn niet langer aparte submenu-items. De CMS-profielen van Youri Gaertner en Melvin Puijn blijven bewaard en worden onderaan de bijbehorende ensemblepagina getoond.
+
+| Hoofdmenu | Submenu | Gedrag |
+|---|---|---|
+| Vereniging | Informatie | Opent de algemene verenigingsinformatie. |
+| Vereniging | Fanfare | Opent de fanfarepagina. |
+| Fanfare | Repetities | Springt naar de repetitiesectie op de fanfarepagina. |
+| Vereniging | Slagwerk | Opent de slagwerkgroeppagina. |
+| Slagwerk | Repetities | Springt naar de repetitiesectie op de slagwerkgroeppagina. |
+| Vereniging | Bestuur, Club van 100, Historie | Opent de betreffende verenigingspagina. |
+
+De inhoud fanfare beschrijft de koperblazers (onder meer bugels, trompetten, hoorns, baritons, trombones en bassen), saxofoons en slagwerk. Ook worden de optredens met Koningsdag en Carnaval, het meerjarenprogramma met Dinner Show, Maestro, uitwisselingsconcert en Kerstconcert, concoursdeelname eens per vier jaar, het jaarlijkse Lindeboomconcert op 't Hoog en het afsluitende buitenconcert in een wijk in de gemeente toegelicht.
+
+### Repetitiegegevens
+| Onderdeel | Repetitieruimte | Adres | Telefoon | Repetitie |
+|---|---|---|---|---|
+| Fanfare | Kulturhus De Meent | Koningsplein 2, 6654 BX Afferden | 0487 - 512684 | Maandag 19.45–22.00 uur |
+| Slagwerkgroep | Kulturhus De Meent | Koningsplein 2, 6654 BX Afferden | 0487 - 512684 | Maandag 19.45–22.00 uur |
+
 | Route | Doel |
 |---|---|
 | `/` | Publieke Eendracht-website |
@@ -24,7 +45,7 @@ Eendracht Digitaal bestaat uit een publieke website en een afgeschermde beheerom
 | `/wachtwoord-vergeten` | Wachtwoordherstel aanvragen |
 | `/wachtwoord-resetten` | Nieuw wachtwoord instellen |
 
-De publieke pagina-opbouw en routes staan in `site/index.php` en de overige routebestanden. Leg nieuwe routes hier vast wanneer ze worden toegevoegd.
+De publieke pagina-opbouw en routes staan in site/index.php; inhoud van verenigingspagina's staat in content_pages en de menu-indeling in content_menu_items. Leg nieuw menugedrag hier vast wanneer het wordt toegevoegd.
 
 ## 4. Beheeromgeving
 | Route | Functie |
@@ -102,3 +123,15 @@ Exacte database- en Apache-versies zijn niet bevestigd. Verzin of documenteer de
 
 ## 12. Documentatiebeheer
 Werk deze wiki en `docs/technisch-overzicht.md` bij bij wijzigingen aan functionaliteit, routes, rollen, databaseschema, hosting of releaseproces. Vermeld in iedere feature-PR welke documentatie is aangepast en welke tests daadwerkelijk zijn uitgevoerd.
+
+
+## 13. CMS-pagina's en menu beheren
+De inhoud en publicatiestatus van verenigingspagina's worden beheerd via Beheer → Websitepagina's & menu (/beheer?module=pagina). De menu-indeling gebruikt parent_label als naam van de bovenliggende groep. Het submenu-item Repetities gebruikt een bestaand menurecord en verwijst in de publieke navigatie naar #repetities op de bijbehorende ensemblepagina. De dirigentenprofielen worden op die pagina opgehaald uit content_pages.
+
+### Database-migraties voor CMS en ensemblepagina's
+- 009_content_management.sql: CMS-pagina's en menustructuur.
+- 010_content_media.sql: mediabibliotheek.
+- 011_vereniging_menu_bestuur.sql: definitieve labels/indeling Vereniging, Fanfare en Slagwerk en bestuursinformatie.
+- 012_fanfare_slagwerk_repetities.sql: fanfare- en slagwerkinhoud, dirigenten geïntegreerd op de ensemblepagina's en submenu Repetities.
+
+Voer migraties op TEST uit in oplopende volgorde, na de eerdere vereiste migraties 001 t/m 008. Migraties worden niet door de deploymentworkflow uitgevoerd. Controleer vóór uitvoering of de voorafgaande migraties zijn toegepast; voer migratie 012 niet uit voordat 009, 010 en 011 zijn afgerond.

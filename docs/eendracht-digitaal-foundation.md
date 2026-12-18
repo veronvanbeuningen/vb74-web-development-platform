@@ -27,7 +27,7 @@ Gebruik MySQL/MariaDB met `utf8mb4`, aparte databasegebruikers en aparte databas
 3. `003_members_import_actions.sql` – instrument bij leden, type evenement/actie en productkoppelingen.
 4. `004_user_invitations.sql` – eenmalige accountuitnodigingen.
 5. `005_mail_and_password_resets.sql` – SMTP-instellingen en wachtwoordresets.
-6. `006_music_work_type.sql` – optioneel Type-veld bij muziekstukken (onderdeel van de huidige feature-PR; pas uitvoeren zodra deze wijziging is samengevoegd en op TEST wordt uitgerold).
+6. `006_music_work_type.sql` – Type-veld bij muziekstukken.\n7. `007_facebook_news.sql` – Facebook-nieuwsberichten en synchronisatiestatus.\n8. `008_agenda_module.sql` – agenda-items, bijlagen en rollen voor onderdelen.\n9. `009_content_management.sql` – CMS-pagina's en menu-items.\n10. `010_content_media.sql` – mediabibliotheek. Vereist PHP GD met WebP-ondersteuning voor conversie en een schrijfbare uploadmap.\n11. `011_vereniging_menu_bestuur.sql` – menu-indeling en bestuursinformatie.\n12. `012_fanfare_slagwerk_repetities.sql` – bijgewerkte fanfare-/slagwerkgroepinhoud, dirigenten op de ensemblepagina's en repetitiesubmenu's. Deze migratie hoort bij PR #47 en is nog niet bevestigd als uitgevoerd.
 
 Voer migraties eerst uit op TEST en controleer de werking. Voer ze pas op PRODUCTIE uit als de bijbehorende applicatieversie expliciet is vrijgegeven. Voer een niet-idempotente migratie niet nogmaals uit als de kolom al bestaat.
 
@@ -40,7 +40,7 @@ Voer migraties eerst uit op TEST en controleer de werking. Voer ze pas op PRODUC
 - Controleer na merge de Actions-run en daarna de TEST-site. Een succesvolle workflow is geen vervanging voor functionele acceptatietest.
 
 ## Applicatieonderdelen
-- Publieke verenigingswebsite en aparte OPMAAT-route.
+- Publieke verenigingswebsite met CMS-pagina's, menu-indeling en mediabibliotheek; daarnaast de aparte OPMAAT-route.\n- Fanfare- en slagwerkgroeppagina's tonen de repetitie-informatie en het profiel van de bijbehorende dirigent. Het submenu Repetities verwijst naar de repetitiesectie op dezelfde pagina.
 - Beheeromgeving `/beheer`: leden, rollen/toegang, bladmuziek, producten, evenementen/acties, bestellingen en betalingen.
 - Publieke bestelroute `/bestellen`.
 - Account activeren via `/account-activeren`; wachtwoord aanvragen/resetten via `/wachtwoord-vergeten` en `/wachtwoord-resetten`.
@@ -56,7 +56,7 @@ Voer migraties eerst uit op TEST en controleer de werking. Voer ze pas op PRODUC
 
 ## Onderhoud van documentatie
 Bij iedere feature- of fix-PR:
-1. Controleer of README, dit document en `docs/technisch-overzicht.md` nog kloppen.
+1. Controleer of README, dit document, `docs/technisch-overzicht.md` en `docs/website-wiki.md` nog kloppen.
 2. Werk de beheerpagina **Techniek & documentatie** bij als zichtbare functionaliteit, rollen, routes, migraties, tools of deploymentafspraken wijzigen.
 3. Vermeld nieuwe migraties en uitvoervolgorde in de PR-beschrijving.
 4. Houd branchstatussen actueel; vermeld alleen branches die nog actief zijn.
