@@ -18,3 +18,5 @@ CREATE TABLE IF NOT EXISTS agenda_event_files (
  FOREIGN KEY(event_id) REFERENCES agenda_events(id) ON DELETE CASCADE,
  FOREIGN KEY(uploaded_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO roles(code,name) VALUES ('fanfare','Fanfare'),('slagwerk','Slagwerk');
