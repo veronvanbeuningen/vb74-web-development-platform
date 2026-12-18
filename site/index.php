@@ -40,7 +40,7 @@ try{
  $mediaEventDb=app_db();
  if($mediaEventDb){$mediaEventStmt=$mediaEventDb->query("SELECT title,event_date,photo_path FROM agenda_events WHERE organization_id=(SELECT id FROM organizations WHERE code='eendracht' AND is_active=1) AND visibility='public' AND is_published=1 AND event_date<=CURDATE() ORDER BY event_date DESC,start_time DESC LIMIT 1");$latestMediaEvent=$mediaEventStmt?$mediaEventStmt->fetch(PDO::FETCH_ASSOC):null;}
 }catch(Throwable $ignored){$mediaPhotos=[];$latestMediaEvent=null;}
-$mediaThemeOrder=['Maestro','Dinnershow','Eendracht L!VE','Jeugd en opleiding','Carnaval','Koningsdag','Sinterklaas','Kerst','Overige'];
+$mediaThemeOrder=['Maestro','Dinnershow','Eendracht L!VE','Jeugd en opleiding','Carnaval','Koningsdag','Sinterklaas','Kerst','Concert en Concours','Fanfare','DCAP','Overige'];
 $mediaThemes=array_fill_keys($mediaThemeOrder,[]);
 foreach($mediaPhotos as $mediaPhoto){
  $photoTags=array_values(array_intersect($mediaThemeOrder,array_filter(array_map('trim',explode(',',(string)($mediaPhoto['tags']??''))))));
