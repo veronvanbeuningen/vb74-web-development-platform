@@ -76,11 +76,13 @@ INSERT INTO content_menu_items (organization_id,page_id,parent_label,label,sort_
 SELECT p.organization_id,p.id,'Vereniging','Muziekvereniging Eendracht',1,TRUE FROM content_pages p WHERE p.slug='vereniging/informatie'
 ON DUPLICATE KEY UPDATE parent_label=VALUES(parent_label),label=VALUES(label),sort_order=VALUES(sort_order),is_active=TRUE;
 INSERT INTO content_menu_items (organization_id,page_id,parent_label,label,sort_order,is_active)
-SELECT p.organization_id,p.id,'Vereniging','Algemeen',1,TRUE FROM content_pages p WHERE p.slug='vereniging/fanfare'
+SELECT p.organization_id,p.id,'Fanfare','Algemeen',1,TRUE FROM content_pages p WHERE p.slug='vereniging/fanfare'
 ON DUPLICATE KEY UPDATE parent_label=VALUES(parent_label),label=VALUES(label),sort_order=VALUES(sort_order),is_active=TRUE;
 INSERT INTO content_menu_items (organization_id,page_id,parent_label,label,sort_order,is_active)
-SELECT p.organization_id,p.id,'Vereniging','Algemeen',1,TRUE FROM content_pages p WHERE p.slug='vereniging/slagwerkgroep'
+SELECT p.organization_id,p.id,'Slagwerkgroep DCAP','Algemeen',1,TRUE FROM content_pages p WHERE p.slug='vereniging/slagwerkgroep'
 ON DUPLICATE KEY UPDATE parent_label=VALUES(parent_label),label=VALUES(label),sort_order=VALUES(sort_order),is_active=TRUE;
+UPDATE content_menu_items m JOIN content_pages p ON p.id=m.page_id SET m.parent_label='Fanfare',m.label='Dirigent fanfare-orkest',m.sort_order=2,m.is_active=TRUE WHERE p.slug='vereniging/dirigent-fanfare';
+UPDATE content_menu_items m JOIN content_pages p ON p.id=m.page_id SET m.parent_label='Slagwerkgroep DCAP',m.label='Dirigent slagwerkgroep',m.sort_order=2,m.is_active=TRUE WHERE p.slug='vereniging/dirigent-slagwerkgroep';
 UPDATE content_menu_items m JOIN content_pages p ON p.id=m.page_id
 SET m.parent_label='Vereniging',m.label=CASE p.slug WHEN 'vereniging/bestuur' THEN 'Bestuur' WHEN 'vereniging/historie' THEN 'Historie' ELSE m.label END,
 m.sort_order=CASE p.slug WHEN 'vereniging/bestuur' THEN 5 WHEN 'vereniging/historie' THEN 6 ELSE m.sort_order END,m.is_active=TRUE
