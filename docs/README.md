@@ -4,6 +4,7 @@
 - [Hosting setup](hosting-setup.md)
 - [Operations](operations.md)
 - [Architecture](architecture.md)
+- [IT Continuïteit en Disaster Recovery](it-continuity-disaster-recovery.md)
 
 Repository-wide contributor and AI-agent rules are defined in [AGENTS.md](../AGENTS.md).
 

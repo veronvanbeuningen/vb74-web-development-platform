@@ -20,6 +20,7 @@ Eendracht Digitaal is een maatwerk PHP-applicatie voor Muziekvereniging Eendrach
 - [Technisch overzicht en beheerafspraken](docs/technisch-overzicht.md)
 - [Hosting-, configuratie- en databasebasis](docs/eendracht-digitaal-foundation.md)
 - [Design system en verplichte UI-guardrails](docs/design-system.md)\n- [Website-wiki en functioneel beheer](docs/website-wiki.md)\n- [TEST-installatie en database-migraties](docs/eendracht-digitaal-test-installatie.md)
+- [IT Continuïteit en Disaster Recovery](docs/it-continuity-disaster-recovery.md)
 
 ## Werkwijze
 Werk altijd in een feature-branch. Volg voor alle UI-wijzigingen verplicht de repository-instructies in [AGENTS.md](AGENTS.md) en de [design system-guardrails](docs/design-system.md). De startpagina is de visuele referentie; gedeelde navigatie, typografie, kleuren, contentbreedte, buitenmarges, spacing en responsive gedrag moeten sitebreed consistent blijven. Een afwijking vereist een expliciete opdracht of aantoonbare functionele reden en moet worden gedocumenteerd.
