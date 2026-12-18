@@ -1,6 +1,6 @@
 # Technisch overzicht – Eendracht Digitaal
 
-**Documentstatus:** bijgewerkt 17 december 2026  
+**Documentstatus:** bijgewerkt 18 december 2026  
 **Broncode:** `veronvanbeuningen/vb74-web-development-platform`
 
 ## Architectuur
@@ -40,7 +40,7 @@ Vul deze waarden pas in nadat ze rechtstreeks in het hostingpaneel, via een beve
 - Pull requests zijn de standaardroute naar `develop`.
 - PRODUCTIE is een afzonderlijke handmatige release en vereist expliciete toestemming. Nooit rechtstreeks vanuit een feature-branch of automatisch vanuit TEST publiceren.
 
-**Bekende branches op peildatum:** `develop`, `main`, `feature/music-archive-type` (openstaande PR #26). Andere feature-, fix- en diagnosebranches zijn aanwezig in GitHub; behandel deze niet automatisch als actief of als onderdeel van de release.
+**Branchstatus:** `develop` is de integratiebranch voor TEST en `main` is productie-/baselinebranch. Featurebranches worden via pull requests samengevoegd. Vermeld geen tijdelijke featurebranch als actief zonder de actuele GitHub-status te controleren.
 
 ## Omgevingen en configuratie
 - TEST: `test.vb74.nl`, aparte database en serverconfiguratie.
@@ -56,12 +56,12 @@ Migraties in volgorde:
 3. 003 – ledeninstrument, actie/event-type en productkoppelingen.
 4. 004 – accountuitnodigingen.
 5. 005 – mailinstellingen en wachtwoordreset.
-6. 006 – type bij muziekstukken; hoort bij PR #26 en is nog niet als uitgerolde wijziging beschouwd.
+6. 006 – type bij muziekstukken.\n7. 007 – Facebook-nieuwsintegratie en synchronisatiestatus.\n8. 008 – agenda-items, bijlagen en onderdelen/rollen.\n9. 009 – CMS-pagina's en menu-items.\n10. 010 – mediabibliotheek.\n11. 011 – verenigingsmenu en bestuursinformatie.\n12. 012 – samengevoegde fanfare-/slagwerkgroeppagina's, dirigentenprofielen op de ensemblepagina's en submenu Repetities. Migratie 012 hoort bij PR #47; nog niet als uitgevoerd op TEST beschouwen.
 
 Voer migraties eerst uit op TEST. PRODUCTIE alleen na expliciete releasegoedkeuring.
 
 ## Functionele modules
-- Publieke website met verenigingsinformatie en aparte OPMAAT-route.
+- Publieke website met CMS-pagina's voor verenigingsinformatie en aparte OPMAAT-route.\n- Fanfare- en slagwerkgroeppagina's bevatten de groepsinformatie, repetitiegegevens en het profiel van de bijbehorende dirigent. Het submenu Repetities springt naar de repetitiesectie op dezelfde pagina. De dirigentenprofielen blijven als CMS-records bestaan.
 - Ledenadministratie met geboortedatum, instrument, lidtype, status en CSV-import/export.
 - Account- en rolbeheer, uitnodigingen en activering.
 - Bladmuziekcatalogus met componist, arrangeur, uitgever, orkest/sectie, notities en PDF-bestanden. Type wordt toegevoegd via PR #26.
@@ -78,7 +78,7 @@ Voer migraties eerst uit op TEST. PRODUCTIE alleen na expliciete releasegoedkeur
 | `/beheer` | Beheeromgeving |
 | `/beheer?module=leden` | Leden en rollen |
 | `/beheer?module=bladmuziek` | Bladmuziekarchief |
-| `/beheer?module=verkoop` | Producten, evenementen en verkoop |
+| `/beheer?module=verkoop` | Producten, evenementen en verkoop |\n| `/beheer?module=pagina` | CMS-pagina's, media en menu-indeling |\n| `/beheer?module=agenda` | Agenda en activiteiten |\n| `/beheer?module=nieuws` | Facebook-nieuws beheren |
 | `/beheer/mailinstellingen` | SMTP-instellingen |
 | `/bestellen` | Publiek bestellen |
 | `/account-activeren` | Account activeren |
@@ -94,7 +94,7 @@ Voer migraties eerst uit op TEST. PRODUCTIE alleen na expliciete releasegoedkeur
 
 ## Open aandachtspunten / operationele controles
 - Controleer SMTP-instellingen en testmail op TEST; daadwerkelijke mailbezorging is afhankelijk van de SMTP-provider.
-- Controleer dat migraties 001 t/m 005 op TEST zijn toegepast; 006 pas na merge van PR #26.
+- Controleer welke migraties 001 t/m 012 op TEST zijn toegepast. Migraties 009 t/m 012 zijn nodig voor de CMS-pagina's, media, verenigingsmenu en repetitie-indeling; ze worden handmatig uitgevoerd.
 - Controleer de exacte GitHub Actions workflowrun en FTPS-doelmap bij iedere TEST-release.
 - Test functioneel: lid opslaan, CSV import/export, rollen, PDF upload/download, product/actie/concert bestellen, betaling registreren en wachtwoordreset.
 - De actuele lijst met branches en de status van deployments moet bij iedere release worden gecontroleerd; deze pagina is een beheersamenvatting, geen live GitHub-statusfeed.
