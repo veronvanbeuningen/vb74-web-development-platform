@@ -218,3 +218,15 @@ body.brand-eendracht>main{
 @media(prefers-reduced-motion:reduce){
   .back-to-top{transition:none}
 }
+
+/* History page: readable long-form archival content, using shared association typography */
+.history-story{grid-template-columns:.62fr 1fr;align-items:start}
+.history-intro{margin-top:20px;color:#526278;font-size:15px;line-height:1.85}
+.history-content{max-width:820px}
+.history-content h3{font:800 clamp(23px,2.7vw,32px)/1.2 Manrope,sans-serif;letter-spacing:-.035em;color:#172e45;margin:0 0 18px}
+.history-content h3:not(:first-child){margin-top:48px;padding-top:34px;border-top:1px solid #dce5ec}
+.history-content p,.history-content li{color:#526278;font-size:15px;line-height:1.9}
+.history-content p{margin:0 0 18px}
+.history-content ul{padding-left:22px;margin:0 0 22px}
+.history-content li{padding-left:4px;margin:3px 0}
+@media(max-width:900px){.history-story{grid-template-columns:1fr;gap:22px}}
