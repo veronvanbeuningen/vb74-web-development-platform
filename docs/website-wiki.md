@@ -16,6 +16,13 @@ Eendracht Digitaal bestaat uit een publieke website en een afgeschermde beheerom
 
 ## 3. Publieke website
 
+### Publieke hoofdmenu's
+De hoofdnavigatie bevat Nieuws, Agenda, Media, Speel mee, Steun ons, Muziekles en Contact. Steun ons heeft de submenu's Club van 100 en Sponsoren. Vereniging is een afzonderlijk dropdownmenu met Muziekvereniging Eendracht, Fanfare (Algemeen, Dirigent fanfare-orkest, Repetities), Slagwerkgroep DCAP (Algemeen, Dirigent slagwerkgroep, Repetities), Bestuur en Historie.
+
+De pagina Speel mee bevat het lidmaatschap en contributiereglement. De pagina Muziekles bevat informatie over Stichting Muziekopleidingen Opmaat. De contactpagina heeft een formulier met naam, telefoon, e-mail, onderwerp en bericht; verzending loopt via de ingestelde SMTP-configuratie naar info@eendrachtafferden.nl.
+
+De pagina Sponsoren toont actieve sponsorlogo's uit `content_sponsors`. Beheer via Beheer → Sponsoren: toevoegen, bewerken, verwijderen, volgorde en optionele website instellen. Logo's kunnen uit de fotobibliotheek worden geselecteerd of direct worden geüpload.
+
 ### Verenigingsmenu en ensemblepagina's
 De pagina's Fanfare en Slagwerkgroep bevatten de informatie over het orkest/de groep, de repetities en de bijbehorende dirigent. De dirigenten zijn niet langer aparte submenu-items. De CMS-profielen van Youri Gaertner en Melvin Puijn blijven bewaard en worden onderaan de bijbehorende ensemblepagina getoond.
 
@@ -42,6 +49,10 @@ De inhoud fanfare beschrijft de koperblazers (onder meer bugels, trompetten, hoo
 |---|---|
 | `/` | Publieke Eendracht-website |
 | `/opmaat` | OPMAAT-route |
+| `/speel-mee` | Lidmaatschap en contributie |
+| `/muziekles` | Muziekopleidingen via Opmaat |
+| `/sponsoren` | Sponsoroverzicht |
+| `/contact` | Contactformulier |
 | `/bestellen` | Publiek bestellen voor gekoppelde acties/evenementen |
 | `/account-activeren` | Account activeren via uitnodiging |
 | `/wachtwoord-vergeten` | Wachtwoordherstel aanvragen |
@@ -135,5 +146,7 @@ De inhoud en publicatiestatus van verenigingspagina's worden beheerd via Beheer 
 - 010_content_media.sql: mediabibliotheek.
 - 011_vereniging_menu_bestuur.sql: definitieve labels/indeling Vereniging, Fanfare en Slagwerk en bestuursinformatie.
 - 012_fanfare_slagwerk_repetities.sql: fanfare- en slagwerkinhoud, dirigenten geïntegreerd op de ensemblepagina's en submenu Repetities.
+- 013_public_menu_structure.sql: publiekslabels en menu-indeling Vereniging.
+- 014_public_pages_sponsors.sql: pagina's Speel mee, Muziekles, Contact en Sponsoren; tabel voor sponsorlogo's en indeling van de menu's.
 
 Voer migraties op TEST uit in oplopende volgorde, na de eerdere vereiste migraties 001 t/m 008. Migraties worden niet door de deploymentworkflow uitgevoerd. Controleer vóór uitvoering of de voorafgaande migraties zijn toegepast; voer migratie 012 niet uit voordat 009, 010 en 011 zijn afgerond.
