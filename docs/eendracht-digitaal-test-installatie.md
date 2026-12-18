@@ -27,3 +27,8 @@ Deze versie registreert bestellingen en betalingen, maar voert nog geen automati
 
 ## Veilig uitrollen
 Eerst TEST-database migreren en TEST beheeraccount aanmaken. Voer geen migratie uit op productie zonder expliciete goedkeuring en een back-up.
+
+
+## Agenda-module (migratie 008)
+
+Voer na migraties 001 t/m 007 ook `site/database/migrations/008_agenda_module.sql` uit op TEST. Deze migratie maakt de agenda-items en bijlagen aan en voegt de rollen Fanfare en Slagwerk toe. Ken deze rollen via Ledenadministratie toe aan de betreffende leden; `teacher` en `student` worden gebruikt voor Leerlingen en `board` voor Bestuur. De agenda is bereikbaar via `/beheer?module=agenda`. Besloten agenda-items en bijbehorende bestanden zijn alleen zichtbaar voor geselecteerde onderdelen/rollen. Publieke, gepubliceerde agenda-items verschijnen op de homepage.

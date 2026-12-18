@@ -64,3 +64,9 @@ button:hover{background:#124675}
 .page-intro{font-size:14px}
 @media(max-width:900px){.admin-header{height:auto;min-height:80px;padding:12px 18px;flex-wrap:wrap}.admin-brand img{width:160px;height:54px}.admin-user{margin-left:auto}.layout{grid-template-columns:1fr;min-height:calc(100vh - 80px)}.layout>nav{padding:10px;display:flex;flex-direction:row;overflow-x:auto}.layout>nav a{white-space:nowrap}.layout>main{padding:22px}}
 @media(max-width:580px){.admin-header{gap:10px}.admin-brand{gap:8px}.admin-brand img{width:128px;height:46px}.admin-brand strong{font-size:13px}.admin-brand small{font-size:10px}.admin-user{font-size:10px}.admin-header button{padding:9px 12px;font-size:11px}.login{margin:5vh auto;padding:25px}}
+
+.agenda-form{display:grid;gap:18px}.agenda-form textarea{width:100%;padding:12px;border:1px solid #d5dee8;border-radius:8px;font:inherit;line-height:1.6;resize:vertical}
+.agenda-fieldset{padding:16px;border:1px solid #e1e8ee;border-radius:10px;background:#f8fafc;display:grid;gap:12px}.agenda-fieldset>strong{color:#17324b;font-size:14px}
+.agenda-checks{display:flex;flex-wrap:wrap;gap:12px 24px}.agenda-checks label,.agenda-inline{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px}.agenda-checks input,.agenda-inline input{width:auto}
+.agenda-actions{display:flex;align-items:center;gap:14px}.button-secondary{display:inline-block;padding:11px 16px;border:1px solid #d5dee8;border-radius:9px;color:#294a69;text-decoration:none;font-weight:700}
+.agenda-delete{display:inline-block;margin-left:8px}.button-danger{background:#9b3434;padding:7px 10px;font-size:11px}.agenda-table-wrap{overflow-x:auto}.agenda-table-wrap table{min-width:720px}
