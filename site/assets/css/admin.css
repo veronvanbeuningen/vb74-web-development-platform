@@ -292,3 +292,9 @@ button:hover{background:#124675}
 .media-card{min-width:0}
 .media-card>img{width:100%;height:180px;object-fit:cover;border-radius:8px}
 @media(max-width:650px){.media-meta-form button{width:100%}}
+
+.media-tag-fieldset{border:0;padding:0;margin:0;min-width:0}
+.media-tag-fieldset legend{font-size:13px;font-weight:700;color:#526278;margin-bottom:8px}
+.media-tag-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+.media-tag-options label{display:flex;flex-direction:row;align-items:center;gap:7px;font-size:12px;font-weight:500}
+.media-tag-options input{width:auto;accent-color:#15558d}
