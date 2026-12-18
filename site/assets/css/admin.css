@@ -281,3 +281,14 @@ button:hover{background:#124675}
   .layout > main .inline input,
   .layout > main .inline select{max-width:none;width:100%}
 }
+
+
+/* Fotobibliotheek: metadata en homepage-selectie */
+.media-meta-form{display:grid;gap:10px;margin:10px 0}
+.media-meta-form label{display:flex;flex-direction:column;gap:6px}
+.media-meta-form .media-homepage-check{display:flex;flex-direction:row;align-items:center;gap:9px;color:#29445f}
+.media-meta-form .media-homepage-check input{width:auto;accent-color:#15558d}
+.media-meta-form button{justify-self:start}
+.media-card{min-width:0}
+.media-card>img{width:100%;height:180px;object-fit:cover;border-radius:8px}
+@media(max-width:650px){.media-meta-form button{width:100%}}
