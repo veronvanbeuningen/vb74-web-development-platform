@@ -17,7 +17,7 @@ Eendracht Digitaal bestaat uit een publieke website en een afgeschermde beheerom
 ## 3. Publieke website
 
 ### Publieke hoofdmenu's
-De hoofdnavigatie bevat Nieuws, Agenda, Media, Speel mee, Steun ons, Muziekles en Contact. Steun ons heeft de submenu's Club van 100 en Sponsoren. Vereniging is een afzonderlijk dropdownmenu met Muziekvereniging Eendracht, Fanfare (Algemeen, Dirigent fanfare-orkest, Repetities), Slagwerkgroep DCAP (Algemeen, Dirigent slagwerkgroep, Repetities), Bestuur en Historie.
+De hoofdnavigatie bevat Nieuws, Agenda, Media, Speel mee, Steun ons, Muziekles en Contact. Steun ons heeft de submenu's Club van 100, Sponsoren en Sponsorkliks. De Sponsorkliks-pagina legt uit hoe online aankopen zonder extra kosten een commissie voor Eendracht opleveren en linkt naar de clubpagina op SponsorKliks. Vereniging is een afzonderlijk dropdownmenu met Muziekvereniging Eendracht, Fanfare (Algemeen, Dirigent fanfare-orkest, Repetities), Slagwerkgroep DCAP (Algemeen, Dirigent slagwerkgroep, Repetities), Bestuur en Historie.
 
 De pagina Speel mee bevat het lidmaatschap en contributiereglement. De pagina Muziekles bevat informatie over Stichting Muziekopleidingen Opmaat. De contactpagina heeft een formulier met naam, telefoon, e-mail, onderwerp en bericht; verzending loopt via de ingestelde SMTP-configuratie naar info@eendrachtafferden.nl.
 
@@ -52,6 +52,7 @@ De inhoud fanfare beschrijft de koperblazers (onder meer bugels, trompetten, hoo
 | `/speel-mee` | Lidmaatschap en contributie |
 | `/muziekles` | Muziekopleidingen via Opmaat |
 | `/sponsoren` | Sponsoroverzicht |
+| `/sponsorkliks` | Sponsor Eendracht via SponsorKliks |
 | `/contact` | Contactformulier |
 | `/bestellen` | Publiek bestellen voor gekoppelde acties/evenementen |
 | `/account-activeren` | Account activeren via uitnodiging |
