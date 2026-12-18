@@ -12,9 +12,6 @@ function facebook_news_configured(): bool {
 
 function facebook_news_media(array $post): array {
     $items = [];
-    if (!empty($post['full_picture'])) {
-        $items[] = ['type' => 'photo', 'url' => (string) $post['full_picture']];
-    }
     $walk = static function (array $attachment) use (&$walk, &$items): void {
         $type = (string) ($attachment['media_type'] ?? '');
         $url = $attachment['media']['image']['src'] ?? $attachment['media']['source'] ?? null;
@@ -25,9 +22,19 @@ function facebook_news_media(array $post): array {
             if (is_array($child)) $walk($child);
         }
     };
+
+    // Prefer the actual attachment collection. full_picture is often just
+    // another rendition of the first attached photo and can create duplicates.
     foreach (($post['attachments']['data'] ?? []) as $attachment) {
         if (is_array($attachment)) $walk($attachment);
     }
+
+    // Some post types expose a preview image but no photo attachment.
+    if (!$items && !empty($post['full_picture'])) {
+        $items[] = ['type' => 'photo', 'url' => (string) $post['full_picture']];
+    }
+
+    // Remove exact duplicate URLs while preserving attachment order.
     $unique = [];
     foreach ($items as $item) $unique[$item['url']] = $item;
     return array_values($unique);
