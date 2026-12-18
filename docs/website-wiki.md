@@ -17,24 +17,25 @@ Eendracht Digitaal bestaat uit een publieke website en een afgeschermde beheerom
 ## 3. Publieke website
 
 ### Publieke hoofdmenu's
-De hoofdnavigatie bevat Nieuws, Agenda, Media, Speel mee, Steun ons, Muziekles en Contact. Steun ons heeft de submenu's Club van 100, Sponsoren en Sponsorkliks. De Sponsorkliks-pagina legt uit hoe online aankopen zonder extra kosten een commissie voor Eendracht opleveren en linkt naar de clubpagina op SponsorKliks. Vereniging is een afzonderlijk dropdownmenu met Muziekvereniging Eendracht, Fanfare (Algemeen, Dirigent fanfare-orkest, Repetities), Slagwerkgroep DCAP (Algemeen, Dirigent slagwerkgroep, Repetities), Bestuur en Historie.
+De hoofdnavigatie begint met Vereniging, gevolgd door Nieuws, Agenda, Media, Speel mee, Steun ons, Muziekles en Contact. Steun ons heeft de submenu's Club van 100, Sponsoren en Sponsorkliks. De Sponsorkliks-pagina legt uit hoe online aankopen zonder extra kosten een commissie voor Eendracht opleveren en linkt naar de clubpagina op SponsorKliks. Vereniging is een dropdownmenu met Muziekvereniging Eendracht, Fanfare, Slagwerkgroep DCAP, Bestuur en Historie. Fanfare en Slagwerkgroep DCAP hebben elk een derde menuniveau met Algemeen, Dirigent en Repetities.
 
 De pagina Speel mee bevat het lidmaatschap en contributiereglement. De pagina Muziekles bevat informatie over Stichting Muziekopleidingen Opmaat. De contactpagina heeft een formulier met naam, telefoon, e-mail, onderwerp en bericht; verzending loopt via de ingestelde SMTP-configuratie naar info@eendrachtafferden.nl.
 
 De pagina Sponsoren toont actieve sponsorlogo's uit `content_sponsors`. Beheer via Beheer → Sponsoren: toevoegen, bewerken, verwijderen, volgorde en optionele website instellen. Logo's kunnen uit de fotobibliotheek worden geselecteerd of direct worden geüpload.
 
 ### Verenigingsmenu en ensemblepagina's
-De pagina's Fanfare en Slagwerkgroep bevatten de informatie over het orkest/de groep, de repetities en de bijbehorende dirigent. De dirigenten zijn niet langer aparte submenu-items. De CMS-profielen van Youri Gaertner en Melvin Puijn blijven bewaard en worden onderaan de bijbehorende ensemblepagina getoond.
+De pagina's Fanfare en Slagwerkgroep bevatten de informatie over het orkest/de groep, de repetities en de bijbehorende dirigent. De dirigenten zijn geen aparte pagina's in de navigatie: de CMS-profielen van Youri Gaertner en Melvin Puijn blijven bewaard en worden als eigen sectie op de bijbehorende ensemblepagina getoond.
 
 | Hoofdmenu | Submenu / pagina | Gedrag |
 |---|---|---|
 | Muziekvereniging Eendracht | — | Opent de homepage. |
-| Fanfare | Algemeen | Opent de algemene fanfarepagina. |
-| Fanfare | Dirigent fanfare-orkest | Opent de aparte dirigentenpagina. |
-| Fanfare | Repetities | Springt naar de repetitiesectie op de fanfarepagina. |
-| Slagwerkgroep DCAP | Algemeen | Opent de algemene slagwerkgroeppagina. |
-| Slagwerkgroep DCAP | Dirigent slagwerkgroep | Opent de aparte dirigentenpagina. |
-| Slagwerkgroep DCAP | Repetities | Springt naar de repetitiesectie op de slagwerkgroeppagina. |
+| Vereniging | Muziekvereniging Eendracht | Opent de informatiepagina over de vereniging. |
+| Vereniging → Fanfare | Algemeen | Opent de fanfarepagina. |
+| Vereniging → Fanfare | Dirigent fanfare-orkest | Springt naar de dirigentensectie op de fanfarepagina. |
+| Vereniging → Fanfare | Repetities | Springt naar de repetitiesectie op de fanfarepagina. |
+| Vereniging → Slagwerkgroep DCAP | Algemeen | Opent de slagwerkgroeppagina. |
+| Vereniging → Slagwerkgroep DCAP | Dirigent slagwerkgroep | Springt naar de dirigentensectie op de slagwerkgroeppagina. |
+| Vereniging → Slagwerkgroep DCAP | Repetities | Springt naar de repetitiesectie op de slagwerkgroeppagina. |
 | Hoofdmenu | Bestuur, Club van 100, Historie | Opent de betreffende verenigingspagina. |
 
 De inhoud fanfare beschrijft de koperblazers (onder meer bugels, trompetten, hoorns, baritons, trombones en bassen), saxofoons en slagwerk. Ook worden de optredens met Koningsdag en Carnaval, het meerjarenprogramma met Dinner Show, Maestro, uitwisselingsconcert en Kerstconcert, concoursdeelname eens per vier jaar, het jaarlijkse Lindeboomconcert op 't Hoog en het afsluitende buitenconcert in een wijk in de gemeente toegelicht.
