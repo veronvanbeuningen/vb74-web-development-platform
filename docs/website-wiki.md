@@ -36,7 +36,7 @@ De inhoud fanfare beschrijft de koperblazers (onder meer bugels, trompetten, hoo
 | Onderdeel | Repetitieruimte | Adres | Telefoon | Repetitie |
 |---|---|---|---|---|
 | Fanfare | Kulturhus De Meent | Koningsplein 2, 6654 BX Afferden | 0487 - 512684 | Maandag 19.45–22.00 uur |
-| Slagwerkgroep | Kulturhus De Meent | Koningsplein 2, 6654 BX Afferden | 0487 - 512684 | Maandag 19.45–22.00 uur |
+| Slagwerkgroep DCAP | Dorpshuis De Lier | Koningsweg 12, 6655 AC Puiflijk | 0487 - 515551 | Woensdag 20.00–22.00 uur |
 
 | Route | Doel |
 |---|---|
