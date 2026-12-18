@@ -44,7 +44,7 @@ $mediaThemeOrder=['Maestro','Dinnershow','Eendracht L!VE','Jeugd en opleiding','
 $mediaThemes=array_fill_keys($mediaThemeOrder,[]);
 foreach($mediaPhotos as $mediaPhoto){
  $photoTags=array_values(array_intersect($mediaThemeOrder,array_filter(array_map('trim',explode(',',(string)($mediaPhoto['tags']??''))))));
- if(!$photoTags)$photoTags=['Overige'];
+ if(!$photoTags)continue;
  foreach($photoTags as $theme){$mediaThemes[$theme][]=$mediaPhoto;}
 }
 $oafersWeekendLogo=null;
