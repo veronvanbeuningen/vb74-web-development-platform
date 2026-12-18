@@ -4,7 +4,7 @@ require_once __DIR__ . '/app/bootstrap.php';
 require_once __DIR__ . '/app/facebook-news.php';
 $path=trim(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/','/');
 $opmaat=$path==='opmaat'||str_starts_with($path,'opmaat/');
-$agendaEvents=[];try{$agendaDb=app_db();if($agendaDb)$agendaEvents=rows($agendaDb,"SELECT * FROM agenda_events WHERE organization_id=(SELECT id FROM organizations WHERE code='eendracht' AND is_active=1) AND visibility='public' AND is_published=1 AND event_date>=CURDATE() ORDER BY event_date,start_time LIMIT 12");}catch(Throwable $ignored){$agendaEvents=[];}
+$agendaEvents=[];try{$agendaDb=app_db();if($agendaDb){$agendaQuery=$agendaDb->query("SELECT * FROM agenda_events WHERE organization_id=(SELECT id FROM organizations WHERE code='eendracht' AND is_active=1) AND visibility='public' AND is_published=1 AND event_date>=CURDATE() ORDER BY event_date,start_time LIMIT 12");$agendaEvents=$agendaQuery?$agendaQuery->fetchAll(PDO::FETCH_ASSOC):[];}}catch(Throwable $ignored){$agendaEvents=[];}
 $newsPosts=[];
 try { $newsDb=app_db(); $newsOrg=$newsDb?->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch(PDO::FETCH_ASSOC); if($newsDb && $newsOrg) $newsPosts=facebook_news_posts($newsDb,(int)$newsOrg['id'],$path==='nieuws'?200:6); } catch(Throwable $ignored) { $newsPosts=[]; }
 
