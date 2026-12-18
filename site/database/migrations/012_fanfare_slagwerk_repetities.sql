@@ -20,14 +20,13 @@ JOIN content_pages p ON p.id=m.page_id
 SET m.is_active=FALSE
 WHERE p.slug IN ('vereniging/dirigent-fanfare','vereniging/dirigent-slagwerkgroep');
 
--- Rehearsals are submenu links that point to the rehearsal section on the ensemble page.
-INSERT INTO content_menu_items (organization_id,page_id,parent_label,label,sort_order,is_active)
-SELECT p.organization_id,p.id,
-       CASE p.slug WHEN 'vereniging/fanfare' THEN 'Fanfare' ELSE 'Slagwerk' END,
-       'Repetities',1,TRUE
-FROM content_pages p
-WHERE p.slug IN ('vereniging/fanfare','vereniging/slagwerkgroep')
-ON DUPLICATE KEY UPDATE parent_label=VALUES(parent_label),label=VALUES(label),sort_order=VALUES(sort_order),is_active=VALUES(is_active);
+-- Reuse the conductor menu entries as rehearsal links. The conductor profiles
+-- remain available in the CMS and are rendered on their ensemble pages.
+UPDATE content_menu_items m
+JOIN content_pages p ON p.id=m.page_id
+SET m.parent_label=CASE p.slug WHEN 'vereniging/dirigent-fanfare' THEN 'Fanfare' ELSE 'Slagwerk' END,
+    m.label='Repetities',m.sort_order=1,m.is_active=TRUE
+WHERE p.slug IN ('vereniging/dirigent-fanfare','vereniging/dirigent-slagwerkgroep');
 
 UPDATE content_menu_items m
 JOIN content_pages p ON p.id=m.page_id
