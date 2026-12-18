@@ -30,10 +30,21 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }
  if($action==='logout'){$_SESSION=[];session_destroy();go('login');}
  if(!$me){http_response_code(403);exit('Log eerst in.');}
- if(in_array($action,['facebook_sync','facebook_hide','facebook_unhide'],true)){
+ if(in_array($action,['facebook_sync','facebook_hide','facebook_unhide','facebook_clear'],true)){
   if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Niet toegestaan.');}
   try {
-   if($action==='facebook_sync'){
+   if($action==='facebook_clear'){
+    $db->beginTransaction();
+    try {
+     $countStmt=$db->prepare('SELECT COUNT(*) FROM facebook_news_posts WHERE organization_id=?');
+     $countStmt->execute([$orgId]);
+     $count=(int)$countStmt->fetchColumn();
+     $db->prepare('DELETE FROM facebook_news_posts WHERE organization_id=?')->execute([$orgId]);
+     $db->prepare('DELETE FROM facebook_news_sync_state WHERE organization_id=?')->execute([$orgId]);
+     $db->commit();
+     flash($count.' opgeslagen Facebook-berichten verwijderd. Synchroniseer opnieuw om ze terug te laden.');
+    } catch(Throwable $e) { if($db->inTransaction())$db->rollBack(); throw $e; }
+   } elseif($action==='facebook_sync'){
     $result=facebook_news_sync($db,$orgId);
     flash('Facebook bijgewerkt: '.$result['inserted'].' nieuwe berichten en '.$result['updated'].' bijgewerkt.');
    } else {
@@ -292,6 +303,8 @@ try {
 <p><strong>Laatste synchronisatie:</strong> <?=e($newsState['last_synced_at']??'Nog niet uitgevoerd')?></p>
 <?php if(!empty($newsState['last_error'])):?><p class="form-error"><?=e($newsState['last_error'])?></p><?php endif;?>
 <form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><button name="action" value="facebook_sync" <?=facebook_news_configured()?'':'disabled'?>>Nu synchroniseren</button></form>
+<form method="post" onsubmit="return confirm('Weet je zeker dat je alle opgeslagen Facebook-berichten wilt verwijderen? Ook verborgen berichten en hun zichtbaarheid worden verwijderd. Je kunt ze daarna opnieuw synchroniseren.')"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><button class="button-secondary" name="action" value="facebook_clear" <?= $newsTableMissing ? 'disabled' : '' ?>>Alle opgeslagen berichten wissen</button></form>
+<p class="muted">Wissen verwijdert alleen de lokaal opgeslagen Facebook-berichten voor Eendracht, niet de berichten op Facebook zelf. Daarna kun je opnieuw synchroniseren.</p>
 <p class="muted">De automatische synchronisatie draait ieder uur via een PHP CLI-cronjob op de TEST-hosting. Zie de Facebook-nieuwsintegratie in de projectdocumentatie.</p>
 </section>
 <section class="panel"><h2>Berichten beheren</h2><?php if(!$newsItems):?><p>Er zijn nog geen Facebook-berichten opgeslagen. Voer eerst een synchronisatie uit.</p><?php else:?><div class="table-wrap"><table><tr><th>Datum</th><th>Bericht</th><th>Facebook</th><th>Zichtbaarheid</th><th>Actie</th></tr><?php foreach($newsItems as $item):?><tr><td><?=e(date('d-m-Y H:i',strtotime($item['published_at'])))?></td><td><?=e(mb_strimwidth((string)$item['message'],0,180,'…'))?></td><td><?php if($item['permalink_url']):?><a href="<?=e($item['permalink_url'])?>" target="_blank" rel="noopener">Open ↗</a><?php endif;?></td><td><?=$item['is_hidden']?'Verborgen':'Zichtbaar'?></td><td><form method="post" class="inline"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="post_id" value="<?=$item['id']?>"><button name="action" value="<?=$item['is_hidden']?'facebook_unhide':'facebook_hide'?>"><?=$item['is_hidden']?'Toon':'Verberg'?></button></form></td></tr><?php endforeach;?></table></div><?php endif;?></section>
