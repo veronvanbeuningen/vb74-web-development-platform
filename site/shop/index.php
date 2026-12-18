@@ -75,4 +75,17 @@ $general=$db->prepare("SELECT p.id,p.name,p.description,p.price,p.stock FROM sho
 <?php if(!$groups&&!$generalProducts):?><section class="panel"><p>Er zijn momenteel geen <?=($pageType==='action'?'acties':'concerten of evenementen')?> beschikbaar om te bestellen.</p></section><?php endif;?><?php endif;?><a class="shop-back" href="/">← Terug naar Eendracht</a></main>
 <script>
 document.querySelectorAll('.order-form').forEach(form=>{const fmt=n=>n.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});function calc(){let sum=0;form.querySelectorAll('.qty').forEach(input=>{const line=Math.max(0,Number(input.value)||0)*Math.max(0,Number(input.dataset.price)||0);sum+=line;const out=input.closest('.order-row').querySelector('.line-total');if(out)out.textContent=fmt(line);});form.querySelector('.grand-total').textContent=fmt(sum);}form.querySelectorAll('.qty').forEach(input=>input.addEventListener('input',calc));calc();});
+</script>
+<button class="back-to-top" type="button" aria-label="Terug naar het hoofdmenu" title="Terug naar boven"><span aria-hidden="true">↑</span></button>
+<script>
+(() => {
+  const button = document.querySelector('.back-to-top');
+  if (!button) return;
+  const updateVisibility = () => button.classList.toggle('is-visible', window.scrollY > 420);
+  window.addEventListener('scroll', updateVisibility, { passive: true });
+  updateVisibility();
+  button.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+})();
 </script></body></html>
