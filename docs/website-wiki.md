@@ -19,14 +19,16 @@ Eendracht Digitaal bestaat uit een publieke website en een afgeschermde beheerom
 ### Verenigingsmenu en ensemblepagina's
 De pagina's Fanfare en Slagwerkgroep bevatten de informatie over het orkest/de groep, de repetities en de bijbehorende dirigent. De dirigenten zijn niet langer aparte submenu-items. De CMS-profielen van Youri Gaertner en Melvin Puijn blijven bewaard en worden onderaan de bijbehorende ensemblepagina getoond.
 
-| Hoofdmenu | Submenu | Gedrag |
+| Hoofdmenu | Submenu / pagina | Gedrag |
 |---|---|---|
-| Vereniging | Informatie | Opent de algemene verenigingsinformatie. |
-| Vereniging | Fanfare | Opent de fanfarepagina. |
+| Muziekvereniging Eendracht | — | Opent de homepage. |
+| Fanfare | Algemeen | Opent de algemene fanfarepagina. |
+| Fanfare | Dirigent fanfare-orkest | Opent de aparte dirigentenpagina. |
 | Fanfare | Repetities | Springt naar de repetitiesectie op de fanfarepagina. |
-| Vereniging | Slagwerk | Opent de slagwerkgroeppagina. |
-| Slagwerk | Repetities | Springt naar de repetitiesectie op de slagwerkgroeppagina. |
-| Vereniging | Bestuur, Club van 100, Historie | Opent de betreffende verenigingspagina. |
+| Slagwerkgroep DCAP | Algemeen | Opent de algemene slagwerkgroeppagina. |
+| Slagwerkgroep DCAP | Dirigent slagwerkgroep | Opent de aparte dirigentenpagina. |
+| Slagwerkgroep DCAP | Repetities | Springt naar de repetitiesectie op de slagwerkgroeppagina. |
+| Hoofdmenu | Bestuur, Club van 100, Historie | Opent de betreffende verenigingspagina. |
 
 De inhoud fanfare beschrijft de koperblazers (onder meer bugels, trompetten, hoorns, baritons, trombones en bassen), saxofoons en slagwerk. Ook worden de optredens met Koningsdag en Carnaval, het meerjarenprogramma met Dinner Show, Maestro, uitwisselingsconcert en Kerstconcert, concoursdeelname eens per vier jaar, het jaarlijkse Lindeboomconcert op 't Hoog en het afsluitende buitenconcert in een wijk in de gemeente toegelicht.
 
