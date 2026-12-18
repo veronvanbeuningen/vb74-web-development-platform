@@ -218,3 +218,39 @@ body.brand-eendracht>main{
 @media(prefers-reduced-motion:reduce){
   .back-to-top{transition:none}
 }
+
+
+/* Facebook news: give a single attached photo the full available media width */
+.news-card{
+  grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);
+  align-items:start;
+}
+.news-card-media:has(> a:only-child){
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+  min-width:0;
+}
+.news-card-media:has(> a:only-child) a{
+  aspect-ratio:auto;
+  max-height:560px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f3f6f8;
+}
+.news-card-media:has(> a:only-child) img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:560px;
+  object-fit:contain;
+}
+@media(max-width:720px){
+  .news-card{grid-template-columns:minmax(0,1fr)}
+  .news-card-media:has(> a:only-child) a{max-height:520px}
+  .news-card-media:has(> a:only-child) img{max-height:520px}
+}
+@media(max-width:520px){
+  .news-card-media:has(> a:only-child) a{max-height:420px}
+  .news-card-media:has(> a:only-child) img{max-height:420px}
+}
