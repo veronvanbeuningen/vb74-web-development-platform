@@ -421,3 +421,26 @@ body.brand-eendracht>main{
 .media-youtube{background:#f4f7fb;border-radius:18px}
 @media(max-width:760px){.media-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:420px){.media-gallery-grid{grid-template-columns:1fr}}
+
+
+/* Keep the Vereniging dropdown inside the viewport on narrow portrait screens. */
+@media(max-width:760px){
+  .desktop-nav>.nav-dropdown>.dropdown-menu{
+    left:0;
+    right:auto;
+    width:max-content;
+    min-width:min(220px,calc(100vw - 32px));
+    max-width:calc(100vw - 32px);
+    white-space:normal;
+  }
+  .desktop-nav>.nav-dropdown>.dropdown-menu a,
+  .desktop-nav>.nav-dropdown>.dropdown-menu summary{
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .desktop-nav .nav-subdropdown>.dropdown-menu{
+    position:static;
+    width:auto;
+    max-width:100%;
+  }
+}
