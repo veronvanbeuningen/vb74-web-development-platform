@@ -340,3 +340,46 @@ body.brand-eendracht>main{
 .conductor-copy .lead{margin-top:0}
 @media(max-width:600px){.conductor-profile{grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:16px}.conductor-photo{max-width:180px;max-height:240px}}
 @media(max-width:420px){.conductor-profile{grid-template-columns:1fr}.conductor-photo{width:min(58%,190px);max-height:250px}}
+
+
+/* Header socials and partner foundation links */
+.header-extras{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,1.4vw,22px);min-width:0}
+.header-socials,.footer-socials{display:flex;align-items:center;gap:7px}
+.social-icon{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:7px;background:#edf2f7;color:#173b5b;text-decoration:none;transition:transform .18s ease,filter .18s ease,background .18s ease}
+.social-icon svg{display:block;width:19px;height:19px;fill:currentColor}
+.social-icon:hover{transform:translateY(-2px);filter:brightness(.94)}
+.social-facebook{background:#e8effb;color:#1877f2}
+.social-instagram{background:#f8eaf1;color:#c13584}
+.social-youtube{background:#fae9e9;color:#e62117}
+.foundation-links{display:flex;align-items:center;gap:8px}
+.foundation-link{display:flex;flex-direction:column;align-items:center;gap:4px}
+.foundation-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 13px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:800;line-height:1.15;white-space:nowrap;transition:transform .18s ease,filter .18s ease}
+.foundation-button:hover{transform:translateY(-2px);filter:brightness(.96)}
+.foundation-opmaat .foundation-button{background:#d9edbd;color:#31552a}
+.foundation-site-link{font-size:10px;font-weight:700;color:#54724a;text-decoration:none;white-space:nowrap}
+.foundation-site-link:hover{text-decoration:underline}
+.foundation-oafers{background:#e8b0ad;color:#713d3b}
+.footer-socials{margin:0 4px;vertical-align:middle}
+@media(min-width:1051px){
+ body.brand-eendracht>header.site-header{grid-template-columns:minmax(190px,1fr) auto auto}
+}
+@media(max-width:1050px){
+ .header-extras{gap:10px}
+ .foundation-links{gap:6px}
+ .foundation-button{padding:0 9px;font-size:11px}
+ .social-icon{width:31px;height:31px;flex-basis:31px}
+}
+@media(max-width:760px){
+ body.brand-eendracht>header.site-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+ body.brand-eendracht .desktop-nav{order:3;width:100%}
+ body.brand-eendracht .header-extras{order:2;margin-left:auto}
+ .header-extras{flex-wrap:wrap;justify-content:flex-end}
+ .foundation-links{gap:6px}
+ .foundation-button{min-height:34px}
+}
+@media(max-width:480px){
+ .header-socials{gap:4px}
+ .social-icon{width:29px;height:29px;flex-basis:29px}
+ .foundation-button{padding:0 8px;font-size:10px}
+ .foundation-site-link{font-size:9px}
+}
