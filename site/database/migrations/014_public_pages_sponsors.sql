@@ -93,3 +93,12 @@ WHERE p.slug='vereniging/club-van-100';
 INSERT INTO content_menu_items (organization_id,page_id,parent_label,label,sort_order,is_active)
 SELECT p.organization_id,p.id,'Steun ons','Sponsoren',2,TRUE FROM content_pages p WHERE p.slug='sponsoren'
 ON DUPLICATE KEY UPDATE parent_label=VALUES(parent_label),label=VALUES(label),sort_order=VALUES(sort_order),is_active=TRUE;
+
+INSERT INTO content_pages (organization_id,slug,title,eyebrow,intro,body_text,image_url,image_alt,is_published)
+SELECT id,'sponsorkliks','Sponsor Eendracht met SponsorKliks','STEUN EENDRACHT ZONDER EXTRA KOSTEN','Met SponsorKliks kun je Eendracht financieel steunen zonder dat het je iets extra kost.','','/assets/images/Eendracht_Groepsfoto_2008.jpg','Muziekvereniging Eendracht Afferden',TRUE
+FROM organizations WHERE code='eendracht' AND is_active=1
+ON DUPLICATE KEY UPDATE title=VALUES(title),eyebrow=VALUES(eyebrow),intro=VALUES(intro),image_url=VALUES(image_url),image_alt=VALUES(image_alt),is_published=VALUES(is_published);
+
+INSERT INTO content_menu_items (organization_id,page_id,parent_label,label,sort_order,is_active)
+SELECT p.organization_id,p.id,'Steun ons','Sponsorkliks',3,TRUE FROM content_pages p WHERE p.slug='sponsorkliks'
+ON DUPLICATE KEY UPDATE parent_label=VALUES(parent_label),label=VALUES(label),sort_order=VALUES(sort_order),is_active=TRUE;
