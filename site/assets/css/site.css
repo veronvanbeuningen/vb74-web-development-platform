@@ -433,6 +433,11 @@ body.brand-eendracht>main{
     max-width:calc(100vw - 32px);
     white-space:normal;
   }
+  /* The rightmost dropdown (Steun ons) must align to the right edge of its trigger. */
+  .desktop-nav>.nav-dropdown:last-of-type>.dropdown-menu{
+    left:auto;
+    right:0;
+  }
   .desktop-nav>.nav-dropdown>.dropdown-menu a,
   .desktop-nav>.nav-dropdown>.dropdown-menu summary{
     white-space:normal;
