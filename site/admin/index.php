@@ -96,6 +96,21 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   catch(Throwable $e){error_log('Content image upload failed: '.$e->getMessage());flash($e->getMessage());}
   go('module=media');
  }
+ if($action==='content_media_update'){
+  if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Niet toegestaan.');}
+  $mediaId=(int)($_POST['media_id']??0);
+  $tagsRaw=trim((string)($_POST['tags']??''));
+  $tags=[];
+  foreach(preg_split('/[,;\\n]+/u',$tagsRaw)?:[] as $tag){$tag=trim(preg_replace('/\\s+/u',' ',$tag));if($tag!==''){$key=mb_strtolower($tag);$tags[$key]=mb_substr($tag,0,60);}}
+  $tags=array_values($tags);
+  try{
+   $exists=one($db,'SELECT id FROM content_media WHERE id=? AND organization_id=?',[$mediaId,$orgId]);
+   if(!$exists)throw new RuntimeException('Foto niet gevonden.');
+   $db->prepare('UPDATE content_media SET tags=?,is_homepage=? WHERE id=? AND organization_id=?')->execute([implode(',',$tags),isset($_POST['is_homepage'])?1:0,$mediaId,$orgId]);
+   flash('Foto-instellingen opgeslagen.');
+  }catch(Throwable $e){error_log('Media metadata update failed: '.$e->getMessage());flash('Foto-instellingen opslaan is niet gelukt. Controleer of migratie 015 is uitgevoerd.');}
+  go('module=media');
+ }
  if($action==='content_page_save'){
   if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Niet toegestaan.');}
   $id=(int)($_POST['page_id']??0);$slug=trim((string)($_POST['slug']??''),'/');$title=trim((string)($_POST['title']??''));$eyebrow=trim((string)($_POST['eyebrow']??''));$intro=trim((string)($_POST['intro']??''));$body=trim((string)($_POST['body_text']??''));$image=trim((string)($_POST['image_url']??''));$alt=trim((string)($_POST['image_alt']??''));$mediaId=(int)($_POST['media_id']??0);if(isset($_FILES['page_image'])&&($_FILES['page_image']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){try{$image=store_content_image($_FILES['page_image'],$orgId,(int)$me['id'],$db);}catch(Throwable $e){flash($e->getMessage());go('module=pagina&edit='.$id);}}elseif($mediaId>0){$media=one($db,'SELECT file_path FROM content_media WHERE id=? AND organization_id=?',[$mediaId,$orgId]);if($media)$image=$media['file_path'];}
@@ -363,7 +378,7 @@ $module=(string)($_GET['module']??'dashboard');if($me&&!array_intersect($me['rol
 <?php if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Niet toegestaan.');}?>
 <h1>Fotobibliotheek</h1><p class="page-intro">Upload foto's. Ze worden automatisch geconverteerd naar WebP en zijn direct beschikbaar in het pagina-CMS.</p>
 <section class="panel"><h2>Nieuwe foto uploaden</h2><form method="post" enctype="multipart/form-data" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="content_image_upload"><label>Afbeelding<input type="file" name="image_file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG of WebP · maximaal 12 MB · max. 3000 px aan de langste zijde.</small></label><button>Uploaden en converteren naar WebP</button></form></section>
-<section class="panel"><h2>Beschikbare foto's</h2><div class="media-grid"><?php foreach(rows($db,'SELECT * FROM content_media WHERE organization_id=? ORDER BY created_at DESC',[$orgId]) as $media):?><article class="media-card"><img src="<?=e($media['file_path'])?>" alt="<?=e($media['original_name'])?>" loading="lazy"><strong><?=e($media['original_name'])?></strong><small><?=e($media['width'].' × '.$media['height'])?> px · <?=number_format((int)$media['file_size']/1024,0,',','.')?> KB · WebP</small><input readonly value="<?=e($media['file_path'])?>" onclick="this.select()"><a href="/beheer?module=pagina">Gebruiken in een pagina</a></article><?php endforeach;?></div></section>
+<section class="panel"><h2>Beschikbare foto's</h2><p>Voeg één of meer tags toe, gescheiden door komma's. De tags bepalen de thema-indeling op de mediapagina. Vink aan welke foto's op de homepage mogen verschijnen.</p><div class="media-grid"><?php foreach(rows($db,'SELECT * FROM content_media WHERE organization_id=? ORDER BY created_at DESC',[$orgId]) as $media):?><article class="media-card"><img src="<?=e($media['file_path'])?>" alt="<?=e($media['original_name'])?>" loading="lazy"><strong><?=e($media['original_name'])?></strong><small><?=e($media['width'].' × '.$media['height'])?> px · <?=number_format((int)$media['file_size']/1024,0,',','.')?> KB · WebP</small><form method="post" class="media-meta-form"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="content_media_update"><input type="hidden" name="media_id" value="<?=$media['id']?>"><label>Thema-tags<input name="tags" value="<?=e((string)($media['tags']??''))?>" placeholder="Bijv. Fanfare, Concerten, Jeugd"></label><label class="media-homepage-check"><input type="checkbox" name="is_homepage" value="1" <?=!empty($media['is_homepage'])?'checked':''?>> Tonen op de homepage</label><button>Foto opslaan</button></form><input readonly value="<?=e($media['file_path'])?>" onclick="this.select()"><a href="/beheer?module=pagina">Gebruiken in een pagina</a></article><?php endforeach;?></div></section>
 <?php elseif($module==='agenda'):?><?php $canManageAgenda=(bool)array_intersect($me['roles']??[],['platform_admin','organization_admin','board']);?>
 <h1>Agendabeheer</h1><p class="page-intro">Beheer publieke evenementen en besloten verenigingsactiviteiten. Besloten informatie wordt niet op de publieke website getoond.</p>
 <?php $editing=isset($_GET['edit'])?one($db,'SELECT * FROM agenda_events WHERE id=? AND organization_id=?',[(int)$_GET['edit'],$orgId]):null;$eventRows=rows($db,'SELECT * FROM agenda_events WHERE organization_id=? ORDER BY event_date DESC,start_time DESC',[$orgId]);$groups=['fanfare'=>'Fanfare','slagwerk'=>'Slagwerk','leerlingen'=>'Leerlingen','bestuur'=>'Bestuur'];$parts=$editing?json_decode((string)$editing['parts_json'],true)?:[]:[];$audience=$editing?json_decode((string)$editing['audience_groups_json'],true)?:[]:[];?>
