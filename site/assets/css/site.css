@@ -383,3 +383,28 @@ body.brand-eendracht>main{
  .foundation-button{padding:0 8px;font-size:10px}
  .foundation-site-link{font-size:9px}
 }
+
+
+/* Minimal blue social icons: no colored tiles or square backgrounds. */
+.brand-eendracht .header-socials,
+.brand-eendracht .footer-socials{gap:12px}
+.brand-eendracht .social-icon{
+  width:28px;
+  height:28px;
+  flex:0 0 28px;
+  border-radius:0;
+  background:transparent!important;
+  color:#174b86!important;
+  transition:transform .18s ease,color .18s ease;
+}
+.brand-eendracht .social-icon svg{width:24px;height:24px;fill:currentColor}
+.brand-eendracht .social-icon:hover{transform:translateY(-2px);color:#0f345f!important;filter:none}
+@media(max-width:1050px){
+  .brand-eendracht .social-icon{width:26px;height:26px;flex-basis:26px}
+  .brand-eendracht .social-icon svg{width:22px;height:22px}
+}
+@media(max-width:480px){
+  .brand-eendracht .header-socials{gap:7px}
+  .brand-eendracht .social-icon{width:24px;height:24px;flex-basis:24px}
+  .brand-eendracht .social-icon svg{width:21px;height:21px}
+}
