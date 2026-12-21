@@ -1,154 +1,226 @@
-# Website-wiki – Eendracht Digitaal
+# Beheerwiki – Eendracht Digitaal
 
-**Doel:** functioneel en operationeel naslagwerk voor ontwerp, inrichting en beheer van de websites van Muziekvereniging Eendracht Afferden.  
-**Broncode:** `veronvanbeuningen/vb74-web-development-platform`  
-**Status:** gebaseerd op de huidige repository; controleer configuratie en hostingwaarden op TEST voordat je ze als definitief vastlegt.
+**Doelgroep:** bestuursleden en vrijwilligers die de website en administratie beheren.
+**Technisch naslagwerk:** zie [Technisch overzicht](technisch-overzicht.md).
 
-## 1. Platformoverzicht
-Eendracht Digitaal bestaat uit een publieke website en een afgeschermde beheeromgeving. Het is een server-rendered maatwerkapplicatie in PHP, geen WordPress-installatie. De hoofdsite wordt afgehandeld door `site/index.php`; beheer staat onder `site/admin/`.
+Deze handleiding begint met het dagelijkse gebruik van de beheeromgeving. Het technische deel staat apart achterin.
 
-## 2. Ontwerp en huisstijl
-- Moderne, rustige en toegankelijke vormgeving.
-- Blauwe primaire kleuridentiteit, lichte achtergronden, witte panelen en duidelijke typografie.
-- Pagina's gebruiken consistente koppen, knoppen, kaarten en formulierstijlen.
-- Responsive op mobiel en desktop; controleer nieuwe pagina's op beide formaten.
-- Hergebruik bestaande CSS-patronen. Beheerpagina's horen dezelfde visuele taal te gebruiken als de publieke website.
+## Deel 1 – Gebruikershandleiding
 
-## 3. Publieke website
+## 1. Inloggen en navigeren
+Open /beheer en log in met je persoonlijke account. Je ziet alleen onderdelen waarvoor jouw account rechten heeft. Gebruik 'Wachtwoord vergeten?' als je niet meer kunt inloggen. Deel nooit wachtwoorden of persoonlijke uitnodigingslinks.
 
-### Publieke hoofdmenu's
-De hoofdnavigatie begint met Vereniging, gevolgd door Nieuws, Agenda, Media, Speel mee, Steun ons, Muziekles en Contact. Steun ons heeft de submenu's Club van 100, Sponsoren en Sponsorkliks. De Sponsorkliks-pagina legt uit hoe online aankopen zonder extra kosten een commissie voor Eendracht opleveren en linkt naar de clubpagina op SponsorKliks. Het beeldblok toont het SponsorKliks-logo uit de fotobibliotheek (met een tekstueel logo als terugvaloptie). Vereniging is een dropdownmenu met Muziekvereniging Eendracht, Fanfare, Slagwerkgroep DCAP, Bestuur en Historie. Fanfare en Slagwerkgroep DCAP hebben elk een derde menuniveau met Algemeen, Dirigent en Repetities.
-
-De pagina Speel mee bevat het lidmaatschap en contributiereglement. De pagina Muziekles bevat informatie over Stichting Muziekopleidingen Opmaat. De contactpagina heeft een formulier met naam, telefoon, e-mail, onderwerp en bericht; verzending loopt via de ingestelde SMTP-configuratie naar info@eendrachtafferden.nl.
-
-De homepage gebruikt willekeurig gekozen foto's uit `content_media` (fotobibliotheek), waarbij logo-bestanden worden uitgesloten. De pagina Sponsoren toont actieve sponsorlogo's uit `content_sponsors`. Beheer via Beheer → Sponsoren: toevoegen, bewerken, verwijderen, volgorde en optionele website instellen. Logo's kunnen uit de fotobibliotheek worden geselecteerd of direct worden geüpload. Bij selectie uit de bibliotheek is een afzonderlijke bestandsupload niet verplicht.
-
-### Verenigingsmenu en ensemblepagina's
-De pagina's Fanfare en Slagwerkgroep bevatten de informatie over het orkest/de groep, de repetities en de bijbehorende dirigent. De dirigenten zijn geen aparte pagina's in de navigatie: de CMS-profielen van Youri Gaertner en Melvin Puijn blijven bewaard en worden als eigen sectie op de bijbehorende ensemblepagina getoond.
-
-| Hoofdmenu | Submenu / pagina | Gedrag |
+| Navigatiegroep | Onderdeel | Waarvoor gebruik je dit? |
 |---|---|---|
-| Muziekvereniging Eendracht | — | Opent de homepage. |
-| Vereniging | Muziekvereniging Eendracht | Opent de informatiepagina over de vereniging. |
-| Vereniging → Fanfare | Algemeen | Opent de fanfarepagina. |
-| Vereniging → Fanfare | Dirigent fanfare-orkest | Springt naar de dirigentensectie op de fanfarepagina. |
-| Vereniging → Fanfare | Repetities | Springt naar de repetitiesectie op de fanfarepagina. |
-| Vereniging → Slagwerkgroep DCAP | Algemeen | Opent de slagwerkgroeppagina. |
-| Vereniging → Slagwerkgroep DCAP | Dirigent slagwerkgroep | Springt naar de dirigentensectie op de slagwerkgroeppagina. |
-| Vereniging → Slagwerkgroep DCAP | Repetities | Springt naar de repetitiesectie op de slagwerkgroeppagina. |
-| Hoofdmenu | Bestuur, Club van 100, Historie | Opent de betreffende verenigingspagina. |
+| Start | Dashboard | Startpunt van de beheeromgeving. |
+| Start | Agenda | Activiteiten, repetities en verenigingsagenda. |
+| Vereniging | Ledenadministratie | Leden, lidmaatschappen, accounts en rollen. |
+| Vereniging | Bladmuziekarchief | Muziekstukken, catalogusgegevens en PDF-partituren. |
+| Vereniging | Verkoop & concertkaarten | Producten, evenementen, acties, bestellingen en betalingen. |
+| Website & communicatie | Pagina's & menu | CMS-pagina's, publicatie en navigatie. |
+| Website & communicatie | Formulieren & aanmeldingen | Bestemmingsadressen en ontvangen inzendingen. |
+| Website & communicatie | Mediabibliotheek | Foto's, video's, titels en tags. |
+| Website & communicatie | Facebook-nieuws | Synchroniseren en berichten verbergen/tonen. |
+| Website & communicatie | Sponsoren | Sponsorlogo's, links en volgorde. |
+| Systeembeheer | Website-wiki | Deze documentatie. |
+| Systeembeheer | E-mailinstellingen | SMTP-configuratie en testmail. |
 
-De inhoud fanfare beschrijft de koperblazers (onder meer bugels, trompetten, hoorns, baritons, trombones en bassen), saxofoons en slagwerk. Ook worden de optredens met Koningsdag en Carnaval, het meerjarenprogramma met Dinner Show, Maestro, uitwisselingsconcert en Kerstconcert, concoursdeelname eens per vier jaar, het jaarlijkse Lindeboomconcert op 't Hoog en het afsluitende buitenconcert in een wijk in de gemeente toegelicht.
+De onderdelen Systeembeheer zijn alleen zichtbaar voor platform- en organisatiebeheerders. Een account met uitsluitend agenda-toegang ziet alleen de agenda.
 
-### Repetitiegegevens
-| Onderdeel | Repetitieruimte | Adres | Telefoon | Repetitie |
-|---|---|---|---|---|
-| Fanfare | Kulturhus De Meent | Koningsplein 2, 6654 BX Afferden | 0487 - 512684 | Maandag 19.45–22.00 uur |
-| Slagwerkgroep DCAP | Dorpshuis De Lier | Koningsweg 12, 6655 AC Puiflijk | 0487 - 515551 | Woensdag 20.00–22.00 uur |
+## 2. Algemene werkwijze
+- Sla wijzigingen op met de knop in het betreffende formulier en controleer de bevestigingsmelding.
+- Controleer na wijzigingen de publieke website op desktop en mobiel.
+- Houd er rekening mee dat wijzigingen in de beheeromgeving direct zichtbaar kunnen worden op de publieke website.
+- Gebruik bij grote tabellen en CSV-imports bij voorkeur een computer.
 
-| Route | Doel |
+## 3. Pagina's en menu beheren
+Ga naar Website & communicatie → Pagina's & menu. Je kunt CMS-pagina's toevoegen en bestaande pagina's bewerken. Per pagina beheer je titel, URL-pad, subtitel, introductie, hoofdtekst, afbeelding, alternatieve tekst, publicatiestatus en menu-instelling.
+- Gebruik een uniek URL-pad zonder domeinnaam, bijvoorbeeld vereniging/nieuwe-pagina.
+- Kies een afbeelding uit de mediabibliotheek, upload een nieuwe foto of gebruik een externe afbeeldings-URL.
+- Stel bovenliggende menugroep, menutekst en volgorde in.
+- Publiceer de pagina en schakel desgewenst de menuvermelding in.
+
+Een gepubliceerde pagina hoeft niet in het menu te staan. Sommige onderdelen zijn vaste pagina's in de programmatuur en kunnen niet volledig via het CMS worden aangepast; zie het technische deel.
+
+## 4. Mediabibliotheek: foto's en video's
+Ga naar Website & communicatie → Mediabibliotheek. Foto's kunnen worden geüpload als JPG, PNG of WebP. Je kunt een titel, meerdere thema-tags en de homepage-selectie vastleggen. De gebruikte thema's omvatten onder meer Maestro, Dinnershow, Eendracht L!VE, Opleiding, Carnaval, Koningsdag, Sinterklaas, Kerst, Concert en Concours, Fanfare, DCAP, Oafersweekend en Overige.
+
+De tag Hoofdpagina wordt gebruikt voor de homepagegalerij en als terugval voor pagina-afbeeldingen. Niet elk beeld is geschikt voor automatische selectie: logo's, posters en te kleine afbeeldingen worden overgeslagen. YouTube-video's kunnen als media-items voor de homepagegalerij worden opgenomen.
+
+## 5. Formulieren en aanmeldingen
+Ga naar Website & communicatie → Formulieren & aanmeldingen. Onder Instellingen stel je per formulier het bestemmingsadres in voor Contact, Nieuw lid, Vrijwilliger, Club van 100 en Sponsor. Een leeg adres valt terug op info@eendrachtafferden.nl.
+
+Onder Aanmeldingen zie je inzendingen met datum, type, naam, contactgegevens en aanvullende informatie. Je kunt de status wijzigen naar Nieuw, In behandeling, Afgehandeld of Gearchiveerd. Behandel persoonsgegevens vertrouwelijk. De openbare formulieren gebruiken Cloudflare Turnstile; de geheime sleutel wordt beveiligd opgeslagen.
+
+## 6. Facebook-nieuws
+Ga naar Website & communicatie → Facebook-nieuws. Je kunt de laatste synchronisatie en eventuele foutmelding bekijken, handmatig synchroniseren en berichten verbergen of opnieuw zichtbaar maken. De automatische synchronisatie wordt via een geplande servertaak uitgevoerd. Bij een storing moet technisch beheer de Facebook-configuratie en geplande taak controleren. Facebook-tokens blijven geheim.
+
+## 7. Sponsoren
+Ga naar Website & communicatie → Sponsoren. Voeg een sponsor toe met naam, optionele website en een logo uit de mediabibliotheek of een nieuw uploadbestand. Je kunt gegevens aanpassen, de volgorde wijzigen of een sponsor verwijderen. Controleer na opslaan de publieke sponsorpagina en de link.
+
+## 8. Ledenadministratie en accounts
+Ga naar Vereniging → Ledenadministratie. De administratie bevat naam, contactgegevens, geboortedatum, instrument, lidnummer, lidtype, status en startdatum. Je kunt leden handmatig toevoegen of via CSV importeren en exporteren.
+
+Gebruik bij CSV-import puntkomma's als scheidingsteken. De import herkent bestaande leden op basis van lidnummer en, als dat ontbreekt, e-mailadres. Controleer het bestand vooraf. Een bevoegde beheerder kan rollen toekennen; de uitnodiging per e-mail is 48 uur geldig. Ken alleen minimaal noodzakelijke rechten toe.
+
+## 9. Bladmuziekarchief
+Ga naar Vereniging → Bladmuziekarchief. Leg titel, type, componist, arrangeur, uitgever, orkest/sectie en notities vast. Catalogusgegevens kunnen via CSV worden geïmporteerd en geëxporteerd. Partituren worden als PDF geüpload (maximaal 25 MB) en veilig opgeslagen. Gebruik consequente schrijfwijzen zodat de catalogus doorzoekbaar blijft.
+
+## 10. Agenda
+Ga naar Start → Agenda. Agenda-items kunnen openbaar of besloten zijn en aan doelgroepen zoals Fanfare, Slagwerk, Leerlingen of Bestuur worden gekoppeld. Leg datum, tijd, locatie, omschrijving en eventuele bijlagen vast. Controleer vóór publicatie de doelgroep en zichtbaarheid. Openbaar gepubliceerde items kunnen op de publieke website verschijnen.
+
+## 11. Verkoop, concertkaarten en acties
+Ga naar Vereniging → Verkoop & concertkaarten.
+1. Maak producten aan met naam, omschrijving, prijs en eventuele voorraad.
+2. Maak een concert/evenement met datum, tijd, locatie, ticketprijs en eventueel capaciteit, of maak een actie met één of meer gekoppelde producten.
+3. Controleer de openbare bestelroute /bestellen.
+4. Registreer bestellingen en ontvangen betalingen in de beheeromgeving.
+
+**Let op:** betalingen worden in deze module handmatig geregistreerd. Ga niet uit van automatische betaalproviderverwerking of automatische ticketuitgifte.
+
+## 12. E-mailinstellingen
+Ga naar Systeembeheer → E-mailinstellingen. Bevoegde beheerders kunnen SMTP configureren en een testmail versturen. Na elke wijziging: opslaan, testmail versturen en de daadwerkelijke ontvangst controleren. Wachtwoorden en tokens horen niet in documentatie of chat.
+
+## 13. Rollen en rechten
+| Rol | Hoofdfunctie |
 |---|---|
-| `/` | Publieke Eendracht-website |
-| `/opmaat` | OPMAAT-route |
-| `/speel-mee` | Lidmaatschap en contributie |
-| `/muziekles` | Muziekopleidingen via Opmaat |
-| `/sponsoren` | Sponsoroverzicht |
-| `/sponsorkliks` | Sponsor Eendracht via SponsorKliks |
-| `/contact` | Contactformulier |
-| `/bestellen` | Publiek bestellen voor gekoppelde acties/evenementen |
-| `/account-activeren` | Account activeren via uitnodiging |
-| `/wachtwoord-vergeten` | Wachtwoordherstel aanvragen |
-| `/wachtwoord-resetten` | Nieuw wachtwoord instellen |
+| platform_admin | Platformbreed beheer en toekennen van beheerdersrollen. |
+| organization_admin | Organisatiebeheer, gebruikersrollen, systeembeheer en documentatie. |
+| board | Brede verenigingsbeheerrol. |
+| membership_admin | Ledenadministratie. |
+| finance | Financieel beheer en relevante exports. |
+| music_manager | Muziekbeheer en toegang tot partituren. |
+| teacher / conductor | Relevante muziek- en agendaonderdelen. |
+| member / student / fanfare / slagwerk | Lid-, leerling- of doelgroeprechten. |
 
-De publieke pagina-opbouw en routes staan in site/index.php; inhoud van verenigingspagina's staat in content_pages en de menu-indeling in content_menu_items. Leg nieuw menugedrag hier vast wanneer het wordt toegevoegd.
+De applicatie controleert rechten bij zowel het tonen van menu-items als het uitvoeren van acties. Geef alleen rechten die bij de taak horen.
 
-## 4. Beheeromgeving
+## 14. Veelvoorkomende vragen
+- **Pagina staat niet in het menu:** controleer publicatie, bovenliggende groep, menutekst en Tonen in menu.
+- **Foto verschijnt niet op de homepage:** controleer tag Hoofdpagina en homepage-selectie.
+- **Formuliermail komt niet aan:** controleer bestemmingsadres en SMTP-test; kijk ook bij Aanmeldingen.
+- **Uitnodiging ontbreekt:** controleer e-mailadres en SMTP en laat zo nodig een nieuwe uitnodiging versturen.
+- **Bestelling lijkt niet betaald:** controleer handmatig geregistreerde betalingen en ordertotaal.
+- **Facebook-bericht ontbreekt:** controleer synchronisatiestatus en laat technisch beheer de koppeling nakijken.
+
+## Deel 2 – Technisch beheer
+
+## 15. Platform en opbouw
+Eendracht Digitaal is een maatwerkapplicatie in PHP, geen WordPress-installatie. De repository bevat ook gedeelde basisfunctionaliteit voor Muziekschool OPMAAT.
+
+| Onderdeel | Locatie |
+|---|---|
+| Publieke website en routes | site/index.php |
+| Beheeromgeving | site/admin/index.php |
+| Beheer-CSS / publieke CSS | site/assets/css/admin.css en site/assets/css/site.css |
+| Bootstrap en databaseverbinding | site/app/bootstrap.php |
+| Beschermde configuratie | site/config/ (niet in Git) |
+| SQL-migraties | site/database/migrations/ |
+| Facebook-synchronisatie | site/cron/facebook-news-sync.php |
+| Mailhelper | site/app/mailer.php |
+| Bestandsopslag | site/storage/ |
+
+De applicatie is server-rendered. PDO verzorgt de verbinding met MySQL/MariaDB. Apache rewrite-regels en .htaccess verzorgen routes en blokkeren interne mappen.
+
+## 16. CMS-pagina's versus vaste pagina's
+CMS-inhoud staat in content_pages; menuvermeldingen staan in content_menu_items. Deze records worden beheerd via module=pagina. De publieke routering, templates en een aantal bijzondere pagina's/secties zijn rechtstreeks in site/index.php opgebouwd. De website gebruikt dus een gemengd model: CMS-records zijn via beheer aanpasbaar, vaste templates en bijzondere interacties vereisen een codewijziging en deployment. Een vaste pagina kan daarnaast CMS- of mediabibliotheekgegevens ophalen.
+
+## 17. Routes
 | Route | Functie |
 |---|---|
-| `/beheer` | Dashboard |
-| `/beheer?module=leden` | Ledenadministratie, accountrollen en CSV |
-| `/beheer?module=bladmuziek` | Muziekcatalogus, import/export en PDF's |
-| `/beheer?module=verkoop` | Producten, evenementen, acties, bestellingen en betalingen |
-| `/beheer?module=techniek` | Website-wiki |
-| `/beheer/mailinstellingen` | SMTP-configuratie en testmail |
+| / | Publieke Eendracht-website |
+| /opmaat | Publieke OPMAAT-route |
+| /beheer?module=agenda | Agenda |
+| /beheer?module=leden | Ledenadministratie |
+| /beheer?module=bladmuziek | Bladmuziekarchief |
+| /beheer?module=verkoop | Verkoop, evenementen, acties en betalingen |
+| /beheer?module=pagina | CMS-pagina's en menu |
+| /beheer?module=formulieren | Formulierinstellingen en inzendingen |
+| /beheer?module=media | Mediabibliotheek |
+| /beheer?module=nieuws | Facebook-nieuws |
+| /beheer?module=sponsoren | Sponsoren |
+| /beheer?module=techniek | Website-wiki |
+| /beheer/mailinstellingen | SMTP-instellingen |
+| /bestellen | Publiek bestellen |
+| /account-activeren | Account activeren |
+| /wachtwoord-vergeten en /wachtwoord-resetten | Wachtwoordherstel |
 
-## 5. Functionaliteiten
-### Ledenadministratie
-Personen en lidmaatschappen beheren. Velden omvatten naam, e-mail, telefoon, geboortedatum, instrument, lidnummer, lidtype, status en startdatum. CSV-import/export ondersteunt uitwisseling met Excel.
+## 18. Technische componenten en versies
+| Laag | Vastgestelde informatie |
+|---|---|
+| PHP | CI-workflow configureert PHP 8.6; werkelijke runtime op TEST en PRODUCTIE afzonderlijk controleren. |
+| Node.js | TEST-workflow configureert Node.js 22 voor eventuele projectchecks. |
+| Database | MySQL-compatibel, PDO, InnoDB en utf8mb4; exacte serverdistributie en versie verifiëren. |
+| Webserver | Apache/.htaccess-inrichting; exacte versie en modules verifiëren. |
+| TEST-deployment | GitHub Actions publiceert via FTPS op poort 21. |
+| Mail | Eigen SMTP-helper met TLS-ondersteuning en versleutelde SMTP-credentials. |
 
-### Bladmuziekarchief
-Muziekstukken registreren met titel, type, componist, arrangeur, uitgever, orkest/sectie en notities. CSV-import/export en PDF-upload zijn beschikbaar. PDF-bestanden worden in beschermde serveropslag geplaatst.
+De repository bevestigt niet de exacte PHP-runtime op de hosting, noch de MySQL/MariaDB- en Apache-versies. Controleer deze per omgeving in het WebReus-paneel. Publiceer geen phpinfo-pagina.
 
-### Producten, evenementen en acties
-Producten hebben een naam, omschrijving, prijs, voorraad en actieve status. Evenementen kunnen datum/tijd, locatie, ticketprijs en capaciteit bevatten. Acties kunnen meerdere producten bevatten. Het publieke bestelformulier berekent het totaal. Beheer ondersteunt orders en handmatige betalingsregistratie.
+## 19. Omgevingen en configuratie
+| Omgeving | Host | Branch / deployment | Database |
+|---|---|---|---|
+| TEST | test.vb74.nl | develop; deployment na geslaagde workflow | c27433_eendracht_test (eerder bevestigd) |
+| PRODUCTIE | productie.vb74.nl | Afzonderlijke handmatige, beschermde vrijgave | Afzonderlijke productieconfiguratie; serverwaarde controleren |
 
-### E-mail en accounts
-SMTP-instellingen ondersteunen uitnodigingen, ordermails/notificaties en wachtwoordherstel. Uitnodigingen verlopen na 48 uur; resetlinks na 60 minuten.
+De documentroot van TEST is eerder bevestigd als /var/www/clients/client27433/web136003/eendracht/test. site/app/bootstrap.php kiest de configuratie op basis van de hostnaam. Omgevingsvariabelen hebben voorrang. Configuratiebestanden en geheimen staan uitsluitend op de server of in GitHub Environment Secrets.
 
-## 6. Rollen en rechten
-Bekende rollen: `platform_admin`, `organization_admin`, `board`, `membership_admin`, `finance`, `music_manager`, `teacher`, `conductor`, `member` en `student`. De daadwerkelijke toegang wordt afgedwongen door rolchecks in de applicatie. Ken alleen minimaal benodigde rechten toe. Platform- en organisatiebeheerders hebben toegang tot technische documentatie; SMTP-instellingen zijn afgeschermd voor bevoegde beheerders.
+## 20. Database en migraties
+SQL-migraties staan in site/database/migrations en worden niet door de deploymentworkflow uitgevoerd. Controleer de actuele databaseschema's voordat je een migratie uitvoert. Maak vooraf een passende back-up en voer migraties in de juiste volgorde uit.
 
-## 7. Inrichting
-1. Controleer dat organisatiecode `eendracht` actief is.
-2. Importeer leden via CSV met puntkomma's of voeg ze handmatig toe.
-3. Controleer e-mailadressen en ken daarna pas rollen toe.
-4. Importeer of voeg muziekstukken toe; gebruik het Type-veld consequent.
-5. Upload partituren uitsluitend als PDF.
-6. Maak producten aan voordat je een actie met productkoppelingen aanmaakt.
-7. Controleer evenement/actie, datum, locatie, prijs, capaciteit en gekoppelde producten.
-8. Configureer SMTP via de beheeromgeving en verstuur een testmail.
+| Migratie | Onderwerp |
+|---|---|
+| 001 | Initiële organisatie-, personen-, accounts-, rollen-, lidmaatschaps- en muziekstructuur. |
+| 002 | Bladmuziekbestanden, verkoop, producten, evenementen en bestellingen. |
+| 003 | Aanvullende ledenimport- en actie-/productrelaties. |
+| 004 | Accountuitnodigingen. |
+| 005 | Mailinstellingen en wachtwoordherstel. |
+| 006 | Type bij muziekstukken. |
+| 007 | Facebook-nieuws en synchronisatiestatus. |
+| 008 | Agenda-items, bijlagen en doelgroep-/onderdeelrollen. |
+| 009 | CMS-pagina's en menu-items. |
+| 010 | Mediabibliotheek. |
+| 011 | Verenigingsmenu en bestuursinformatie. |
+| 012 | Fanfare- en slagwerkgroepinhoud, dirigentenprofielen en repetitiesubmenu's. |
+| 013 | Publieke menu-indeling. |
+| 014 | Publieke pagina's en sponsorstructuur. |
+| 015 | Fototags en homepage-selectie. |
+| 016 | Historie en ensemble-updates. |
+| 017 | Instellingen en inzendingen openbare formulieren. |
+| 018 | Optionele titel bij mediabestanden. |
+| 019 | Fototag voor hoofdafbeelding CMS-pagina. |
+| 020 | Twee YouTube-items voor homepagegalerij. |
 
-## 8. Technische architectuur
-| Laag | Oplossing | Versie/status |
-|---|---|---|
-| Applicatie | Maatwerk PHP | PHP 8.6 ingesteld bij WebReus; controleer beide omgevingen |
-| Database | MySQL-compatibel, InnoDB, utf8mb4 | Exacte MySQL/MariaDB-versie nog verifiëren |
-| Database-API | PDO / pdo_mysql | Emulated prepares uitgeschakeld |
-| Webserver | Apache/.htaccess | Exacte versie/modules nog verifiëren |
-| CI | GitHub Actions | checkout@v4, setup-php@v2, PHP 8.6 |
-| TEST-deployment | GitHub Actions + FTPS | Geheimen in GitHub Secrets |
-| Mail | Eigen PHP SMTP-helper | STARTTLS/SSL; AES-256-GCM voor SMTP-wachtwoord |
-| Bestanden | Lokale beschermde opslag | `site/storage/music` |
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
-Exacte database- en Apache-versies zijn niet bevestigd. Verzin of documenteer deze niet zonder controle in het WebReus-paneel of bij de hostingprovider.
+## 21. Integraties en servervoorwaarden
+- **Facebook:** Page ID, Page Access Token, cron-secret en eventuele IP-allowlist in beschermde serverconfiguratie; zie docs/facebook-news.md.
+- **Formulieren:** openbare formulieren gebruiken Cloudflare Turnstile.
+- **Media:** PHP GD met WebP-ondersteuning en een schrijfbare uploadmap zijn nodig voor afbeeldingsverwerking.
+- **Mail:** eigen SMTP-helper met TLS; na wijzigen van databasegeheim de mailconfiguratie controleren.
+- **PDF's:** partituren staan in site/storage/music en worden via de gecontroleerde beheerroute aangeboden.
 
-## 9. Omgevingen en releases
-- TEST: `test.vb74.nl`, gekoppeld aan `develop`; merge triggert automatische deployment.
-- PRODUCTIE: `productie.vb74.nl`, eigen database en afzonderlijke handmatige release.
-- Werk via feature-/fix-branches en pull requests naar `develop`.
-- Controleer na deployment de GitHub Actions-run.
-- SQL-migraties worden niet automatisch als uitgevoerd beschouwd; controleer en voer ze op TEST uit.
-- Productie nooit wijzigen zonder expliciete toestemming.
+## 22. CI/CD, branches en releases
+- develop is de integratiebranch voor TEST; feature/* en fix/* zijn werkbranches.
+- Pull requests naar develop zijn de standaardroute.
+- De workflow Test and deploy TEST voert projectchecks uit, maakt een release-artifact en publiceert dit via FTPS.
+- Controleer na merge de workflow op completed/success en test de gewijzigde functionaliteit op TEST.
+- SQL-migraties en databaseback-ups maken geen deel uit van de deploymentworkflow.
+- Productie wordt alleen via de afzonderlijke handmatige en beschermde workflow vrijgegeven.
 
-## 10. Dagelijks beheer
-- Houd ledengegevens en rollen actueel; deel exports alleen met bevoegden.
-- Hanteer vaste schrijfwijzen in het muziekarchief.
-- Controleer prijzen, voorraad, orders en openstaande betalingen.
-- Test mail na wijziging van SMTP-instellingen.
-- Trek toegang in als iemand geen beheertaak meer heeft.
-- Test wijzigingen op TEST voordat ze voor productie worden vrijgegeven.
+## 23. Beveiliging en continuïteit
+- Autorisatie op basis van rollen, sessiebeveiliging en CSRF-controle.
+- Wachtwoorden gehasht; uitnodigings- en reset-tokens gehasht en tijdelijk geldig.
+- SMTP-geheimen versleuteld opgeslagen.
+- Uploads worden gevalideerd en in afgeschermde opslag bewaard.
+- Database-, FTPS-, SMTP- en API-geheimen nooit committen of in documentatie opnemen.
+- Beperk exports en toegang tot leden- en bestelgegevens.
+- Database- en bestandsback-ups moeten afzonderlijk van de deployment worden ingericht en getest.
 
-## 11. Beveiliging en privacy
-- Beheerfuncties vereisen login en passende rol.
-- Formulieren gebruiken CSRF-controle; sessiecookies zijn HttpOnly/SameSite.
-- Wachtwoorden worden gehasht; uitnodigings- en reset-tokens worden als hashes opgeslagen.
-- SMTP-geheimen worden versleuteld opgeslagen.
-- PDF-upload valideert MIME-type en gebruikt beschermde opslag.
-- Gebruik geen echte persoonsgegevens in testdata. Geheimen, wachtwoorden en tokens horen nooit in Git of documentatie.
+Zie docs/it-continuity-disaster-recovery.md voor continuïteits- en herstelafspraken.
 
-## 12. Documentatiebeheer
-Werk deze wiki en `docs/technisch-overzicht.md` bij bij wijzigingen aan functionaliteit, routes, rollen, databaseschema, hosting of releaseproces. Vermeld in iedere feature-PR welke documentatie is aangepast en welke tests daadwerkelijk zijn uitgevoerd.
+## 24. Documentatie bijwerken
+Bij wijzigingen aan functionaliteit, rollen, routes, database, hosting of releaseproces moeten drie onderdelen worden bijgewerkt: deze gebruikerswiki (docs/website-wiki.md), het technisch overzicht (docs/technisch-overzicht.md) en de ingebouwde wiki in site/admin/index.php. Noteer migraties, uitvoeringsstatus, servervoorwaarden en alleen tests die daadwerkelijk zijn uitgevoerd.
 
-
-## 13. CMS-pagina's en menu beheren
-De inhoud en publicatiestatus van verenigingspagina's worden beheerd via Beheer → Websitepagina's & menu (/beheer?module=pagina). De menu-indeling gebruikt parent_label als naam van de bovenliggende groep. Het submenu-item Repetities gebruikt een bestaand menurecord en verwijst in de publieke navigatie naar #repetities op de bijbehorende ensemblepagina. De dirigentenprofielen worden op die pagina opgehaald uit content_pages.
-
-### Database-migraties voor CMS en ensemblepagina's
-- 009_content_management.sql: CMS-pagina's en menustructuur.
-- 010_content_media.sql: mediabibliotheek.
-- 011_vereniging_menu_bestuur.sql: definitieve labels/indeling Vereniging, Fanfare en Slagwerk en bestuursinformatie.
-- 012_fanfare_slagwerk_repetities.sql: fanfare- en slagwerkinhoud, dirigenten geïntegreerd op de ensemblepagina's en submenu Repetities.
-- 013_public_menu_structure.sql: publiekslabels en menu-indeling Vereniging.
-- 014_public_pages_sponsors.sql: pagina's Speel mee, Muziekles, Contact en Sponsoren; tabel voor sponsorlogo's en indeling van de menu's.
-
-Voer migraties op TEST uit in oplopende volgorde, na de eerdere vereiste migraties 001 t/m 008. Migraties worden niet door de deploymentworkflow uitgevoerd. Controleer vóór uitvoering of de voorafgaande migraties zijn toegepast; voer migratie 012 niet uit voordat 009, 010 en 011 zijn afgerond.
+---
+*Waar hosting- of databasegegevens niet rechtstreeks zijn bevestigd, staat dat expliciet vermeld.*

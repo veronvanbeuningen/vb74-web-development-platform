@@ -1,112 +1,129 @@
 # Technisch overzicht – Eendracht Digitaal
 
-**Documentstatus:** bijgewerkt 18 december 2026  
-**Broncode:** `veronvanbeuningen/vb74-web-development-platform`
+**Documentstatus:** 21 december 2026  
+**Repository:** veronvanbeuningen/vb74-web-development-platform  
+**Gebruikershandleiding:** [Beheerwiki](website-wiki.md)
 
-## Architectuur
-Eendracht Digitaal is een server-rendered maatwerkapplicatie. Het is geen WordPress-installatie. PHP-pagina's verwerken verzoeken, PDO verzorgt de verbinding met MySQL/MariaDB en Apache rewrite-regels sturen publieke URL's naar de juiste PHP-bestanden.
+## 1. Doel en scope
+Eendracht Digitaal is een maatwerk PHP-applicatie en geen WordPress-installatie. De repository bevat gedeelde basisfunctionaliteit voor Muziekvereniging Eendracht Afferden en Muziekschool OPMAAT. Dit document is bedoeld voor technisch beheer, ontwikkelaars en degene die deployments en databasewijzigingen uitvoert.
 
-## Exacte technische inventaris (gekozen oplossingen en versies)
-Onderstaande tabel maakt onderscheid tussen de gekozen component en de versie die daadwerkelijk uit broncode of workflowconfiguratie is bevestigd. Een versie die niet in de repository staat, wordt bewust als **nog te verifiëren op de hosting** vermeld.
-
-| Laag | Exact gekozen oplossing/product | Versie / configuratie aantoonbaar in repository | Opmerking |
-|---|---|---|---|
-| Applicatie | Eigen maatwerkapplicatie in PHP; geen WordPress | PHP **8.6** ingesteld bij WebReus; CI wordt eveneens op PHP 8.6 gezet | Hosting-runtimeversie moet op TEST en PRODUCTIE worden gecontroleerd. |
-| Database | MySQL-compatibele relationele database, InnoDB, utf8mb4 | MySQL/MariaDB-versie niet vastgelegd in code | Exacte serverdistributie en versie op hosting nog verifiëren. |
-| Database-API | PHP PDO met MySQL-driver (pdo_mysql) | Native PHP-extensie; versie volgt PHP-runtime | PDO-emulated prepares uitgeschakeld; foutmodus exception. |
-| Webserver/routing | Apache met .htaccess en rewrite-regels | Apache-versie niet vastgelegd | Exacte webserver en modules op hosting nog verifiëren. |
-| CI | GitHub Actions | actions/checkout@v4; shivammathur/setup-php@v2; PHP 8.6 | Workflow voert php -l uit over PHP-bestanden. |
-| TEST-publicatie | GitHub Actions + FTPS | Exacte workflowbestandsnaam en FTPS-clientversie moeten nog worden bevestigd in de repository-inventaris | FTPS-gegevens uitsluitend via GitHub Secrets. |
-| Broncodebeheer | GitHub repository veronvanbeuningen/vb74-web-development-platform | Git; branches main, develop, feature/*, fix/* | PR's zijn de route naar develop. |
-| Mailtransport | Eigen PHP SMTP-helper (site/app/mailer.php) | SMTP via PHP stream sockets; TLS via STARTTLS of implicit SSL; AES-256-GCM voor opslag SMTP-wachtwoord | SMTP-server/leverancier wordt door beheerder ingesteld. |
-| Bestandsopslag | Lokale serveropslag in site/storage/music | PDF-bestanden; afgeschermd via serverconfiguratie/.htaccess | Geen externe object-storageoplossing vastgelegd. |
-| Front-end | Server-rendered PHP en HTML/CSS | Geen vastgelegde React/Vue/Angular- of buildtoolversie | Browsercode wordt vanuit de PHP-site geleverd. |
-
-### Versies die nog op de hosting moeten worden vastgesteld
-WebReus is door de gebruiker bevestigd als hostingpartij met PHP 8.6 ingesteld. De PHP-versie op de afzonderlijke TEST- en PRODUCTIE-hosts moet nog in het hostingpaneel worden gecontroleerd. Registreer bij de hostingcontrole minimaal:
-- Controleer dat TEST en PRODUCTIE bij WebReus daadwerkelijk PHP 8.6 gebruiken, inclusief extensies pdo_mysql, openssl en fileinfo.
-- MySQL- of MariaDB-productnaam en volledige serverversie.
-- Apache-versie en ingeschakelde modules/rewrite-ondersteuning.
-- Hostingprovider/pakket en beschikbare FTPS-implementatie.
-- SMTP-provider, hostnaam, poort en beveiligingsmodus (geen wachtwoorden documenteren).
-
-Vul deze waarden pas in nadat ze rechtstreeks in het hostingpaneel, via een beveiligde servercontrole of bij de hostingprovider zijn bevestigd. Plaats geen publieke phpinfo()-pagina en sla geen geheimen op in Git.
-
-## Branch- en releasemodel
-- `main`: baseline/historische branch.
-- `develop`: integratiebranch; merge naar deze branch is de TEST-release-trigger.
-- `feature/*`: nieuwe functionaliteit.
-- `fix/*`: herstelwerk.
-- Pull requests zijn de standaardroute naar `develop`.
-- PRODUCTIE is een afzonderlijke handmatige release en vereist expliciete toestemming. Nooit rechtstreeks vanuit een feature-branch of automatisch vanuit TEST publiceren.
-
-**Branchstatus:** `develop` is de integratiebranch voor TEST en `main` is productie-/baselinebranch. Featurebranches worden via pull requests samengevoegd. Vermeld geen tijdelijke featurebranch als actief zonder de actuele GitHub-status te controleren.
-
-## Omgevingen en configuratie
-- TEST: `test.vb74.nl`, aparte database en serverconfiguratie.
-- PRODUCTIE: `productie.vb74.nl`, aparte database en serverconfiguratie.
-- `site/app/bootstrap.php` selecteert `site/config/test.php` of `site/config/productie.php` op basis van de hostnaam; environment variables gaan voor.
-- De root-`.htaccess` blokkeert HTTP-toegang tot `config`, `app`, `database`, `storage` en andere interne mappen.
-- FTP(S)-gegevens en databasegeheimen horen uitsluitend in serverconfiguratie en GitHub Secrets.
-
-## Databaseversies
-Migraties in volgorde:
-1. 001 – kernschema en organisatie-/account-/ledenstructuur.
-2. 002 – bladmuziekbestanden, verkoop, producten, evenementen en orders.
-3. 003 – ledeninstrument, actie/event-type en productkoppelingen.
-4. 004 – accountuitnodigingen.
-5. 005 – mailinstellingen en wachtwoordreset.
-6. 006 – type bij muziekstukken.\n7. 007 – Facebook-nieuwsintegratie en synchronisatiestatus.\n8. 008 – agenda-items, bijlagen en onderdelen/rollen.\n9. 009 – CMS-pagina's en menu-items.\n10. 010 – mediabibliotheek.\n11. 011 – verenigingsmenu en bestuursinformatie.\n12. 012 – samengevoegde fanfare-/slagwerkgroeppagina's, dirigentenprofielen op de ensemblepagina's en submenu Repetities. Migratie 012 hoort bij PR #47; nog niet als uitgevoerd op TEST beschouwen.
-
-Voer migraties eerst uit op TEST. PRODUCTIE alleen na expliciete releasegoedkeuring.
-
-## Functionele modules
-- Publieke website met CMS-pagina's voor verenigingsinformatie en aparte OPMAAT-route.\n- Fanfare- en slagwerkgroeppagina's bevatten de groepsinformatie, repetitiegegevens en het profiel van de bijbehorende dirigent. Het submenu Repetities springt naar de repetitiesectie op dezelfde pagina. De dirigentenprofielen blijven als CMS-records bestaan.
-- Ledenadministratie met geboortedatum, instrument, lidtype, status en CSV-import/export.
-- Account- en rolbeheer, uitnodigingen en activering.
-- Bladmuziekcatalogus met componist, arrangeur, uitgever, orkest/sectie, notities en PDF-bestanden. Type wordt toegevoegd via PR #26.
-- Productbeheer en evenementen/acties; bij acties kunnen meerdere producten worden gekoppeld.
-- Publiek bestelformulier per evenement/actie met meerdere producten en een totaalbedrag.
-- Bestellingen, handmatige betalingsregistratie en status.
-- SMTP-configuratie, uitnodigingsmails, orderbevestigingen/notificaties en wachtwoordherstel.
-
-## Routes
-| Route | Functie |
+## 2. Architectuur en componenten
+| Onderdeel | Locatie / status |
 |---|---|
-| `/` | Publieke Eendracht-website |
-| `/opmaat` | OPMAAT-publieke route |
-| `/beheer` | Beheeromgeving |
-| `/beheer?module=leden` | Leden en rollen |
-| `/beheer?module=bladmuziek` | Bladmuziekarchief |
-| `/beheer?module=verkoop` | Producten, evenementen en verkoop |\n| `/beheer?module=pagina` | CMS-pagina's, media en menu-indeling |\n| `/beheer?module=agenda` | Agenda en activiteiten |\n| `/beheer?module=nieuws` | Facebook-nieuws beheren |
-| `/beheer/mailinstellingen` | SMTP-instellingen |
-| `/bestellen` | Publiek bestellen |
-| `/account-activeren` | Account activeren |
-| `/wachtwoord-vergeten`, `/wachtwoord-resetten` | Wachtwoordherstel |
+| Publieke applicatie | site/index.php |
+| Beheerapplicatie | site/admin/index.php |
+| Presentatie | site/assets/css/site.css en site/assets/css/admin.css |
+| Bootstrap | site/app/bootstrap.php |
+| Beschermde configuratie | site/config/ (niet in Git) |
+| Database-migraties | site/database/migrations/ |
+| Mailhelper | site/app/mailer.php |
+| Facebook-sync | site/cron/facebook-news-sync.php |
+| Bestandsopslag | site/storage/ en media-uploadmap |
+| CI/CD | .github/workflows/ |
 
-## Beveiliging
-- Sessies met HttpOnly/SameSite-cookie-instellingen en CSRF-controle.
-- Rolchecks voor beheeracties.
-- Password hashing met PHP password API.
-- Eenmalige uitnodigings- en reset-tokenhashes met vervaltijden.
-- SMTP-secret versleuteld in database; huidige sleutelafleiding gebruikt `DB_PASSWORD`. Bij rotatie van dit geheim moet SMTP-wachtwoord opnieuw worden ingevoerd.
-- PDF-upload valideert MIME-type en bewaart bestanden onder serveropslag.
+Server-rendered PHP bouwt de pagina's op. PDO verzorgt de verbinding met MySQL/MariaDB. Apache rewrite-regels en .htaccess verzorgen routing en afscherming.
 
-## Open aandachtspunten / operationele controles
-- Controleer SMTP-instellingen en testmail op TEST; daadwerkelijke mailbezorging is afhankelijk van de SMTP-provider.
-- Controleer welke migraties 001 t/m 012 op TEST zijn toegepast. Migraties 009 t/m 012 zijn nodig voor de CMS-pagina's, media, verenigingsmenu en repetitie-indeling; ze worden handmatig uitgevoerd.
-- Controleer de exacte GitHub Actions workflowrun en FTPS-doelmap bij iedere TEST-release.
-- Test functioneel: lid opslaan, CSV import/export, rollen, PDF upload/download, product/actie/concert bestellen, betaling registreren en wachtwoordreset.
-- De actuele lijst met branches en de status van deployments moet bij iedere release worden gecontroleerd; deze pagina is een beheersamenvatting, geen live GitHub-statusfeed.
+## 3. Technische versies en verificatie
+| Onderdeel | Bekend / bevestigd | Nog te verifiëren |
+|---|---|---|
+| PHP | CI-workflow configureert PHP 8.6. | Werkelijke PHP-runtime op TEST en PRODUCTIE en benodigde extensies. |
+| Node.js | TEST-workflow configureert Node.js 22. | Alleen relevant als package.json/package-lock.json wordt gebruikt. |
+| Database | MySQL-compatibel, PDO, InnoDB en utf8mb4. | Exacte MySQL- of MariaDB-distributie en serverversie. |
+| Webserver | Apache rewrite/.htaccess-inrichting. | Exacte versie en modules op hosting. |
+| TEST-transport | GitHub Actions publiceert via FTPS op poort 21. | Hostingaccount en remote directory bij wijzigingen controleren. |
+| Mail | Eigen SMTP-helper met TLS en versleutelde SMTP-credentials. | Actuele provider, host, poort en modus via beheerinstellingen. |
 
-## Documentatiebeheer
-Werk dit document, README en de pagina **Techniek & documentatie** bij wanneer tools, architectuur, database, routes, rollen, functionaliteit of releaseproces veranderen. Vermeld in iedere feature-PR welke documentatie is bijgewerkt en welke tests daadwerkelijk zijn uitgevoerd.
+De repository bewijst niet welke PHP-runtime op de hosting is geselecteerd. Controleer dit per omgeving in het WebReus-paneel. Publiceer geen phpinfo-pagina en documenteer geen geheimen.
 
+## 4. Omgevingen en configuratie
+| Omgeving | Host | Branch / deployment | Database |
+|---|---|---|---|
+| TEST | test.vb74.nl | develop; automatische deployment na geslaagde workflow | c27433_eendracht_test (eerder bevestigd) |
+| PRODUCTIE | productie.vb74.nl | Afzonderlijke handmatige beschermde vrijgave | Afzonderlijke productieconfiguratie; controleer actuele waarde |
 
-## Facebook-nieuws
-- Publieke route: `/nieuws`; de homepage toont de drie meest recente berichten.
-- Integratie via Meta Graph API met server-side `FACEBOOK_PAGE_ID` en `FACEBOOK_PAGE_ACCESS_TOKEN` in de beschermde omgevingsconfiguratie.
-- Opslag en synchronisatiestatus via migratie 007 (`facebook_news_posts`, `facebook_news_sync_state`).
-- Synchronisatie via `site/cron/facebook-news-sync.php` (CLI), bedoeld voor een uurlijkse hosting-cronjob.
-- Beheer via `/beheer?module=nieuws`: handmatig synchroniseren en berichten verbergen/tonen.
-- Zie `docs/facebook-news.md` voor installatie en operationele inrichting.
+De documentroot van TEST is eerder bevestigd als /var/www/clients/client27433/web136003/eendracht/test. site/app/bootstrap.php kiest productie.php als de host productie.vb74.nl is en anders test.php. Omgevingsvariabelen hebben voorrang op waarden uit het configuratiebestand.
+
+Databasegebruikers, wachtwoorden en configuratiebestanden mogen niet in Git worden opgenomen. De .htaccess-afscherming van interne mappen is onderdeel van de beveiligingsgrens.
+
+## 5. Branch- en releasemodel
+- develop is de integratiebranch en bron voor TEST.
+- feature/* en fix/* zijn werkbranches.
+- Pull requests naar develop zijn de standaardroute.
+- Merge naar develop start Test and deploy TEST.
+- Productie wordt alleen via de afzonderlijke handmatige workflow en beschermde GitHub Environment vrijgegeven.
+- Een TEST-merge is geen productie-release.
+
+Na iedere merge: controleer de workflowrun op completed/success, controleer de TEST-website, controleer benodigde handmatige migraties en registreer de werkelijk uitgevoerde functionele tests.
+
+## 6. TEST-workflow
+Bestand: .github/workflows/test-and-deploy-test.yml.
+
+De workflow haalt de code op, configureert PHP 8.6 en Node.js 22, voert scripts/test.sh uit, maakt met scripts/package.sh een release-artifact, uploadt het artifact en publiceert dit via SamKirkland/FTP-Deploy-Action v4.3.5 met expliciete FTPS. Daarna voert scripts/smoke-test.sh een TEST-smoketest uit.
+
+De workflow verwijdert niet de volledige remote directory. FTPS-gegevens staan als secrets in de GitHub Environment test. Configbestanden worden alleen aangemaakt als ze nog ontbreken; bestaande configuratie wordt niet overschreven.
+
+**Belangrijk:** de workflow voert geen SQL-migraties uit en maakt geen databaseback-up.
+
+## 7. Database-migraties 001–020
+SQL-migraties staan in site/database/migrations en moeten handmatig worden uitgevoerd. Controleer de actuele schema-status en maak vooraf een passende back-up.
+
+| Nr. | Bestand | Doel |
+|---|---|---|
+| 001 | 001_initial_schema.sql | Basisstructuur organisatie, personen, accounts, rollen, lidmaatschappen en muziekcatalogus. |
+| 002 | 002_eendracht_digitaal_modules.sql | Bladmuziekbestanden, verkoop, producten, evenementen en orders. |
+| 003 | 003_members_import_actions.sql | Aanvullende ledenimport- en actie-/productrelaties. |
+| 004 | 004_user_invitations.sql | Accountuitnodigingen. |
+| 005 | 005_mail_and_password_resets.sql | Mailinstellingen en wachtwoordherstel. |
+| 006 | 006_music_work_type.sql | Type-veld bij muziekstukken. |
+| 007 | 007_facebook_news.sql | Facebook-nieuws en synchronisatiestatus. |
+| 008 | 008_agenda_module.sql | Agenda-items, bijlagen en doelgroep-/onderdeelrollen. |
+| 009 | 009_content_management.sql | CMS-pagina's en menu-items. |
+| 010 | 010_content_media.sql | Mediabibliotheek. |
+| 011 | 011_vereniging_menu_bestuur.sql | Verenigingsmenu en bestuursinformatie. |
+| 012 | 012_fanfare_slagwerk_repetities.sql | Ensemble-inhoud, dirigentenprofielen en repetitiesubmenu's. |
+| 013 | 013_public_menu_structure.sql | Publieke menu-indeling. |
+| 014 | 014_public_pages_sponsors.sql | Publieke pagina's en sponsorstructuur. |
+| 015 | 015_content_media_tags_homepage.sql | Fototags en homepage-selectie. |
+| 016 | 016_eendracht_history_and_ensemble_updates.sql | Historie en ensemble-updates. |
+| 017 | 017_public_forms_settings_and_submissions.sql | Instellingen en inzendingen openbare formulieren. |
+| 018 | 018_content_media_title.sql | Optionele titel bij mediabestanden. |
+| 019 | 019_content_page_image_tag.sql | Fototag voor hoofdafbeelding CMS-pagina. |
+| 020 | 020_homepage_youtube_videos.sql | Twee YouTube-items voor homepagegalerij. |
+
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
+
+## 8. Functionele modules en opslag
+- CMS: content_pages en content_menu_items; beheer via module=pagina.
+- Formulieren: public_form_settings en public_form_submissions; beheer via module=formulieren.
+- Media: content_media; beheer via module=media. Afbeeldingsverwerking vereist PHP GD met WebP-ondersteuning.
+- Sponsoren: content_sponsors; beheer via module=sponsoren.
+- Facebook: facebook_news_posts en facebook_news_sync_state; beheer via module=nieuws.
+- Agenda: agenda-items en bijlagen; doelgroepcontrole op basis van rollen/groepen.
+- Leden/accounts: personen, lidmaatschappen, gebruikers, rollen en uitnodigingen.
+- Muziek: muziekcatalogus en PDF-partituren in site/storage/music.
+- Verkoop: producten, evenementen/acties, bestellingen, orderregels en handmatig geregistreerde betalingen.
+
+## 9. CMS versus vaste pagina's
+De CMS-module beheert records in content_pages en content_menu_items. De publieke routering en een aantal pagina's/secties zijn rechtstreeks in site/index.php geprogrammeerd. De site gebruikt dus een gemengd model: CMS-tekst en menu-instellingen worden via beheer gewijzigd; vaste templates, bijzondere landingspagina's, formulieren en interacties vragen een codewijziging. Een vaste pagina kan tegelijk CMS- of mediabibliotheekgegevens ophalen.
+
+## 10. Integraties en servervoorwaarden
+- Facebook: Page ID, Page Access Token, cron-secret en eventuele IP-allowlist in beschermde serverconfiguratie; zie docs/facebook-news.md.
+- Formulieren: openbare formulieren gebruiken Cloudflare Turnstile.
+- Media: PHP GD met WebP-ondersteuning en een schrijfbare uploadmap zijn nodig.
+- Mail: eigen SMTP-helper met TLS; na wijziging van databasegeheim de mailconfiguratie controleren.
+- PDF's: partituren staan in site/storage/music en worden via de gecontroleerde beheerroute aangeboden.
+
+## 11. Beveiliging en privacy
+- PDO prepared statements en server-side validatie.
+- Sessiebeheer, CSRF-tokens en rolgebaseerde toegangscontrole.
+- Wachtwoorden met PHP password hashing; uitnodigings- en reset-tokens gehasht en tijdelijk geldig.
+- SMTP-credentials versleuteld opgeslagen; controleer mailconfiguratie bij rotatie van databasegeheimen.
+- Uploads op bestandstype en omvang valideren; bestanden afgeschermd opslaan.
+- Configuratie, tokens, wachtwoorden en persoonsgegevens nooit committen.
+- Beperk exports en toegang tot leden- en bestelgegevens.
+
+## 12. Back-up en herstel
+Deployment en databasebeheer zijn afzonderlijke processen. TEST-deployment uploadt applicatiebestanden, maar migreert of back-upt geen database. Database- en bestandsback-ups moeten via de hosting-/beheerprocedure afzonderlijk zijn ingericht en gecontroleerd. Zie docs/it-continuity-disaster-recovery.md.
+
+## 13. Documentatie en wijzigingsproces
+Bij wijzigingen aan functionaliteit, rollen, routes, database, hosting of deployment moeten docs/website-wiki.md, docs/technisch-overzicht.md en de ingebouwde wiki in site/admin/index.php worden bijgewerkt. Voeg migraties en uitvoeringsvolgorde toe, en vermeld in de PR welke tests daadwerkelijk zijn uitgevoerd.
