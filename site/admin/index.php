@@ -461,7 +461,7 @@ if(isset($_GET['delete_check'],$_SESSION['media_delete_preview_id'])){
  if($mediaDeletePreview){
   $p=(string)$mediaDeletePreview['file_path'];
   foreach([
-   'CMS-pagina’s'=>['sql'=>'SELECT title AS label,slug AS detail FROM content_pages WHERE organization_id=? AND image_url=?','params'=>[$orgId,$p]],
+   'CMS-pagina’s'=>['sql'=>'SELECT title AS label,slug AS detail FROM content_pages WHERE organization_id=? AND (image_url=? OR body_text LIKE ?)','params'=>[$orgId,$p]],
    'Sponsorlogo’s'=>['sql'=>'SELECT name AS label,website_url AS detail FROM content_sponsors WHERE organization_id=? AND logo_path=?','params'=>[$orgId,$p]],
    'Agenda-items'=>['sql'=>'SELECT title AS label,event_date AS detail FROM agenda_events WHERE organization_id=? AND photo_path=?','params'=>[$orgId,$p]]
   ] as $kind=>$spec){foreach(rows($db,$spec['sql'],$spec['params']) as $ref)$mediaDeleteRefs[]=['kind'=>$kind,'label'=>$ref['label'],'detail'=>$ref['detail']??''];}
