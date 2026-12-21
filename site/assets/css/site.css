@@ -324,7 +324,9 @@ body.brand-eendracht>main{
 .home-photo-heading{position:relative;margin:0 auto 30px;max-width:760px;text-align:center}
 .home-photo-heading h2{font-size:clamp(28px,3.4vw,42px);margin:10px 0;color:#173b70}
 .home-photo-heading p{margin:0;color:#596b80;font-size:1.04rem}
-.home-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px;align-items:center}
+.home-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px;align-items:center}
+@media(min-width:681px) and (max-width:1024px){.home-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-photo-card:nth-child(n+7){display:none}}
+
 .home-photo-card{position:relative;margin:0;padding:12px 12px 16px;background:#fff;border:1px solid rgba(23,59,112,.1);border-radius:8px 8px 14px 14px;box-shadow:0 12px 28px rgba(20,48,82,.13);transform:rotate(var(--photo-tilt,0deg));transition:transform .25s ease,box-shadow .25s ease}
 .home-photo-card:nth-child(3n+1){--photo-tilt:-2deg}.home-photo-card:nth-child(3n+2){--photo-tilt:1.5deg}.home-photo-card:nth-child(3n){--photo-tilt:-.8deg}
 .home-photo-card:hover{z-index:2;transform:rotate(0) translateY(-7px) scale(1.025);box-shadow:0 18px 34px rgba(20,48,82,.2)}
@@ -334,7 +336,7 @@ body.brand-eendracht>main{
 .home-photo-card:hover img{transform:scale(1.06)}
 .home-photo-card figcaption{padding:11px 3px 0;text-align:center;color:#28496f;font:700 13px/1.35 Manrope,sans-serif;letter-spacing:.015em}
 .home-photo-finale{margin:32px auto 0;text-align:center;color:#174b86;font:800 16px Manrope,sans-serif;letter-spacing:.04em}
-@media(max-width:680px){.home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.home-photo-gallery{padding:26px 18px 42px}.home-photo-card{padding:8px 8px 12px}.home-photo-note{font-size:24px;top:-19px}.home-photo-card figcaption{font-size:11px}.conductor-profile{display:block}.conductor-photo{width:min(68%,240px);margin:0 0 16px}}
+@media(max-width:680px){.home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.home-photo-card:nth-child(n+5){display:none}.home-photo-gallery{padding:26px 18px 42px}.home-photo-card{padding:8px 8px 12px}.home-photo-note{font-size:24px;top:-19px}.home-photo-card figcaption{font-size:11px}.conductor-profile{display:block}.conductor-photo{width:min(68%,240px);margin:0 0 16px}}
 
 
 /* Conductor profiles: heading first, then a compact portrait beside the text. */
