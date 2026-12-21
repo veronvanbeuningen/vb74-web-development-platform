@@ -509,3 +509,10 @@ body.brand-eendracht>main{
 .home-photo-lightbox img{display:block;width:100%;height:100%;object-fit:contain}
 @media(max-width:900px){.home-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}}
 @media(max-width:600px){.home-photo-gallery{padding:22px 14px 36px}.home-photo-heading{margin-bottom:22px}.home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}.home-photo-card{padding:7px 7px 10px}.home-photo-lightbox{width:100vw;height:100dvh;border-radius:0;padding:56px 8px 8px}}
+
+
+/* Embedded YouTube playlist on the media page. */
+.media-youtube{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.28fr);align-items:center;gap:clamp(24px,4vw,56px)}
+.media-youtube-player{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#101827;box-shadow:0 16px 38px rgba(20,48,82,.16)}
+.media-youtube-player iframe{display:block;width:100%;height:100%;border:0}
+@media(max-width:760px){.media-youtube{grid-template-columns:1fr}.media-youtube-player{border-radius:12px}}
