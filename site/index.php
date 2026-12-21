@@ -14,15 +14,18 @@ $turnstileSiteKey=trim((string)($publicFormSettings['contact']['turnstile_site_k
 $turnstileSecretKey=mail_decrypt($publicFormSettings['contact']['turnstile_secret_encrypted']??null);
 $turnstileEnabled=$turnstileSiteKey!==''&&$turnstileSecretKey!=='';
 function verify_turnstile(string $token,string $secret):bool {
- if($token===''||$secret===''||!function_exists('curl_init'))return false;
+ if($token===''){error_log('Turnstile validation failed: missing response token');return false;}
+ if($secret===''){error_log('Turnstile validation failed: secret key is not configured');return false;}
+ if(!function_exists('curl_init')){error_log('Turnstile validation failed: PHP cURL extension unavailable');return false;}
  $payload=['secret'=>$secret,'response'=>$token];
  if(!empty($_SERVER['REMOTE_ADDR']))$payload['remoteip']=(string)$_SERVER['REMOTE_ADDR'];
  $ch=curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
  curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($payload),CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>10,CURLOPT_HTTPHEADER=>['Content-Type: application/x-www-form-urlencoded']]);
- $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
- if(!is_string($response)||$status!==200)return false;
+ $response=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$curlError=curl_error($ch);curl_close($ch);
+ if(!is_string($response)||$status!==200){error_log('Turnstile validation failed: HTTP '.$status.($curlError!==''?'; cURL: '.$curlError:''));return false;}
  $result=json_decode($response,true);
- return is_array($result)&&($result['success']??false)===true;
+ if(!is_array($result)||($result['success']??false)!==true){$codes=is_array($result['error-codes']??null)?implode(',',$result['error-codes']):'invalid_response';error_log('Turnstile validation rejected: '.$codes);return false;}
+ return true;
 }
 if($_SERVER['REQUEST_METHOD']==='POST'&&($_POST['action']??'')==='contact_submit'){
  $validCsrf=hash_equals((string)($_SESSION['public_csrf']??''),(string)($_POST['csrf']??''));
@@ -57,7 +60,20 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&($_POST['action']??'')==='public_form_su
  if($formCode==='club100')$valid=$valid;
  if($formCode==='sponsor')$valid=$valid&&$sponsorType!==''&&$sponsorFor!=='';
  try{
-  if(!$valid)throw new RuntimeException('Controleer de verplichte velden en de beveiligingscontrole.');
+  if(!$valid){
+   $failed=[];
+   if(!$validCsrf)$failed[]='csrf';
+   if($trap!=='')$failed[]='honeypot';
+   if(!$turnstileValid)$failed[]='turnstile';
+   if(!in_array($formCode,$allowedForms,true))$failed[]='form_code';
+   if($name==='')$failed[]='name';
+   if(!filter_var($email,FILTER_VALIDATE_EMAIL))$failed[]='email';
+   if($formCode==='volunteer'&&$volunteer==='')$failed[]='volunteer_interest';
+   if($formCode==='membership'&&$instrument==='')$failed[]='instrument';
+   if($formCode==='sponsor'&&($sponsorType===''||$sponsorFor===''))$failed[]='sponsor_fields';
+   error_log('Public form validation rejected: '.implode(',',$failed));
+   throw new RuntimeException('Controleer de verplichte velden en de beveiligingscontrole.');
+  }
   if($formCode==='sponsor'&&isset($_FILES['sponsor_logo'])&&($_FILES['sponsor_logo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE)$logoPath=store_public_form_image($_FILES['sponsor_logo']);
   if(!$publicDb||!$publicOrg)throw new RuntimeException('Aanmeldingen kunnen momenteel niet worden opgeslagen.');
   $publicDb->prepare('INSERT INTO public_form_submissions(organization_id,form_code,name,email,phone,instrument,volunteer_interest,sponsorship_type,sponsor_for,sponsor_logo_path,message) VALUES(?,?,?,?,?,?,?,?,?,?,?)')->execute([(int)$publicOrg['id'],$formCode,$name,$email,$phone?:null,$instrument?:null,$volunteer?:null,$sponsorType?:null,$sponsorFor?:null,$logoPath,$message?:null]);
