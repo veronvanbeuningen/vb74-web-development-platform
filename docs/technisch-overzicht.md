@@ -94,7 +94,7 @@ Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke d
 
 ## 8. Functionele modules en opslag
 - CMS: content_pages en content_menu_items; beheer via module=pagina.
-- Formulieren: public_form_settings en public_form_submissions; beheer via module=formulieren.
+- Formulieren: public_form_settings en public_form_submissions; beheer via module=formulieren. De instellingenpagina toont per formulier (contact, membership, volunteer, club100 en sponsor) een eigen kaart met bestemmingsmailadres en een directe link naar de bijbehorende inzendingen. De knop 'Ingezonden formulieren' opent alle inzendingen; de lijst ondersteunt filtering via de queryparameter form. De parameter wordt alleen geaccepteerd voor bekende form-codes. Statussen zijn new, in_progress, handled en archived.
 - Media: content_media; beheer via module=media. Afbeeldingsverwerking vereist PHP GD met WebP-ondersteuning.
 - Sponsoren: content_sponsors; beheer via module=sponsoren.
 - Facebook: facebook_news_posts en facebook_news_sync_state; beheer via module=nieuws.
