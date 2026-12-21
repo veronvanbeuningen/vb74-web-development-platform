@@ -471,7 +471,7 @@ $docRoot=(string)($_SERVER['DOCUMENT_ROOT']??'');$errorPath='';$base=realpath($d
 <section class="panel"><h2>Logging en serveromgeving</h2><p><strong>Server:</strong> <?=e((string)($_SERVER['SERVER_SOFTWARE']??'Niet bekend'))?></p><p><strong>Document root:</strong> <?=e($docRoot?:'Niet ingesteld')?></p><p><strong>PHP-errorlog:</strong> <?=$errorPath!==''?e($errorPath):'Niet gevonden op de bekende hostinglocaties'?></p><p><a href="/beheer?module=errorlog">Open PHP-errorlog →</a></p><p class="stats-note">Schijfruimte betreft de partitie waarop de websitebestanden staan; bij shared hosting kan dit de volledige serverpartitie zijn en niet het persoonlijke hostingquotum.</p></section>
 <?php endif;?>
 <p class="stats-updated">Gegevens opgehaald op <?=e(date('d/m/Y H:i:s'))?>.</p>
-<?php else:?>
+<?php endif;?>
 <?php if($module==='pagina'):?>
 <?php if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Niet toegestaan.');}?>
 <h1>Websitepagina's & menu</h1><p class="page-intro">Beheer pagina-inhoud en bepaal waar pagina's in het hoofdmenu of een submenu verschijnen.</p>
