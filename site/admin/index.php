@@ -471,8 +471,9 @@ $docRoot=(string)($_SERVER['DOCUMENT_ROOT']??'');$errorPath='';$base=realpath($d
 </div></section>
 <section class="panel"><h2>PHP-extensies</h2><div class="stats-extension-grid"><?php foreach($extensionRows as $ext):?><div><span><?=e($ext['label'])?></span><strong class="<?=$ext['ok']?'status-ok':'status-error'?>"><?=$ext['ok']?'Beschikbaar':'Ontbreekt'?></strong></div><?php endforeach;?></div></section>
 <section class="panel"><h2>Logging en serveromgeving</h2><p><strong>Server:</strong> <?=e((string)($_SERVER['SERVER_SOFTWARE']??'Niet bekend'))?></p><p><strong>Document root:</strong> <?=e($docRoot?:'Niet ingesteld')?></p><p><strong>PHP-errorlog:</strong> <?=$errorPath!==''?e($errorPath):'Niet gevonden op de bekende hostinglocaties'?></p><p><a href="/beheer?module=errorlog">Open PHP-errorlog →</a></p><p class="stats-note">Schijfruimte betreft de partitie waarop de websitebestanden staan; bij shared hosting kan dit de volledige serverpartitie zijn en niet het persoonlijke hostingquotum.</p></section>
-<?php endif;?>
-<p class="stats-updated">Gegevens opgehaald op <?=e(date('d/m/Y H:i:s'))?>.</p>
+<section class="panel"><h2>Databaseback-up</h2><p>Laatste bekende back-up volgens de door de beheerder aangeleverde back-upregistratie.</p><div class="stats-tech-grid"><div><span>Datum en tijd</span><strong>21/12/2026 01:22</strong></div><div><span>Type</span><strong>MySQL Database</strong></div><div><span>Bestandsnaam</span><strong>db_c27433_eendracht_test_2026-12-21_01-22.sql.gz</strong></div></div><p class="stats-note">Dit is de laatst doorgegeven back-up. De pagina controleert niet automatisch of het bestand nog op de hosting aanwezig is of herstelbaar is.</p></section>
+<h1>Technische status</h1>
+<p class="stats-updated">Status opgehaald op <?=e(date('d/m/Y H:i:s'))?>.</p>
 <?php endif;?>
 <?php if($module==='pagina'):?>
 <?php if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Niet toegestaan.');}?>
