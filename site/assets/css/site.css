@@ -628,3 +628,17 @@ body.brand-eendracht>main{
     flex:0 0 28px;
   }
 }
+
+/* On desktop, show the social links inline at the end of the main navigation. */
+@media(min-width:761px){
+  body.brand-eendracht .desktop-nav>.mobile-nav-socials{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 0 8px;
+    padding:0 0 0 14px;
+    border-top:0;
+    border-left:1px solid var(--line);
+    flex:0 0 auto;
+  }
+}
