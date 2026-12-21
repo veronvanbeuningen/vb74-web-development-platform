@@ -29,18 +29,6 @@ function app_setting(string $key, mixed $default = null): mixed {
 
 date_default_timezone_set((string) app_setting('APP_TIMEZONE', 'Europe/Amsterdam'));
 
-// Keep application PHP errors in a private, readable log for authorized administrators.
-$applicationLogDirectory = dirname(__DIR__) . '/storage/logs';
-if (!is_dir($applicationLogDirectory)) {
-    @mkdir($applicationLogDirectory, 0750, true);
-}
-$applicationErrorLog = $applicationLogDirectory . '/php-error.log';
-if (is_dir($applicationLogDirectory) && (is_file($applicationErrorLog) ? is_writable($applicationErrorLog) : is_writable($applicationLogDirectory))) {
-    ini_set('log_errors', '1');
-    ini_set('error_log', $applicationErrorLog);
-}
-
-
 function app_db(): ?PDO {
     static $pdo = null;
     static $attempted = false;
