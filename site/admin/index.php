@@ -462,6 +462,29 @@ $extensionRows=[];foreach($extensions as $ext=>$label)$extensionRows[]=['label'=
 $dbVersion='Onbekend';$dbSize=null;$tableCount=0;try{$dbVersion=(string)$db->query('SELECT VERSION()')->fetchColumn();$dbInfo=$db->query('SELECT COUNT(*) AS tables_count,COALESCE(SUM(data_length+index_length),0) AS bytes FROM information_schema.tables WHERE table_schema=DATABASE()')->fetch();$tableCount=(int)($dbInfo['tables_count']??0);$dbSize=(int)($dbInfo['bytes']??0);}catch(Throwable $ignored){}
 $root=realpath(dirname(__DIR__));$freeSpace=$root!==false?@disk_free_space($root):false;$totalSpace=$root!==false?@disk_total_space($root):false;
 $docRoot=(string)($_SERVER['DOCUMENT_ROOT']??'');$errorPath='';$base=realpath($docRoot);if($base!==false){for($i=0;$i<4;$i++){$candidate=rtrim($base,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'log'.DIRECTORY_SEPARATOR.'test'.DIRECTORY_SEPARATOR.'error.log';if(is_file($candidate)&&is_readable($candidate)){$errorPath=$candidate;break;}$parent=dirname($base);if($parent===$base)break;$base=$parent;}}
+/* Tijdelijke, read-only inventarisatie van mogelijke back-upmappen rond DOCUMENT_ROOT. */
+$backupDirectoryChecks=[];$backupFiles=[];$backupBase=realpath($docRoot);
+if($backupBase!==false){
+ $visited=[];
+ for($level=0;$level<5;$level++){
+  $roots=[$backupBase];
+  foreach(['backup','backups','backup-test','backups-test','private','private/backups','data/backups'] as $relative){
+   $candidateDir=$backupBase.DIRECTORY_SEPARATOR.str_replace('/',DIRECTORY_SEPARATOR,$relative);
+   if(is_dir($candidateDir))$roots[]=$candidateDir;
+  }
+  foreach(array_unique($roots) as $scanDir){
+   $real=realpath($scanDir);if($real===false||isset($visited[$real]))continue;$visited[$real]=true;
+   $backupDirectoryChecks[$real]=['exists'=>is_dir($real),'readable'=>is_readable($real)];
+   if(is_dir($real)&&is_readable($real)){
+    $matches=glob(rtrim($real,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'db_c27433_eendracht_test_*.sql.gz')?:[];
+    foreach($matches as $file){if(is_file($file))$backupFiles[$file]=['readable'=>is_readable($file),'mtime'=>@filemtime($file),'size'=>@filesize($file)];}
+   }
+  }
+  $parent=dirname($backupBase);if($parent===$backupBase)break;$backupBase=$parent;
+ }
+}
+uksort($backupFiles,static function($a,$b)use($backupFiles){return ($backupFiles[$b]['mtime']??0)<=>($backupFiles[$a]['mtime']??0);});
+$latestBackup=$backupFiles?array_key_first($backupFiles):null;
 ?>
 <section class="panel"><h2>Technische gezondheid</h2><p>Live gemeten op de server waarop deze beheeromgeving draait. Waarden zijn momentopnames, geen historische metingen.</p>
 <div class="stats-tech-grid">
@@ -471,7 +494,15 @@ $docRoot=(string)($_SERVER['DOCUMENT_ROOT']??'');$errorPath='';$base=realpath($d
 </div></section>
 <section class="panel"><h2>PHP-extensies</h2><div class="stats-extension-grid"><?php foreach($extensionRows as $ext):?><div><span><?=e($ext['label'])?></span><strong class="<?=$ext['ok']?'status-ok':'status-error'?>"><?=$ext['ok']?'Beschikbaar':'Ontbreekt'?></strong></div><?php endforeach;?></div></section>
 <section class="panel"><h2>Logging en serveromgeving</h2><p><strong>Server:</strong> <?=e((string)($_SERVER['SERVER_SOFTWARE']??'Niet bekend'))?></p><p><strong>Document root:</strong> <?=e($docRoot?:'Niet ingesteld')?></p><p><strong>PHP-errorlog:</strong> <?=$errorPath!==''?e($errorPath):'Niet gevonden op de bekende hostinglocaties'?></p><p><a href="/beheer?module=errorlog">Open PHP-errorlog →</a></p><p class="stats-note">Schijfruimte betreft de partitie waarop de websitebestanden staan; bij shared hosting kan dit de volledige serverpartitie zijn en niet het persoonlijke hostingquotum.</p></section>
-<section class="panel"><h2>Databaseback-up</h2><p>Laatste bekende back-up volgens de door de beheerder aangeleverde back-upregistratie.</p><div class="stats-tech-grid"><div><span>Datum en tijd</span><strong>21/12/2026 01:22</strong></div><div><span>Type</span><strong>MySQL Database</strong></div><div><span>Bestandsnaam</span><strong>db_c27433_eendracht_test_2026-12-21_01-22.sql.gz</strong></div></div><p class="stats-note">Dit is de laatst doorgegeven back-up. De pagina controleert niet automatisch of het bestand nog op de hosting aanwezig is of herstelbaar is.</p></section>
+<section class="panel"><h2>Databaseback-up: automatische testcontrole</h2><p>De server controleert alleen de bekende bestandsnaamstructuur in de websiteomgeving en aangrenzende hostingmappen. Er worden geen bestanden gewijzigd of geopend; alleen bestandsmetadata wordt gelezen.</p>
+<?php if($latestBackup!==null):$backupInfo=$backupFiles[$latestBackup];?>
+<p><strong class="status-ok">Back-upbestand gevonden</strong></p><div class="stats-tech-grid"><div><span>Bestandsnaam</span><strong><?=e(basename($latestBackup))?></strong></div><div><span>Laatst gewijzigd</span><strong><?=!empty($backupInfo['mtime'])?e(date('d/m/Y H:i',(int)$backupInfo['mtime'])):'Onbekend'?></strong></div><div><span>Bestandsgrootte</span><strong><?=isset($backupInfo['size'])&&$backupInfo['size']!==false?number_format((int)$backupInfo['size']/1048576,1,',','.').' MB':'Niet beschikbaar'?></strong></div><div><span>Leesbaar</span><strong class="<?=$backupInfo['readable']?'status-ok':'status-error'?>"><?=$backupInfo['readable']?'Ja':'Nee'?></strong></div></div>
+<?php else:?><p><strong class="status-error">Geen passend back-upbestand gevonden</strong></p><?php endif;?>
+<p><a class="button-secondary" href="/beheer?module=status">Controle opnieuw uitvoeren</a></p>
+<h3>Gecontroleerde mappen</h3><p class="stats-note">De controle doorzoekt maximaal vijf niveaus boven de document root en bekende mappen zoals backup, backups en private/backups. Alleen directe bestanden met het verwachte TEST-bestandsnaamformaat worden meegenomen.</p>
+<table><thead><tr><th>Map</th><th>Bestaat</th><th>Leesbaar</th></tr></thead><tbody><?php foreach($backupDirectoryChecks as $dir=>$check):?><tr><td><?=e($dir)?></td><td><?=$check['exists']?'Ja':'Nee'?></td><td><?=$check['readable']?'Ja':'Nee'?></td></tr><?php endforeach;?></tbody></table>
+<?php if($backupFiles):?><h3>Gevonden back-upbestanden</h3><table><thead><tr><th>Bestand</th><th>Gewijzigd</th><th>Omvang</th><th>Leesbaar</th></tr></thead><tbody><?php foreach($backupFiles as $path=>$info):?><tr><td><?=e(basename($path))?></td><td><?=!empty($info['mtime'])?e(date('d/m/Y H:i',(int)$info['mtime'])):'Onbekend'?></td><td><?=isset($info['size'])&&$info['size']!==false?number_format((int)$info['size']/1048576,1,',','.').' MB':'—'?></td><td><?=$info['readable']?'Ja':'Nee'?></td></tr><?php endforeach;?></tbody></table><?php endif;?>
+<p class="stats-note">Let op: gevonden en leesbaar betekent niet automatisch dat de databaseback-up volledig of herstelbaar is. De eerdere handmatig doorgegeven back-up was db_c27433_eendracht_test_2026-12-21_01-22.sql.gz.</p></section>
 <h1>Technische status</h1>
 <p class="stats-updated">Status opgehaald op <?=e(date('d/m/Y H:i:s'))?>.</p>
 <?php endif;?>
