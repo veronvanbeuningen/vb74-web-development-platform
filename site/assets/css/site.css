@@ -610,3 +610,21 @@ body.brand-eendracht>main{
     min-height:36px;
   }
 }
+
+/* Social links are part of the mobile navigation, at its bottom. */
+.brand-eendracht .mobile-nav-socials{display:none}
+@media(max-width:760px){
+  .brand-eendracht .mobile-nav-socials{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin:12px 10px 2px;
+    padding:14px 0 4px;
+    border-top:1px solid var(--line);
+  }
+  .brand-eendracht .mobile-nav-socials .social-icon{
+    width:28px;
+    height:28px;
+    flex:0 0 28px;
+  }
+}
