@@ -440,7 +440,7 @@ $module=(string)($_GET['module']??'dashboard');if($me&&!array_intersect($me['rol
 <section class="panel"><h2>Bestaande pagina's</h2><table><tr><th>Pagina</th><th>URL</th><th>Status</th><th>Menu</th><th></th></tr><?php foreach(rows($db,'SELECT p.*,m.parent_label,m.label AS menu_label,m.sort_order,m.is_active AS menu_active FROM content_pages p LEFT JOIN content_menu_items m ON m.page_id=p.id AND m.organization_id=p.organization_id WHERE p.organization_id=? ORDER BY p.title',[$orgId]) as $p):?><tr><td><?=e($p['title'])?></td><td>/<?=e($p['slug'])?></td><td><?=$p['is_published']?'Gepubliceerd':'Concept'?></td><td><?=e($p['parent_label']?($p['parent_label'].' → '.$p['menu_label'].' (#'.$p['sort_order'].')'):'Niet gekoppeld')?></td><td><a href="/beheer?module=pagina&edit=<?=$p['id']?>">Bewerken</a></td></tr><?php endforeach;?></table></section>
 <?php elseif($module==='formulieren'):?>
 <?php if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Niet toegestaan.');}?>
-<h1>Formulieren & aanmeldingen</h1><p class="page-intro">Beheer de bestemmingsadressen en Cloudflare-beveiliging en volg nieuwe aanmeldingen.</p>
+<h1>Formulieren</h1><p class="page-intro">Beheer de bestemmingsadressen en Cloudflare-beveiliging en volg nieuwe aanmeldingen.</p>
 <?php
 $formRows=rows($db,'SELECT * FROM public_form_settings WHERE organization_id=?',[$orgId]);$formSettings=[];foreach($formRows as $fr)$formSettings[$fr['form_code']]=$fr;
 $labels=['contact'=>'Contactformulier','membership'=>'Nieuw lid','volunteer'=>'Vrijwilliger','club100'=>'Club van 100','sponsor'=>'Sponsor'];
@@ -457,7 +457,7 @@ $tab=(string)($_GET['tab']??'instellingen');
 <?php else:?>
 <section class="panel"><h2>Bestemmingsmailadressen</h2><p>Elke inzending wordt naar het ingestelde adres gestuurd. Leeg laten betekent terugvallen op het standaardadres <strong>info@eendrachtafferden.nl</strong>.</p>
 <form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="public_form_settings_save">
-<?php foreach($labels as $code=>$label):?><label><?=$label?> – bestemmingsmailadres<input type="email" name="destination_email[<?=$code?>]" value="<?=e($formSettings[$code]['destination_email']??$defaults[$code])?>" placeholder="info@eendrachtafferden.nl"></label><?php endforeach;?>
+<?php foreach($labels as $code=>$label):?><label><?=$label?><input type="email" name="destination_email[<?=$code?>]" value="<?=e($formSettings[$code]['destination_email']??$defaults[$code])?>" placeholder="info@eendrachtafferden.nl"></label><?php endforeach;?>
 <hr><h2>Cloudflare Turnstile</h2><p>Deze beveiliging wordt gebruikt voor alle openbare formulieren. Maak in Cloudflare een Managed-widget aan voor de domeinen waarop de website draait.</p>
 <label>Turnstile Site Key<input name="turnstile_site_key" value="<?=e($formSettings['contact']['turnstile_site_key']??'')?>"></label>
 <label>Turnstile Secret Key<input type="password" name="turnstile_secret_key" autocomplete="new-password" placeholder="Leeg laten om de huidige sleutel te behouden"></label>
