@@ -445,19 +445,23 @@ $module=(string)($_GET['module']??'dashboard');if($me&&!array_intersect($me['rol
 $formRows=rows($db,'SELECT * FROM public_form_settings WHERE organization_id=?',[$orgId]);$formSettings=[];foreach($formRows as $fr)$formSettings[$fr['form_code']]=$fr;
 $labels=['contact'=>'Contactformulier','membership'=>'Nieuw lid','volunteer'=>'Vrijwilliger','club100'=>'Club van 100','sponsor'=>'Sponsor'];
 $defaults=['contact'=>'info@eendrachtafferden.nl','membership'=>'info@eendrachtafferden.nl','volunteer'=>'info@eendrachtafferden.nl','club100'=>'info@eendrachtafferden.nl','sponsor'=>'info@eendrachtafferden.nl'];
-$tab=(string)($_GET['tab']??'instellingen');
+$tab=(string)($_GET['tab']??'instellingen');$selectedForm=(string)($_GET['form']??'');if(!array_key_exists($selectedForm,$labels))$selectedForm='';
 ?>
-<div class="tabs"><a href="/beheer?module=formulieren&tab=instellingen">Instellingen</a><a href="/beheer?module=formulieren&tab=aanmeldingen">Aanmeldingen</a></div>
 <?php if($tab==='aanmeldingen'):?>
-<section class="panel"><h2>Ontvangen aanmeldingen</h2>
+<p><a class="button-secondary" href="/beheer?module=formulieren">&larr; Terug naar formulieren</a></p>
+<section class="panel"><h2><?= $selectedForm!=='' ? 'Ingezonden formulieren: '.e($labels[$selectedForm]) : 'Alle ingezonden formulieren' ?></h2>
+<?php if($selectedForm!==''):?><p><a href="/beheer?module=formulieren&tab=aanmeldingen">Bekijk alle ingezonden formulieren</a></p><?php endif;?>
 <table><tr><th>Datum</th><th>Type</th><th>Naam</th><th>Contact</th><th>Details</th><th>Status</th></tr>
-<?php foreach(rows($db,'SELECT * FROM public_form_submissions WHERE organization_id=? ORDER BY created_at DESC LIMIT 300',[$orgId]) as $submission):?>
+<?php foreach(rows($db,$selectedForm!==''?'SELECT * FROM public_form_submissions WHERE organization_id=? AND form_code=? ORDER BY created_at DESC LIMIT 300':'SELECT * FROM public_form_submissions WHERE organization_id=? ORDER BY created_at DESC LIMIT 300',$selectedForm!==''?[$orgId,$selectedForm]:[$orgId]) as $submission):?>
 <tr><td><?=e(date('d/m/Y H:i',strtotime($submission['created_at'])))?></td><td><?=e($labels[$submission['form_code']]??$submission['form_code'])?></td><td><?=e($submission['name'])?></td><td><?=e($submission['email'])?><br><?=e($submission['phone']??'')?></td><td><?php if($submission['instrument']):?>Instrument: <?=e($submission['instrument'])?><br><?php endif;?><?php if($submission['volunteer_interest']):?>Inzet: <?=e($submission['volunteer_interest'])?><br><?php endif;?><?php if($submission['sponsorship_type']):?>Type: <?=e($submission['sponsorship_type'])?><br><?php endif;?><?php if($submission['sponsor_for']):?>Bestemming: <?=e($submission['sponsor_for'])?><br><?php endif;?><?php if($submission['sponsor_logo_path']):?><a href="<?=e($submission['sponsor_logo_path'])?>" target="_blank">Logo bekijken</a><br><?php endif;?><?=nl2br(e($submission['message']??''))?></td><td><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="public_form_submission_status"><input type="hidden" name="submission_id" value="<?=$submission['id']?>"><select name="status"><option value="new" <?=$submission['status']==='new'?'selected':''?>>Nieuw</option><option value="in_progress" <?=$submission['status']==='in_progress'?'selected':''?>>In behandeling</option><option value="handled" <?=$submission['status']==='handled'?'selected':''?>>Afgehandeld</option><option value="archived" <?=$submission['status']==='archived'?'selected':''?>>Gearchiveerd</option></select><button>Opslaan</button></form></td></tr>
 <?php endforeach;?></table></section>
 <?php else:?>
-<section class="panel"><h2>Bestemmingsmailadressen</h2><p>Elke inzending wordt naar het ingestelde adres gestuurd. Leeg laten betekent terugvallen op het standaardadres <strong>info@eendrachtafferden.nl</strong>.</p>
-<form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="public_form_settings_save">
-<?php foreach($labels as $code=>$label):?><label><?=$label?><input type="email" name="destination_email[<?=$code?>]" value="<?=e($formSettings[$code]['destination_email']??$defaults[$code])?>" placeholder="info@eendrachtafferden.nl"></label><?php endforeach;?>
+<p><a class="button-primary" href="/beheer?module=formulieren&tab=aanmeldingen">Ingezonden formulieren</a></p>
+<section class="panel"><h2>Bestemmingsadressen per formulier</h2><p>Stel per formulier in waar inzendingen naartoe worden gemaild. Via de knop bij elk formulier bekijk je direct de bijbehorende inzendingen. Leeg laten betekent terugvallen op het standaardadres <strong>info@eendrachtafferden.nl</strong>.</p>
+<form method="post"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="public_form_settings_save">
+<div class="form-setting-grid">
+<?php foreach($labels as $code=>$label):?><div class="form-setting-card"><h3><?=e($label)?></h3><label>Bestemmingsmailadres<input type="email" name="destination_email[<?=$code?>]" value="<?=e($formSettings[$code]['destination_email']??$defaults[$code])?>" placeholder="info@eendrachtafferden.nl"></label><a class="button-secondary" href="/beheer?module=formulieren&tab=aanmeldingen&form=<?=e($code)?>">Bekijk inzendingen</a></div><?php endforeach;?>
+</div>
 <hr><h2>Cloudflare Turnstile</h2><p>Deze beveiliging wordt gebruikt voor alle openbare formulieren. Maak in Cloudflare een Managed-widget aan voor de domeinen waarop de website draait.</p>
 <label>Turnstile Site Key<input name="turnstile_site_key" value="<?=e($formSettings['contact']['turnstile_site_key']??'')?>"></label>
 <label>Turnstile Secret Key<input type="password" name="turnstile_secret_key" autocomplete="new-password" placeholder="Leeg laten om de huidige sleutel te behouden"></label>
