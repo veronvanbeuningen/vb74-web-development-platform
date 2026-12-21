@@ -405,3 +405,8 @@ button:hover{background:#124675}
 
 /* Formulierenbeheer: per formulier het mailadres en de bijbehorende inzendingen. */
 .button-primary{display:inline-block;padding:12px 18px;border-radius:9px;background:#174b86;color:#fff;text-decoration:none;font-weight:700}.form-setting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}.form-setting-card{display:flex;flex-direction:column;gap:14px;padding:18px;border:1px solid #e1e8ef;border-radius:12px;background:#fbfcfe}.form-setting-card h3{margin:0;color:#17324b;font-size:16px}.form-setting-card .button-secondary{align-self:flex-start}@media(max-width:650px){.form-setting-grid{grid-template-columns:1fr}}
+
+
+/* PHP-errorlog in systeembeheer */
+.errorlog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;color:#607086;font-size:12px}.errorlog-view{max-height:70vh;overflow:auto;margin:0;padding:18px;border:1px solid #dfe7ee;border-radius:9px;background:#142b43;color:#e5edf5;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:580px){.errorlog-toolbar{align-items:flex-start;flex-direction:column}.errorlog-toolbar .button-secondary{width:100%;text-align:center}}
