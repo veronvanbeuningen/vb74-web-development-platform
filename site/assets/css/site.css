@@ -335,6 +335,14 @@ body.brand-eendracht>main{
 .home-photo-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
 .home-photo-card:hover img{transform:scale(1.06)}
 .home-photo-card figcaption{padding:11px 3px 0;text-align:center;color:#28496f;font:700 13px/1.35 Manrope,sans-serif;letter-spacing:.015em}
+.home-video-trigger{display:block;width:100%;border:0;cursor:pointer;text-align:inherit;font:inherit}
+.home-video-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:30px;text-shadow:0 2px 12px #000;background:#07182a30;pointer-events:none}
+.home-video-lightbox{width:min(92vw,1000px);max-width:92vw;padding:48px 18px 18px;border:0;border-radius:16px;background:#10243a;box-shadow:0 24px 80px #0008}
+.home-video-lightbox::backdrop{background:#07182acc}
+.home-video-frame{aspect-ratio:16/9;background:#000}
+.home-video-frame iframe{display:block;width:100%;height:100%;border:0}
+.home-video-lightbox .home-photo-lightbox-close{top:8px;right:12px}
+
 .home-photo-finale{margin:32px auto 0;text-align:center;color:#174b86;font:800 16px Manrope,sans-serif;letter-spacing:.04em}
 @media(max-width:680px){.home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.home-photo-card:nth-child(n+5){display:none}.home-photo-gallery{padding:26px 18px 42px}.home-photo-card{padding:8px 8px 12px}.home-photo-note{font-size:24px;top:-19px}.home-photo-card figcaption{font-size:11px}.conductor-profile{display:block}.conductor-photo{width:min(68%,240px);margin:0 0 16px}}
 
