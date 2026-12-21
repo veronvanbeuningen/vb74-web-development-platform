@@ -553,3 +553,26 @@ body.brand-eendracht>main{
 .support-form-dialog .support-form-close{position:sticky;float:right;top:0;right:0;margin:-44px -16px 12px 0;z-index:2}
 .support-form-dialog .public-contact-form{margin:0}
 @media(max-width:600px){.support-form-dialog{padding:52px 18px 22px;border-radius:16px;max-height:92vh}.support-form-dialog .support-form-close{margin:-44px -8px 12px 0}}
+
+
+/* Ledenagenda en beheer als extra navigatielaag; mobiel via compact hamburgermenu. */
+.mobile-menu-toggle{display:none;align-items:center;gap:9px;justify-self:end;padding:10px 13px;border:1px solid #dce5ee;border-radius:10px;background:#fff;color:#174b86;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+.mobile-menu-icon{display:grid;gap:4px;width:18px}
+.mobile-menu-icon i{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .18s ease,opacity .18s ease}
+.mobile-menu-toggle[aria-expanded="true"] .mobile-menu-icon i:first-child{transform:translateY(6px) rotate(45deg)}
+.mobile-menu-toggle[aria-expanded="true"] .mobile-menu-icon i:nth-child(2){opacity:0}
+.mobile-menu-toggle[aria-expanded="true"] .mobile-menu-icon i:last-child{transform:translateY(-6px) rotate(-45deg)}
+.nav-members>.dropdown-menu{right:0;left:auto}
+@media(max-width:760px){
+ body.brand-eendracht>header.site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding-top:12px;padding-bottom:12px}
+ body.brand-eendracht .mobile-menu-toggle{display:inline-flex;grid-column:2;grid-row:1}
+ body.brand-eendracht .desktop-nav{display:none;grid-column:1/-1;grid-row:2;order:initial;width:100%;margin:0;padding:12px 0 4px;border-top:1px solid #e6ebf1;flex-direction:column;align-items:stretch;gap:2px}
+ body.brand-eendracht .desktop-nav.is-open{display:flex}
+ body.brand-eendracht .desktop-nav>a,body.brand-eendracht .desktop-nav>.nav-dropdown>summary{display:flex;align-items:center;min-height:42px;padding:8px 10px;font-size:13px}
+ body.brand-eendracht .desktop-nav>.nav-dropdown{display:block}
+ body.brand-eendracht .desktop-nav>.nav-dropdown>.dropdown-menu{position:static;display:none;width:100%;max-width:none;min-width:0;margin:0 0 6px;padding:5px 8px 5px 18px;border:0;border-left:2px solid #dce7f0;border-radius:0;box-shadow:none}
+ body.brand-eendracht .desktop-nav>.nav-dropdown[open]>.dropdown-menu{display:flex!important;flex-direction:column;gap:0}
+ body.brand-eendracht .desktop-nav .nav-subdropdown>.dropdown-menu{padding-left:12px}
+ body.brand-eendracht .header-extras{grid-column:1/-1;grid-row:3;order:initial;justify-content:flex-start;margin:0}
+ body.brand-eendracht .header-extras .foundation-links{margin-left:auto}
+}
