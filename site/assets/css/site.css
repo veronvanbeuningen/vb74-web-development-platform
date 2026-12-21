@@ -544,3 +544,12 @@ body.brand-eendracht>main{
 .media-image-lightbox img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(78vh - 56px);margin:auto;object-fit:contain;border-radius:8px}
 .media-image-lightbox .home-photo-lightbox-close{top:5px;right:10px}
 @media(max-width:680px){.media-image-lightbox{width:92vw;max-width:92vw;max-height:78vh}}
+
+
+/* Steun-ons formulieren openen in een compacte modal-overlay */
+.support-form-open{margin-top:14px;cursor:pointer}
+.support-form-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:88vh;overflow:auto;padding:54px 28px 28px;border:0;border-radius:20px;background:#fff;color:#20364c;box-shadow:0 24px 80px #07182a55}
+.support-form-dialog::backdrop{background:#07182acc;backdrop-filter:blur(3px)}
+.support-form-dialog .support-form-close{position:sticky;float:right;top:0;right:0;margin:-44px -16px 12px 0;z-index:2}
+.support-form-dialog .public-contact-form{margin:0}
+@media(max-width:600px){.support-form-dialog{padding:52px 18px 22px;border-radius:16px;max-height:92vh}.support-form-dialog .support-form-close{margin:-44px -8px 12px 0}}
