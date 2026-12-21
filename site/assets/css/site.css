@@ -532,3 +532,15 @@ body.brand-eendracht>main{
 .media-gallery-item.home-video-trigger{position:relative;display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer;text-align:left}
 .media-gallery-item.home-video-trigger img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .media-gallery-item.home-video-trigger .home-video-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:30px;text-shadow:0 2px 12px #000;background:#07182a30;border-radius:14px;pointer-events:none}
+
+
+/* Fototegels op de mediapagina: titel speels als overlay, alleen wanneer ingevuld */
+.media-gallery-item.media-image-trigger{position:relative;display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;text-align:left;overflow:hidden;border-radius:14px}
+.media-gallery-item.media-image-trigger img{border-radius:14px}
+.media-gallery-item.media-image-trigger .media-photo-title{position:absolute;left:10px;right:10px;bottom:10px;width:auto;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.91);color:#173b70;font:700 clamp(12px,1.3vw,16px)/1.2 Manrope,sans-serif;text-align:center;box-shadow:0 3px 12px #07182a30;transform:rotate(-1.5deg);pointer-events:none}
+.media-gallery-item.media-image-trigger:hover .media-photo-title{transform:rotate(0) translateY(-2px)}
+.media-image-lightbox{width:min(72vw,760px);max-width:72vw;max-height:78vh;padding:42px 12px 12px;border:0;border-radius:14px;background:#10243a;box-shadow:0 24px 80px #0008}
+.media-image-lightbox::backdrop{background:#07182acc}
+.media-image-lightbox img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(78vh - 56px);margin:auto;object-fit:contain;border-radius:8px}
+.media-image-lightbox .home-photo-lightbox-close{top:5px;right:10px}
+@media(max-width:680px){.media-image-lightbox{width:92vw;max-width:92vw;max-height:78vh}}
