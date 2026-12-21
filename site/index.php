@@ -125,7 +125,7 @@ if($pageImageTag===''){$pageImageTag=match($path){
  'vereniging/club-van-100'=>'Overige',
  'sponsoren'=>'Overige','sponsorkliks'=>'Overige','steun-ons'=>'Overige','contact'=>'Overige',
  'oafers-weekend'=>'Oafersweekend',
- 'speel-mee'=>'Jeugd en opleiding','muziekles'=>'Jeugd en opleiding',
+ 'speel-mee'=>'Opleiding','muziekles'=>'Opleiding',
  'nieuws'=>'Overige','media'=>'Overige',
  default=>''
 };}
@@ -143,7 +143,7 @@ try{
  $mediaEventDb=app_db();
  if($mediaEventDb){$mediaEventStmt=$mediaEventDb->query("SELECT title,event_date,photo_path FROM agenda_events WHERE organization_id=(SELECT id FROM organizations WHERE code='eendracht' AND is_active=1) AND visibility='public' AND is_published=1 AND event_date<=CURDATE() ORDER BY event_date DESC,start_time DESC LIMIT 1");$latestMediaEvent=$mediaEventStmt?$mediaEventStmt->fetch(PDO::FETCH_ASSOC):null;}
 }catch(Throwable $ignored){$mediaPhotos=[];$latestMediaEvent=null;}
-$mediaThemeOrder=['Maestro','Dinnershow','Eendracht L!VE','Jeugd en opleiding','Opleiding','Carnaval','Koningsdag','Sinterklaas','Kerst','Concert en Concours','Fanfare','DCAP','Oafersweekend','Overige'];
+$mediaThemeOrder=['Maestro','Dinnershow','Eendracht L!VE','Opleiding','Carnaval','Koningsdag','Sinterklaas','Kerst','Concert en Concours','Fanfare','DCAP','Oafersweekend','Overige'];
 $mediaThemes=array_fill_keys($mediaThemeOrder,[]);
 foreach($mediaPhotos as $mediaPhoto){
  $photoTags=array_values(array_intersect($mediaThemeOrder,array_filter(array_map('trim',explode(',',(string)($mediaPhoto['tags']??''))))));
