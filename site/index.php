@@ -8,8 +8,10 @@ if(empty($_SESSION['public_csrf'])) $_SESSION['public_csrf']=bin2hex(random_byte
 $path=trim(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/','/');
 $opmaat=$path==='opmaat'||str_starts_with($path,'opmaat/');
 $contactStatus=(string)($_GET['contact']??'');
-$turnstileSiteKey=trim((string)app_setting('CLOUDFLARE_TURNSTILE_SITE_KEY',''));
-$turnstileSecretKey=trim((string)app_setting('CLOUDFLARE_TURNSTILE_SECRET_KEY',''));
+$publicDb=app_db();$publicOrg=null;$publicFormSettings=[];
+try{if($publicDb){$publicOrg=$publicDb->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch(PDO::FETCH_ASSOC)?:null;if($publicOrg){$q=$publicDb->prepare('SELECT * FROM public_form_settings WHERE organization_id=?');$q->execute([(int)$publicOrg['id']]);foreach($q->fetchAll(PDO::FETCH_ASSOC) as $row)$publicFormSettings[$row['form_code']]=$row;}}}catch(Throwable $ignored){$publicFormSettings=[];}
+$turnstileSiteKey=trim((string)($publicFormSettings['contact']['turnstile_site_key']??''));
+$turnstileSecretKey=mail_decrypt($publicFormSettings['contact']['turnstile_secret_encrypted']??null);
 $turnstileEnabled=$turnstileSiteKey!==''||$turnstileSecretKey!=='';
 function verify_turnstile(string $token,string $secret):bool {
  if($token===''||$secret===''||!function_exists('curl_init'))return false;
@@ -28,9 +30,46 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&($_POST['action']??'')==='contact_submit
  $turnstileToken=trim((string)($_POST['cf-turnstile-response']??''));
  $turnstileValid=!$turnstileEnabled||verify_turnstile($turnstileToken,$turnstileSecretKey);
  if(!$validCsrf||$trap!==''||!$turnstileValid||$name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||$subject===''||$message===''){$contactStatus='error';}
- else {try{$contactDb=app_db();$contactOrg=$contactDb?->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch(PDO::FETCH_ASSOC);$body="Naam: {$name}\nTelefoon: {$phone}\nE-mail: {$email}\nOnderwerp: {$subject}\n\nBericht:\n{$message}";$sent=$contactDb&&$contactOrg&&smtp_send($contactDb,(int)$contactOrg['id'],'info@eendrachtafferden.nl','Websitecontact: '.$subject,$body,$email);$contactStatus=$sent?'sent':'failed';}catch(Throwable $e){error_log('Public contact form failed: '.$e->getMessage());$contactStatus='failed';}}
+ else {try{$contactDb=app_db();$contactOrg=$contactDb?->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch(PDO::FETCH_ASSOC);$body="Naam: {$name}\nTelefoon: {$phone}\nE-mail: {$email}\nOnderwerp: {$subject}\n\nBericht:\n{$message}";$destination=trim((string)($publicFormSettings['contact']['destination_email']??''))?:'info@eendrachtafferden.nl';$sent=$contactDb&&$contactOrg&&smtp_send($contactDb,(int)$contactOrg['id'],$destination,'Websitecontact: '.$subject,$body,$email);$contactStatus=$sent?'sent':'failed';}catch(Throwable $e){error_log('Public contact form failed: '.$e->getMessage());$contactStatus='failed';}}
  header('Location: /contact?contact='.$contactStatus);exit;
 }
+ 
+function store_public_form_image(array $file):string {
+ if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)throw new RuntimeException('Selecteer een logo om te uploaden.');
+ if(($file['size']??0)>12000000)throw new RuntimeException('Het logo mag maximaal 12 MB groot zijn.');
+ $tmp=(string)$file['tmp_name'];$mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp);$info=@getimagesize($tmp);
+ if(!$info||!in_array($mime,['image/jpeg','image/png','image/webp'],true)||$info[0]<1||$info[1]<1||$info[0]>8000||$info[1]>8000)throw new RuntimeException('Gebruik een geldige JPG-, PNG- of WebP-afbeelding (maximaal 8000 × 8000 pixels).');
+ if(!function_exists('imagewebp'))throw new RuntimeException('WebP-conversie is niet beschikbaar op de server.');
+ $src=match($mime){'image/jpeg'=>@imagecreatefromjpeg($tmp),'image/png'=>@imagecreatefrompng($tmp),'image/webp'=>@imagecreatefromwebp($tmp),default=>false};if(!$src)throw new RuntimeException('Logo kon niet worden gelezen.');
+ $w=imagesx($src);$h=imagesy($src);$scale=min(1,3000/max($w,$h));$nw=max(1,(int)round($w*$scale));$nh=max(1,(int)round($h*$scale));$dst=imagecreatetruecolor($nw,$nh);imagealphablending($dst,false);imagesavealpha($dst,true);$transparent=imagecolorallocatealpha($dst,0,0,0,127);imagefill($dst,0,0,$transparent);imagecopyresampled($dst,$src,0,0,0,0,$nw,$nh,$w,$h);
+ $dir=__DIR__.'/assets/uploads';if(!is_dir($dir)&&!mkdir($dir,0755,true)&&!is_dir($dir)){imagedestroy($src);imagedestroy($dst);throw new RuntimeException('Uploadmap kon niet worden aangemaakt.');}
+ $name=bin2hex(random_bytes(16)).'.webp';$ok=imagewebp($dst,$dir.'/'.$name,82);imagedestroy($src);imagedestroy($dst);if(!$ok)throw new RuntimeException('Logo kon niet als WebP worden opgeslagen.');return '/assets/uploads/'.$name;
+}
+if($_SERVER['REQUEST_METHOD']==='POST'&&($_POST['action']??'')==='public_form_submit'){
+ $formCode=(string)($_POST['form_code']??'');$allowedForms=['membership','volunteer','club100','sponsor'];
+ $validCsrf=hash_equals((string)($_SESSION['public_csrf']??''),(string)($_POST['csrf']??''));$trap=trim((string)($_POST['website']??''));
+ $name=trim((string)($_POST['name']??''));$email=trim((string)($_POST['email']??''));$phone=trim((string)($_POST['phone']??''));$message=trim((string)($_POST['message']??''));
+ $instrument=trim((string)($_POST['instrument']??''));$volunteer=trim((string)($_POST['volunteer_interest']??''));$sponsorType=trim((string)($_POST['sponsorship_type']??''));$sponsorFor=trim((string)($_POST['sponsor_for']??''));$logoPath=null;
+ $token=trim((string)($_POST['cf-turnstile-response']??''));$turnstileValid=!$turnstileEnabled||verify_turnstile($token,$turnstileSecretKey);
+ $valid=$validCsrf&&$trap===''&&$turnstileValid&&in_array($formCode,$allowedForms,true)&&$name!==''&&filter_var($email,FILTER_VALIDATE_EMAIL);
+ if($formCode==='membership')$valid=$valid&&$instrument!=='';
+ if($formCode==='volunteer')$valid=$valid&&$volunteer!=='';
+ if($formCode==='club100')$valid=$valid;
+ if($formCode==='sponsor')$valid=$valid&&$sponsorType!==''&&$sponsorFor!=='';
+ try{
+  if(!$valid)throw new RuntimeException('Controleer de verplichte velden en de beveiligingscontrole.');
+  if($formCode==='sponsor')$logoPath=store_public_form_image($_FILES['sponsor_logo']??[]);
+  if(!$publicDb||!$publicOrg)throw new RuntimeException('Aanmeldingen kunnen momenteel niet worden opgeslagen.');
+  $publicDb->prepare('INSERT INTO public_form_submissions(organization_id,form_code,name,email,phone,instrument,volunteer_interest,sponsorship_type,sponsor_for,sponsor_logo_path,message) VALUES(?,?,?,?,?,?,?,?,?,?,?)')->execute([(int)$publicOrg['id'],$formCode,$name,$email,$phone?:null,$instrument?:null,$volunteer?:null,$sponsorType?:null,$sponsorFor?:null,$logoPath,$message?:null]);
+  $details="Naam: {$name}\nE-mail: {$email}\nTelefoon: {$phone}\n";
+  if($instrument!=='')$details.="Instrument: {$instrument}\n";if($volunteer!=='')$details.="Interesse: {$volunteer}\n";if($sponsorType!=='')$details.="Type sponsoring: {$sponsorType}\n";if($sponsorFor!=='')$details.="Bestemming: {$sponsorFor}\n";if($logoPath)$details.="Logo: ".($_SERVER['HTTP_HOST']??'').$logoPath."\n";$details.="\nBericht:\n{$message}";
+  $destination=trim((string)($publicFormSettings[$formCode]['destination_email']??''))?:'info@eendrachtafferden.nl';
+  $subjectMap=['membership'=>'Nieuwe aanmelding als lid','volunteer'=>'Nieuwe vrijwilligersaanmelding','club100'=>'Aanmelding Club van 100','sponsor'=>'Nieuwe sponsor-aanmelding'];
+  smtp_send($publicDb,(int)$publicOrg['id'],$destination,$subjectMap[$formCode],$details,$email);
+  header('Location: '.($formCode==='membership'?'/speel-mee':'/steun-ons').'?aanmelding=gelukt#aanmelden');exit;
+ }catch(Throwable $e){error_log('Public form submission failed: '.$e->getMessage());$redirect=$formCode==='membership'?'/speel-mee':'/steun-ons';header('Location: '.$redirect.'?aanmelding=mislukt#aanmelden');exit;}
+}
+
 $agendaEvents=[];try{$agendaDb=app_db();if($agendaDb){$agendaQuery=$agendaDb->query("SELECT * FROM agenda_events WHERE organization_id=(SELECT id FROM organizations WHERE code='eendracht' AND is_active=1) AND visibility='public' AND is_published=1 AND event_date>=CURDATE() ORDER BY event_date,start_time LIMIT 12");$agendaEvents=$agendaQuery?$agendaQuery->fetchAll(PDO::FETCH_ASSOC):[];}}catch(Throwable $ignored){$agendaEvents=[];}
 $newsPosts=[];
 try { $newsDb=app_db(); $newsOrg=$newsDb?->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch(PDO::FETCH_ASSOC); if($newsDb && $newsOrg) $newsPosts=facebook_news_posts($newsDb,(int)$newsOrg['id'],$path==='nieuws'?200:6); } catch(Throwable $ignored) { $newsPosts=[]; }
