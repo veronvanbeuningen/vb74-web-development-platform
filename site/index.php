@@ -348,7 +348,9 @@ function h(string $s):string{return htmlspecialchars($s,ENT_QUOTES,'UTF-8');}
   }
   document.querySelectorAll('.support-form-dialog').forEach(dialog=>{
    dialog.querySelector('.support-form-close').addEventListener('click',()=>dialog.close());
-   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+   // Keep the form open while users select, copy or paste text. Only the close button closes it.
+   dialog.addEventListener('cancel',event=>event.preventDefault());
+   dialog.addEventListener('click',event=>{if(event.target===dialog)event.preventDefault();});
   });
  })();
 </script>
