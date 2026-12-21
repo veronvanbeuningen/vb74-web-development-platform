@@ -320,14 +320,21 @@ body.brand-eendracht>main{
 .sponsorkliks-logo>img{width:min(100%,360px);height:auto;max-height:240px;object-fit:contain}
 .sponsorkliks-wordmark{display:flex;align-items:center;gap:7px;font:800 clamp(28px,4vw,48px) Manrope,sans-serif;letter-spacing:-.06em;color:#173b70}
 .sponsorkliks-wordmark span{color:#f18a25}
-.home-photo-gallery{max-width:1320px;margin:0 auto;padding:10px clamp(22px,6vw,88px) 72px}
-.home-photo-heading{margin-bottom:22px}
-.home-photo-heading h2{font-size:clamp(26px,3.2vw,38px);margin:10px 0}
-.home-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.home-photo-grid figure{margin:0;aspect-ratio:4/3;overflow:hidden;border-radius:16px;background:#edf2f7}
-.home-photo-grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
-.home-photo-grid figure:hover img{transform:scale(1.04)}
-@media(max-width:680px){.home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-photo-gallery{padding-bottom:46px}.conductor-profile{display:block}.conductor-photo{width:min(68%,240px);margin:0 0 16px}}
+.home-photo-gallery{position:relative;max-width:1320px;margin:0 auto;padding:30px clamp(22px,6vw,88px) 64px;overflow:hidden;background:radial-gradient(ellipse at 12% 18%,rgba(226,237,250,.8),transparent 42%),radial-gradient(ellipse at 88% 78%,rgba(240,230,210,.55),transparent 38%)}
+.home-photo-heading{position:relative;margin:0 auto 30px;max-width:760px;text-align:center}
+.home-photo-heading h2{font-size:clamp(28px,3.4vw,42px);margin:10px 0;color:#173b70}
+.home-photo-heading p{margin:0;color:#596b80;font-size:1.04rem}
+.home-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px;align-items:center}
+.home-photo-card{position:relative;margin:0;padding:12px 12px 16px;background:#fff;border:1px solid rgba(23,59,112,.1);border-radius:8px 8px 14px 14px;box-shadow:0 12px 28px rgba(20,48,82,.13);transform:rotate(var(--photo-tilt,0deg));transition:transform .25s ease,box-shadow .25s ease}
+.home-photo-card:nth-child(3n+1){--photo-tilt:-2deg}.home-photo-card:nth-child(3n+2){--photo-tilt:1.5deg}.home-photo-card:nth-child(3n){--photo-tilt:-.8deg}
+.home-photo-card:hover{z-index:2;transform:rotate(0) translateY(-7px) scale(1.025);box-shadow:0 18px 34px rgba(20,48,82,.2)}
+.home-photo-note{position:absolute;z-index:1;right:5px;top:-23px;color:#174b86;font-size:30px;font-weight:800;text-shadow:0 2px 0 #fff}
+.home-photo-image{aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:#edf2f7}
+.home-photo-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.home-photo-card:hover img{transform:scale(1.06)}
+.home-photo-card figcaption{padding:11px 3px 0;text-align:center;color:#28496f;font:700 13px/1.35 Manrope,sans-serif;letter-spacing:.015em}
+.home-photo-finale{margin:32px auto 0;text-align:center;color:#174b86;font:800 16px Manrope,sans-serif;letter-spacing:.04em}
+@media(max-width:680px){.home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.home-photo-gallery{padding:26px 18px 42px}.home-photo-card{padding:8px 8px 12px}.home-photo-note{font-size:24px;top:-19px}.home-photo-card figcaption{font-size:11px}.conductor-profile{display:block}.conductor-photo{width:min(68%,240px);margin:0 0 16px}}
 
 
 /* Conductor profiles: heading first, then a compact portrait beside the text. */
