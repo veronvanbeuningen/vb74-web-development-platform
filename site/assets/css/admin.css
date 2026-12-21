@@ -348,3 +348,57 @@ button:hover{background:#124675}
   white-space:normal;
   overflow-wrap:anywhere;
 }
+
+
+/* Clear, task-oriented grouping for the administration navigation. */
+.layout > nav.admin-nav{
+  gap:22px;
+  align-items:stretch;
+}
+.admin-nav .nav-group{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.admin-nav .nav-heading{
+  display:block;
+  padding:0 14px 5px;
+  color:#9fb2c5;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.admin-nav a{
+  border-left:3px solid transparent;
+}
+.admin-nav a[aria-current="page"]{
+  border-left-color:#8bb8df;
+  background:#ffffff20;
+  color:#fff;
+  font-weight:700;
+}
+@media(max-width:900px){
+  .layout > nav.admin-nav{
+    gap:18px;
+    align-items:flex-start;
+  }
+  .admin-nav .nav-group{
+    flex:0 0 auto;
+  }
+  .admin-nav .nav-heading{
+    padding:0 10px 3px;
+  }
+}
+@media(max-width:580px){
+  .layout > nav.admin-nav{
+    gap:14px;
+  }
+  .admin-nav a{
+    padding:10px 11px;
+    font-size:12px;
+  }
+  .admin-nav .nav-heading{
+    font-size:9px;
+  }
+}
