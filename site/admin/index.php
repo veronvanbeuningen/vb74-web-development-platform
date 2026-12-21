@@ -138,9 +138,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $db->beginTransaction();
   try{
    $db->prepare('DELETE FROM content_media WHERE id=? AND organization_id=?')->execute([$mediaId,$orgId]);
+   $db->commit();
    $fullPath=dirname(__DIR__).$path;
    if(str_starts_with($path,'/assets/uploads/')&&is_file($fullPath))@unlink($fullPath);
-   $db->commit();
    unset($_SESSION['media_delete_preview_id']);
    flash('Foto en het bijbehorende bestand zijn verwijderd uit de bibliotheek.');
   }catch(Throwable $e){if($db->inTransaction())$db->rollBack();error_log('Content media delete failed: '.$e->getMessage());flash('Foto verwijderen is niet gelukt.');}
