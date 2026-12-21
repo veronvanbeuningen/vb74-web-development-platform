@@ -58,7 +58,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&($_POST['action']??'')==='public_form_su
  if($formCode==='sponsor')$valid=$valid&&$sponsorType!==''&&$sponsorFor!=='';
  try{
   if(!$valid)throw new RuntimeException('Controleer de verplichte velden en de beveiligingscontrole.');
-  if($formCode==='sponsor')$logoPath=store_public_form_image($_FILES['sponsor_logo']??[]);
+  if($formCode==='sponsor'&&isset($_FILES['sponsor_logo'])&&($_FILES['sponsor_logo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE)$logoPath=store_public_form_image($_FILES['sponsor_logo']);
   if(!$publicDb||!$publicOrg)throw new RuntimeException('Aanmeldingen kunnen momenteel niet worden opgeslagen.');
   $publicDb->prepare('INSERT INTO public_form_submissions(organization_id,form_code,name,email,phone,instrument,volunteer_interest,sponsorship_type,sponsor_for,sponsor_logo_path,message) VALUES(?,?,?,?,?,?,?,?,?,?,?)')->execute([(int)$publicOrg['id'],$formCode,$name,$email,$phone?:null,$instrument?:null,$volunteer?:null,$sponsorType?:null,$sponsorFor?:null,$logoPath,$message?:null]);
   $details="Naam: {$name}\nE-mail: {$email}\nTelefoon: {$phone}\n";
