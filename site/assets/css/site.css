@@ -449,3 +449,13 @@ body.brand-eendracht>main{
     max-width:100%;
   }
 }
+/* Public applications and contact forms */
+.public-form-section{scroll-margin-top:24px}
+.public-contact-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}
+.public-contact-form label{display:flex;flex-direction:column;gap:7px;color:#263b52;font-size:12px;font-weight:700}
+.public-contact-form input,.public-contact-form select,.public-contact-form textarea{width:100%;padding:13px 14px;border:1px solid #d9e1e9;border-radius:10px;background:#fff;color:#17283d;font:400 14px "DM Sans",sans-serif}
+.public-contact-form textarea{resize:vertical;min-height:110px}
+.public-contact-form button{justify-self:start;padding:14px 22px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.public-contact-form label:has(textarea),.public-contact-form .cf-turnstile,.public-contact-form button{grid-column:1/-1}
+.public-contact-form .contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media(max-width:620px){.public-contact-form{grid-template-columns:1fr}.public-contact-form label,.public-contact-form button,.public-contact-form .cf-turnstile{grid-column:1}}
