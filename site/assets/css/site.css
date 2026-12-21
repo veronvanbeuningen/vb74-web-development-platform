@@ -642,3 +642,12 @@ body.brand-eendracht>main{
     flex:0 0 auto;
   }
 }
+
+/* Ensure Eendracht social icons are visible in the desktop navigation. */
+@media (min-width: 901px){
+  body.brand-eendracht nav.desktop-nav .mobile-nav-socials{
+    display:inline-flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+}
