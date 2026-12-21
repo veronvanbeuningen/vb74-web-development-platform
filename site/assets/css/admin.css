@@ -402,3 +402,6 @@ button:hover{background:#124675}
     font-size:9px;
   }
 }
+
+/* Formulierenbeheer: per formulier het mailadres en de bijbehorende inzendingen. */
+.button-primary{display:inline-block;padding:12px 18px;border-radius:9px;background:#174b86;color:#fff;text-decoration:none;font-weight:700}.form-setting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}.form-setting-card{display:flex;flex-direction:column;gap:14px;padding:18px;border:1px solid #e1e8ef;border-radius:12px;background:#fbfcfe}.form-setting-card h3{margin:0;color:#17324b;font-size:16px}.form-setting-card .button-secondary{align-self:flex-start}@media(max-width:650px){.form-setting-grid{grid-template-columns:1fr}}
