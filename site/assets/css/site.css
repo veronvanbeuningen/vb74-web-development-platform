@@ -651,3 +651,35 @@ body.brand-eendracht>main{
     opacity:1 !important;
   }
 }
+
+
+/* Keep the musician recruitment poster within the site's editorial layout. */
+.musician-wanted-feature{
+  align-items:center;
+}
+.musician-wanted-poster{
+  width:100%;
+  max-width:460px;
+  justify-self:center;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:#fff;
+  box-shadow:0 18px 48px #122b4514;
+}
+.musician-wanted-poster img{
+  display:block;
+  width:100%;
+  max-height:560px;
+  height:auto;
+  object-fit:contain;
+  border-radius:12px;
+}
+@media(max-width:900px){
+  .musician-wanted-poster{max-width:420px}
+  .musician-wanted-poster img{max-height:520px}
+}
+@media(max-width:580px){
+  .musician-wanted-poster{max-width:100%;padding:12px;border-radius:18px}
+  .musician-wanted-poster img{max-height:480px}
+}
