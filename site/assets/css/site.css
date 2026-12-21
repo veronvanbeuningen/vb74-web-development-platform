@@ -466,3 +466,13 @@ body.brand-eendracht>main{
 .public-contact-form label:has(textarea),.public-contact-form .cf-turnstile,.public-contact-form button{grid-column:1/-1}
 .public-contact-form .contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media(max-width:620px){.public-contact-form{grid-template-columns:1fr}.public-contact-form label,.public-contact-form button,.public-contact-form .cf-turnstile{grid-column:1}}
+
+/* Homepage album: compactere fotokaarten en meer ruimte voor de rest van de pagina. */
+.home-photo-gallery{max-width:1180px;padding-top:24px;padding-bottom:48px}
+.home-photo-heading{margin-bottom:22px}
+.home-photo-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px}
+.home-photo-card{padding:9px 9px 12px}
+.home-photo-card figcaption{font-size:12px;padding-top:8px}
+.home-photo-note{font-size:25px;top:-19px}
+@media(max-width:900px){.home-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.home-photo-card{padding:7px 7px 10px}.home-photo-card figcaption{font-size:11px}}
