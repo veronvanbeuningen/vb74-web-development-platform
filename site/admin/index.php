@@ -629,7 +629,7 @@ if ($errorLogPath !== '') {
             $readSize = min((int)$size, 524288);
             fseek($handle, -$readSize, SEEK_END);
             $buffer = $readSize > 0 ? fread($handle, $readSize) : '';
-            $errorLogLines = array_slice(preg_split('/\\r?\\n/', trim((string)$buffer)) ?: [], -200);
+            $errorLogLines = array_reverse(array_slice(preg_split('/\\r?\\n/', trim((string)$buffer)) ?: [], -200));
         } else {
             $errorLogReadFailed = true;
         }
