@@ -526,3 +526,9 @@ body.brand-eendracht>main{
 .media-youtube-player{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#101827;box-shadow:0 16px 38px rgba(20,48,82,.16)}
 .media-youtube-player iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:760px){.media-youtube{grid-template-columns:1fr}.media-youtube-player{border-radius:12px}}
+
+
+/* YouTube-video's in de thematische mediagalerijen */
+.media-gallery-item.home-video-trigger{position:relative;display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer;text-align:left}
+.media-gallery-item.home-video-trigger img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.media-gallery-item.home-video-trigger .home-video-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:30px;text-shadow:0 2px 12px #000;background:#07182a30;border-radius:14px;pointer-events:none}
