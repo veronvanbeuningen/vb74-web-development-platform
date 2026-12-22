@@ -32,7 +32,7 @@ De productieworkflow downloadt het artifact van de geselecteerde TEST-run; bouw 
 ## 4. Database en rollback
 - Databasewijzigingen zijn afzonderlijk van code-deployment.
 - Maak vóór risicovolle migraties een bruikbare databaseback-up.
-- Een code-rollback draait een databaseschem wijziging niet automatisch terug.
+- Een code-rollback draait een databaseschemawijziging niet automatisch terug.
 - Controleer vóór rollback of de oudere codeversie compatibel is met de actuele database.
 - Herstel database en uploads volgens [IT Continuïteit en Disaster Recovery](it-continuity-disaster-recovery.md).
 
