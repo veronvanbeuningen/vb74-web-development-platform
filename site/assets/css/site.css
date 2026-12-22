@@ -828,3 +828,64 @@ body.brand-eendracht>main{
 .club100-banner .button-light:hover{background:#0e365f;color:#fff}
 @media(max-width:800px){.opmaat-banner{align-items:flex-start;flex-direction:column;gap:22px}.sponsors-section{grid-template-columns:1fr;gap:32px}}
 @media(max-width:580px){.opmaat-banner{padding:44px 20px 50px}.sponsors-section{padding:44px 20px 50px}.sponsors-section .sponsor-logo-grid-home{grid-template-columns:repeat(2,minmax(0,1fr))}.club100-banner-content{align-items:center;gap:16px}.club100-banner-logo{width:min(112px,24%);max-height:100px}}
+
+
+/* Decoratieve sectie-iconen: altijd subtiel en binnen de sectie houden. */
+.home-discover,
+.news-preview,
+.home-photo-gallery,
+.opmaat-banner,
+.sponsors-section,
+.club100-banner{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.home-discover-note{
+  z-index:0;
+  right:clamp(18px,5vw,72px);
+  max-width:32%;
+  font-size:clamp(100px,15vw,220px);
+  line-height:1;
+  opacity:.55;
+}
+.news-preview:after,
+.home-photo-gallery:after,
+.opmaat-banner:after,
+.sponsors-section:after,
+.club100-banner:after{
+  z-index:0;
+  max-width:30%;
+  max-height:100%;
+  overflow:hidden;
+  font-size:clamp(90px,13vw,190px);
+  line-height:1;
+  pointer-events:none;
+}
+.news-preview:after{right:3%;top:0}
+.home-photo-gallery:after{right:3%;top:0}
+.opmaat-banner:after{right:3%;top:0}
+.sponsors-section:after{left:2%;bottom:-.08em}
+.club100-banner:after{right:3%;top:50%;transform:translateY(-50%)}
+.home-discover-inner,
+.news-preview>div,
+.home-photo-gallery>*,
+.opmaat-banner>div,
+.opmaat-banner>a,
+.sponsors-section>div,
+.club100-banner-content{
+  position:relative;
+  z-index:1;
+}
+@media(max-width:600px){
+  .home-discover-note{right:8px;top:8px;transform:none;font-size:clamp(76px,25vw,130px);max-width:28%;opacity:.4}
+  .news-preview:after,
+  .home-photo-gallery:after,
+  .opmaat-banner:after,
+  .sponsors-section:after,
+  .club100-banner:after{
+    max-width:25%;
+    font-size:clamp(70px,22vw,120px);
+  }
+  .club100-banner:after{right:2%}
+}
