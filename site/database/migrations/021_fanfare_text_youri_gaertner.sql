@@ -1,0 +1,5 @@
+-- Update the public fanfare text with the current conductor and the variety of Eendracht performances.
+UPDATE content_pages p
+JOIN organizations o ON o.id=p.organization_id AND o.code='eendracht' AND o.is_active=1
+SET p.body_text='Een fanfare bestaat uit verschillende instrumentgroepen. De koperblazers – zoals bugels, trompetten, hoorns, baritons, trombones en bassen – vormen samen met de saxofoons en de slagwerkers het orkest. Iedere groep heeft een eigen klank en rol; juist in het samenspel ontstaat de rijke fanfareklank.\n\nOnder leiding van dirigent Youri Gaertner werkt de fanfare aan een gevarieerd repertoire. Eendracht verzorgt een grote diversiteit aan concerten en optredens: van traditionele optredens tijdens Koningsdag en Carnaval tot de sfeervolle Dinershow, het Maestro-concert en de grootschalige promsconcerten van Eendracht L!VE. Ook het jaarlijkse Lindeboomconcert, kerstconcerten en andere bijzondere muzikale projecten staan op het programma.\n\nZo laat Eendracht op veel verschillende manieren horen waar de vereniging voor staat: samen muziek maken, het publiek verrassen en mensen bij elkaar brengen.'
+WHERE p.slug='vereniging/fanfare';
