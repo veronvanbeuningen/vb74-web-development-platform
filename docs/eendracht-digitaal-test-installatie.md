@@ -37,7 +37,7 @@ Voor een volledig nieuwe, lege database zijn de migraties in deze volgorde besch
 | 019 | `019_content_page_image_tag.sql` | Fototag voor hoofdafbeelding CMS-pagina. |
 | 020 | `020_homepage_youtube_videos.sql` | Twee YouTube-items voor de homepagegalerij. |
 
-De aanwezigheid van een SQL-bestand betekent niet dat het op TEST of PRODUCTIE is uitgevoerd. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd; controleer alle andere migraties rechtstreeks op de betreffende database. Er staat momenteel geen migratie 021 in de repository. **021 is het eerstvolgende vrije nummer** als later een echte databaseschem wijziging nodig is. Maak geen migratie voor uitsluitend documentatie- of codewijzigingen.
+De aanwezigheid van een SQL-bestand betekent niet dat het op TEST of PRODUCTIE is uitgevoerd. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd; controleer alle andere migraties rechtstreeks op de betreffende database. Er staat momenteel geen migratie 021 in de repository. **021 is het eerstvolgende vrije nummer** als later een echte databaseschemawijziging nodig is. Maak geen migratie voor uitsluitend documentatie- of codewijzigingen.
 
 Voer deze reeks alleen op een lege database integraal uit. Bij een bestaande database bepaal je eerst welke migraties al zijn toegepast; voer historische of niet-idempotente migraties nooit blind opnieuw uit.
 
