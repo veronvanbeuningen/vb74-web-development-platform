@@ -915,3 +915,10 @@ body.brand-eendracht>main{
     flex:0 0 auto;
   }
 }
+
+
+/* Desktop: use only the social icon row above the navigation, never a second copy inside it. */
+@media(min-width:761px){
+  body.brand-eendracht>.site-header>.desktop-social-row{display:flex!important}
+  body.brand-eendracht>header.site-header>nav.desktop-nav>.mobile-nav-socials{display:none!important}
+}
