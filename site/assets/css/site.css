@@ -774,7 +774,7 @@ body.brand-eendracht>main{
 
 /* Homepage gallery: frisse redactionele uitstraling, aansluitend op Actueel. */
 .home-photo-gallery{position:relative;isolation:isolate;overflow:hidden;max-width:none;width:100%;margin:0;padding:54px clamp(22px,6vw,88px) 64px;background:radial-gradient(ellipse at 12% 18%,#e8f1fa 0,transparent 42%),linear-gradient(135deg,#f8fbfe 0%,#fff 58%,#f1f6fb 100%)}
-.home-photo-gallery:after{content:"♫";position:absolute;z-index:-1;right:5%;top:-.28em;color:#174b8610;font:400 clamp(180px,24vw,340px)/1 Georgia,serif;pointer-events:none}
+.home-photo-gallery:after{content:"▧";position:absolute;z-index:-1;right:5%;top:-.28em;color:#174b8610;font:400 clamp(180px,24vw,340px)/1 Georgia,serif;pointer-events:none}
 .home-photo-gallery>*{position:relative;z-index:1}
 .home-photo-heading{max-width:760px;margin:0 auto 30px;text-align:left}
 .home-photo-heading .section-kicker{display:block;color:#15558d;font-size:10px;font-weight:800;letter-spacing:.14em}
@@ -796,7 +796,7 @@ body.brand-eendracht>main{
 /* Homepage: wisselwerking lichte en donkere redactionele blokken. */
 /* Na de donkere media-teaser volgt Muziekonderwijs in een lichte editorial stijl. */
 .opmaat-banner{position:relative;isolation:isolate;overflow:hidden;width:100%;margin:0;padding:clamp(54px,7vw,88px) clamp(22px,8vw,116px);border-radius:0;background:radial-gradient(ellipse at 12% 18%,#e8f1fa 0,transparent 42%),linear-gradient(135deg,#f8fbfe 0%,#fff 58%,#f1f6fb 100%);color:#17324b}
-.opmaat-banner:after{content:"♫";position:absolute;z-index:-1;right:5%;top:-.28em;color:#174b8610;font:400 clamp(180px,24vw,340px)/1 Georgia,serif;pointer-events:none}
+.opmaat-banner:after{content:"🎓";position:absolute;z-index:-1;right:5%;top:-.28em;color:#174b8610;font:400 clamp(180px,24vw,340px)/1 Georgia,serif;pointer-events:none}
 .opmaat-banner>div,.opmaat-banner>a{position:relative;z-index:1}
 .opmaat-banner .section-kicker{color:#15558d}
 .opmaat-banner h2{color:#17324b}
@@ -816,5 +816,13 @@ body.brand-eendracht>main{
 .sponsors-section .sponsor-panel span{color:#d0dce8}
 .sponsors-section .sponsor-panel .button-primary{background:#fff;color:#174b86;border:1px solid #fff}
 .sponsors-section .sponsor-panel .button-primary:hover{background:#e8f1fa}
+.club100-home-card{position:relative;z-index:1;grid-column:1/-1;display:flex;align-items:center;gap:clamp(22px,5vw,58px);margin-top:8px;padding:clamp(24px,4vw,42px);border:1px solid #ffffff38;border-radius:22px;background:linear-gradient(115deg,#ffffff18,#ffffff0b);box-shadow:0 16px 40px #06182a22}
+.club100-home-logo{display:block;width:min(210px,28%);max-height:150px;object-fit:contain;flex:0 0 auto;padding:10px;border-radius:14px;background:#fff}
+.club100-home-card>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.club100-home-card .section-kicker{color:#b8d5f3}
+.club100-home-card strong{font:800 clamp(24px,3vw,34px)/1.1 Manrope,sans-serif;color:#fff}
+.club100-home-card p{max-width:620px;margin:0;color:#d0dce8;line-height:1.7}
+.club100-home-card .button-primary{margin-top:8px;background:#fff;color:#174b86;border:1px solid #fff}
+.club100-home-card .button-primary:hover{background:#e8f1fa}
 @media(max-width:800px){.opmaat-banner{align-items:flex-start;flex-direction:column;gap:22px}.sponsors-section{grid-template-columns:1fr;gap:32px}}
-@media(max-width:580px){.opmaat-banner{padding:44px 20px 50px}.sponsors-section{padding:44px 20px 50px}.sponsors-section .sponsor-logo-grid-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.opmaat-banner{padding:44px 20px 50px}.sponsors-section{padding:44px 20px 50px}.sponsors-section .sponsor-logo-grid-home{grid-template-columns:repeat(2,minmax(0,1fr))}.club100-home-card{align-items:flex-start;flex-direction:column}.club100-home-logo{width:min(190px,100%);max-height:120px}}
