@@ -1,177 +1,129 @@
-# IT Continuïteit en Disaster Recovery (DR)
+# IT-continuïteit en Disaster Recovery
 
-**Doel:** Eendracht Digitaal herstellen na uitval of verlies van de hostingomgeving, database of bestanden. Dit document beschrijft de huidige inrichting, de herstelvolgorde en de nog te realiseren continuïteitsmaatregelen.
+**Doel:** Eendracht Digitaal herstellen na uitval of verlies van hosting, database of bestanden. Dit document maakt onderscheid tussen wat in de repository is ingericht en wat nog door hosting/beheer moet worden georganiseerd.
 
-## 1. Reikwijdte en uitgangspunten
+## 1. Scope en herstelonderdelen
 
-Eendracht Digitaal bestaat uit meer dan alleen PHP-broncode. Voor een volledig herstel zijn minimaal nodig:
+Voor volledig herstel zijn minimaal nodig:
+1. Applicatiecode en SQL-migraties uit GitHub.
+2. Een consistente MySQL/MariaDB-databaseback-up of een lege database voor schemaopbouw.
+3. Omgevingsconfiguratie en geheimen buiten Git.
+4. Gebruikersbestanden, mediabestanden en partituren buiten Git.
+5. Hostinginstellingen, domeinen, DNS, SSL en cronjobs.
+6. Externe diensten zoals SMTP, Meta/Facebook en Cloudflare Turnstile.
 
-1. Applicatiebestanden uit GitHub.
-2. Een lege of terug te zetten MySQL/MariaDB-database.
-3. Omgevingsconfiguratie en geheimen (niet in Git).
-4. Gebruikersbestanden en media die buiten Git worden opgeslagen.
-5. Hostinginstellingen, domeinen, DNS, SSL en eventuele cronjobs.
-6. Externe diensten zoals SMTP en eventuele API-toegang.
+GitHub is geen volledige back-up van databasegegevens, uploads, serverconfiguratie of geheimen. TEST en PRODUCTIE hebben eigen configuraties en databases; herstel mag deze omgevingen nooit door elkaar halen.
 
-GitHub bevat de versiebeheerbare broncode en SQL-migraties, maar is **geen volledige back-up** van database-inhoud, uploads, serverconfiguratie of geheimen.
+## 2. Huidige situatie
 
-TEST en PRODUCTIE zijn gescheiden omgevingen met een eigen database en configuratie. Een herstel van TEST mag nooit per ongeluk PRODUCTIE overschrijven, en andersom.
-
-## 2. Huidige situatie en belangrijke beperkingen
-
-| Onderdeel | Huidige inrichting | DR-aandachtspunt |
+| Onderdeel | Bekend | Nog te borgen |
 |---|---|---|
-| Applicatiecode | GitHub; `develop` is de bron voor TEST. | Opnieuw uitrollen via de bestaande GitHub Actions-workflow. |
-| Productiecode | GitHub; productie-release is afzonderlijk en handmatig. | Alleen herstellen na expliciete vrijgave. |
-| Database | MySQL/MariaDB; TEST en PRODUCTIE gescheiden. | SQL-migraties bestaan, maar worden niet door de deployment uitgevoerd. |
-| Databaseherstel | Geen geautomatiseerde database-back-up of restore-runner aangetoond in de repository. | Back-upfrequentie, retentie en herstelprocedure met Webreus vastleggen. |
-| Configuratie | `site/config/test.php` en `site/config/productie.php` staan uitsluitend op de server; worden bij deployment beschermd. | Veilige, actuele kopie van configuratie en geheimen buiten de hosting bewaren. |
-| Bestanden | Onder meer `site/storage/music` en `site/assets/uploads/`. | Deze bestanden staan niet gegarandeerd in Git; apart back-uppen. |
-| Hosting | Webreus; deployment via GitHub Actions en FTPS. | Nieuwe hostingaccount, document roots, PHP-extensies en FTPS-secrets moeten beschikbaar zijn. |
-| Domein en SSL | TEST en PRODUCTIE hebben eigen hostnamen. | DNS, certificaten en redirects opnieuw controleren of configureren. |
+| Applicatiecode | GitHub; `develop` is bron voor TEST. | Toegang door meerdere bevoegde beheerders. |
+| Productiecode | Aparte handmatige workflow met protected environment. | Vastleggen van geaccepteerde release/commit. |
+| Database | MySQL/MariaDB; migraties 001–020 in Git. | Back-upfrequentie, retentie, externe opslag en restoretest. |
+| Configuratie | `site/config/` staat buiten Git op de server. | Versleutelde kopie buiten de hostingomgeving. |
+| Bestanden | Onder meer `site/assets/uploads/` en `site/storage/`. | Periodieke externe bestandsback-up. |
+| Deployment | GitHub Actions via expliciete FTPS. | Secrets en remote documentroots actueel houden. |
+| Integraties | SMTP, Facebook Graph API, Turnstile en cron. | Herstel van toegang en periodieke validatie. |
 
-**Er is op dit moment geen enkelvoudig database-rebuildscript dat alle migraties automatisch uitvoert.** De databaseopbouw is vastgelegd in afzonderlijke SQL-bestanden. De huidige installatie-instructie gaat uit van handmatige uitvoering via phpMyAdmin, in de juiste volgorde. Een geslaagde code-deployment voert geen databaseherstel of migraties uit.
+De TEST-workflow voert geen SQL-migraties uit en maakt geen database- of bestandenback-up. Er is geen migratierunner of restore-runner aangetoond in de repository. De aanwezigheid van een migratiebestand bewijst niet dat deze op een server is uitgevoerd.
 
-De repository bevat migraties **001 t/m 014**. De actuele uitvoerstatus per omgeving moet apart worden bijgehouden; de aanwezigheid van een migratiebestand in Git bewijst niet dat die migratie op de server is uitgevoerd.
+## 3. Back-upstrategie
 
-## 3. Back-upstrategie (te formaliseren)
+De exacte frequentie, retentie, opslaglocatie, verantwoordelijke, RTO en RPO moeten met bestuur en hostingpartij worden vastgesteld. Minimale uitgangspunten:
 
-Een bruikbare DR-procedure vereist back-ups die onafhankelijk van Webreus worden bewaard. Een back-up die uitsluitend op dezelfde hostingaccount staat, is onvoldoende bij volledig verlies van die hostingaccount.
+- **Database:** periodieke volledige export, inclusief schema en gegevens; bewaar meerdere herstelpunten buiten de hostingaccount.
+- **Uploads en documenten:** back-up van `site/assets/uploads/` en `site/storage/`, inclusief muziekbestanden, met behoud van paden en bestandsnamen.
+- **Configuratie:** versleutelde back-up van omgevingsinstellingen en integratiegeheimen buiten Git.
+- **Hosting:** documenteer domein/DNS, documentroots, PHP-versie/extensies, FTPS-toegang en cronconfiguratie.
+- **Controle:** test periodiek of back-ups leesbaar zijn en voer een proefherstel uit in een geïsoleerde omgeving.
 
-Leg minimaal het volgende vast:
+Een succesvolle back-uptaak alleen bewijst niet dat een herstel bruikbaar is.
 
-- **Database:** periodieke volledige export (bij voorkeur dagelijks), inclusief schema, gegevens, triggers en eventuele routines. Gebruik een consistente dumpmethode voor MySQL/MariaDB.
-- **Uploads en documenten:** back-up van `site/assets/uploads/` en `site/storage/` (waaronder muziekbestanden), met behoud van mappenstructuur en bestandsnamen.
-- **Configuratie:** versleutelde back-up van de omgevingsconfiguratie en benodigde secrets. Sla deze nooit op in de Git-repository.
-- **Herstelpunten:** bewaar meerdere dagelijkse en periodieke herstelpunten, met een kopie buiten de hostingprovider.
-- **GitHub:** Git is de bron voor code en migraties. Zorg dat bevoegde beheerders toegang tot de GitHub-organisatie/repository kunnen herstellen.
-- **Controle:** controleer periodiek of back-ups leesbaar zijn en voer een proefherstel uit. Een succesvolle back-uptaak alleen bewijst niet dat herstel werkt.
+## 4. Volledig herstel
 
-De exacte frequentie, retentie, opslaglocatie en verantwoordelijke moeten nog met de vereniging en hostingpartij worden vastgesteld. Stel ook expliciet vast hoeveel gegevensverlies maximaal acceptabel is (RPO) en hoe snel de website weer beschikbaar moet zijn (RTO).
+### Fase A – Besluit en herstelpunt
+1. Bepaal of sprake is van een tijdelijke storing of definitief verlies.
+2. Wijs een herstelcoördinator aan.
+3. Selecteer database- en bestandenherstelpunten en noteer datum/tijd.
+4. Herstel eerst TEST of een geïsoleerde herstelomgeving.
+5. Herstel PRODUCTIE alleen na expliciete vrijgave.
 
-## 4. Disaster recovery: volledige hostinguitval
+### Fase B – Hosting
+1. Richt afzonderlijke TEST- en PRODUCTIE-documentroots in.
+2. Configureer een ondersteunde PHP-runtime en controleer minimaal PDO MySQL, cURL, fileinfo, OpenSSL en GD/WebP waar de modules dit vereisen.
+3. Richt Apache rewrite en `.htaccess` in.
+4. Configureer SSL/HTTPS en domeinen.
+5. Maak aparte databases en databasegebruikers met minimale rechten en `utf8mb4`.
+6. Herstel FTPS en GitHub Environment Secrets met nieuwe unieke credentials.
 
-Deze procedure geldt wanneer de hostingomgeving volledig verloren is gegaan en er een nieuwe of opnieuw ingerichte hostingomgeving beschikbaar is.
+### Fase C – Applicatiecode
+1. Kies de exacte geaccepteerde commit/release.
+2. Gebruik voor TEST `develop`; gebruik voor PRODUCTIE uitsluitend de expliciet vrijgegeven artifactversie.
+3. Deploy via de bestaande GitHub Actions-workflow.
+4. Controleer dat `site/config/test.php` of `site/config/productie.php` aanwezig blijft en niet wordt overschreven.
+5. Controleer bestandsrechten en HTTP-afscherming van interne/configuratiemappen.
 
-### Fase A – Besluit en voorbereiding
+### Fase D – Database
 
-1. Stel vast of sprake is van een tijdelijke storing of definitief verlies van de hostingomgeving.
-2. Wijs een herstelcoördinator aan en leg vast wie toestemming geeft voor herstel van PRODUCTIE.
-3. Kies het herstelpunt voor database en bestanden. Noteer datum/tijd en herkomst van de back-ups.
-4. Maak een nieuwe Webreus-omgeving of kies een alternatieve hostingprovider die de vereiste PHP- en MySQL/MariaDB-functionaliteit ondersteunt.
-5. Herstel eerst TEST of een aparte herstelomgeving. Herstel PRODUCTIE pas na expliciete goedkeuring.
+**Met een bruikbare back-up:** herstel de volledige database en controleer tabellen, kernrecords en relaties. Voer alleen migraties uit die aantoonbaar ontbreken en die bij de gekozen codeversie horen. Voer nooit blind alle historische migraties opnieuw uit.
 
-### Fase B – Hostingomgeving opnieuw inrichten
+**Zonder databaseback-up:** bouw alleen in een lege database het schema op met de SQL-migraties in oplopende volgorde:
+`001` t/m `020`, zoals opgesomd in [TEST-installatie en schemaopbouw](eendracht-digitaal-test-installatie.md). Controleer elk bestand en stop bij de eerste fout. Migratie 021 bestaat momenteel niet; dit is het eerstvolgende vrije nummer als later een databaseschem wijziging nodig is.
 
-1. Richt de domeinen/document roots voor TEST en PRODUCTIE in.
-2. Configureer een ondersteunde PHP-versie die aansluit op de applicatie. Controleer minimaal de benodigde extensies, waaronder `pdo_mysql`, `openssl` en `fileinfo`; controleer ook GD met WebP-ondersteuning voor de mediabibliotheek.
-3. Richt Apache/.htaccess en URL-rewrite-ondersteuning in.
-4. Configureer SSL-certificaten, HTTPS en eventuele redirects.
-5. Maak afzonderlijke databases en databasegebruikers voor TEST en PRODUCTIE aan, met minimale benodigde rechten en `utf8mb4`.
-6. Richt FTPS-deployment en GitHub Environment Secrets opnieuw in. Gebruik nieuwe, unieke hostingcredentials.
+Een lege schemaopbouw herstelt geen oorspronkelijke leden, accounts, agenda-items, CMS-inhoud, sponsoren, bestellingen, betalingen of overige dynamische gegevens. Zonder databaseback-up moeten deze gegevens opnieuw uit een betrouwbare bron worden teruggezet of ingevoerd. SQL-migraties zijn geen back-up.
 
-### Fase C – Applicatiecode terugplaatsen
+Maak na schemaopbouw een eerste beheeraccount aan volgens de installatie-instructies. Verwijder tijdelijke installatiescripts van de server.
 
-1. Controleer of de juiste release/commit in GitHub beschikbaar is.
-2. Gebruik voor TEST de branch `develop`; voor PRODUCTIE de expliciet vrijgegeven productie-release.
-3. Voer de bestaande GitHub Actions-deployment uit naar de juiste document root.
-4. Controleer dat de deployment de serverconfiguratie niet overschrijft en dat `site/config/test.php` of `site/config/productie.php` opnieuw aanwezig is.
-5. Controleer de bestandsrechten en HTTP-blokkade op `site/config/`, `site/app/` en `site/database/`.
+### Fase E – Bestanden en configuratie
+1. Herstel `site/assets/uploads/` en `site/storage/` vanuit de bestandenback-up.
+2. Herstel de juiste omgevingsconfiguratie met de juiste databasegegevens.
+3. Herstel SMTP-, Facebook-, cron- en Turnstile-instellingen veilig.
+4. Gebruik nooit TEST-geheimen in PRODUCTIE.
+5. Controleer bestandsrechten, opslagpaden en HTTP-afscherming.
 
-### Fase D – Database herstellen of opnieuw opbouwen
-
-Er zijn twee verschillende scenario's:
-
-**Scenario 1 – Er is een bruikbare databaseback-up**
-
-1. Maak de lege database aan met de juiste tekenset/collation.
-2. Importeer de volledige databaseback-up.
-3. Controleer tabellen, aantallen kernrecords en referentiële relaties.
-4. Controleer of de applicatiecode en de herstelde database bij elkaar passen. Voer niet blind alle historische migraties opnieuw uit: dat kan bestaande tabellen of kolommen dubbel aanmaken of gegevens beschadigen.
-5. Voer alleen migraties uit die aantoonbaar nog ontbreken, in oplopende volgorde en na een nieuwe back-up.
-
-**Scenario 2 – De database is volledig verloren en er is geen databaseback-up**
-
-Dan moet de database opnieuw vanaf nul worden opgebouwd. Voer de SQL-migraties uit de map `site/database/migrations/` uit in deze volgorde:
-
-1. `001_initial_schema.sql`
-2. `002_eendracht_digitaal_modules.sql`
-3. `003_members_import_actions.sql`
-4. `004_user_invitations.sql`
-5. `005_mail_and_password_resets.sql`
-6. `006_music_work_type.sql`
-7. `007_facebook_news.sql`
-8. `008_agenda_module.sql`
-9. `009_content_management.sql`
-10. `010_content_media.sql`
-11. `011_vereniging_menu_bestuur.sql`
-12. `012_fanfare_slagwerk_repetities.sql`
-13. `013_public_menu_structure.sql`
-14. `014_public_pages_sponsors.sql`
-
-Voer de migraties uit op een **lege** database, in bovenstaande volgorde. De eerste migratie legt de basisschema's aan; latere migraties bouwen daarop voort. Gebruik op dit moment de handmatige phpMyAdmin-procedure en controleer elke uitvoering op SQL-fouten. Stop bij de eerste fout en los die op voordat de volgende migratie wordt uitgevoerd.
-
-Na het uitvoeren van de schema-migraties is de database technisch opgebouwd, maar niet automatisch gevuld met alle oorspronkelijke gegevens. Zonder databaseback-up zijn leden, accounts, wachtwoordhashes, agenda-items, CMS-inhoud, sponsorregistraties, bestellingen, betalingen en overige dynamische gegevens verloren en moeten deze uit een andere bron worden teruggezet of opnieuw worden ingevoerd. De SQL-migraties zijn geen vervanging voor een databack-up.
-
-Maak daarna een eerste beheeraccount aan met het beveiligde installatieproces uit `docs/eendracht-digitaal-test-installatie.md`. Controleer ook of een eventueel installatiescript na gebruik van de server wordt verwijderd.
-
-### Fase E – Bestanden en configuratie terugzetten
-
-1. Plaats de back-up van `site/assets/uploads/` terug, inclusief mediabibliotheekbestanden en sponsor-/dirigentenfoto's.
-2. Plaats de back-up van `site/storage/` terug, inclusief `site/storage/music`.
-3. Herstel de juiste omgevingsconfiguratie op de server, met de juiste databasehost, databasenaam, gebruiker en wachtwoord.
-4. Herstel overige benodigde geheimen en integratie-instellingen veilig (SMTP, Facebook/API, cron). Gebruik geen TEST-geheimen in PRODUCTIE.
-5. Controleer bestandsrechten en of beschermde bestanden niet publiek via HTTP benaderbaar zijn.
-
-### Fase F – Validatie en ingebruikname
-
-Voer vóór vrijgave minimaal de volgende controles uit:
-
+### Fase F – Validatie
 - Homepage, navigatie, publieke pagina's en afbeeldingen laden.
-- Beheerlogin werkt; rollen en rechten zijn correct.
-- Leden, agenda, muziekbestanden, CMS-pagina's, media en sponsoren zijn aanwezig.
-- Bestanden kunnen worden geüpload en veilig gedownload.
-- Bestel-/ticketfunctionaliteit en registratie van betalingen werken.
-- SMTP en eventuele externe koppelingen werken.
-- Cronjobs (bijvoorbeeld Facebook-nieuwssynchronisatie indien gebruikt) zijn opnieuw ingesteld.
-- PHP- en webserverlogs bevatten geen kritieke fouten.
-- SSL/HTTPS en redirects werken.
-- Er is een nieuwe database- en bestandenback-up gemaakt na succesvolle herstelvalidatie.
+- Beheerlogin, rollen en rechten werken.
+- Leden, agenda, muziekbestanden, CMS, media en sponsoren zijn aanwezig.
+- Uploaden, mediaverwijzingen en veilige downloads werken.
+- Bestelmodule en handmatige betalingsregistratie werken.
+- SMTP, Facebook-sync en Turnstile zijn gevalideerd.
+- Cronjobs zijn opnieuw ingesteld en aantoonbaar uitgevoerd.
+- PHP-/webserverlogs bevatten geen kritieke fouten.
+- HTTPS, DNS en redirects werken.
+- Nieuwe database- en bestandenback-ups zijn gemaakt.
 
-Laat een bevoegde beheerder de acceptatie uitvoeren en leg herstelpunt, gebruikte commit, uitgevoerde migraties, testresultaten en vrijgave vast.
+Leg gebruikte herstelpunten, commit, migraties, tests, RTO/RPO en vrijgave vast.
 
-## 5. Herstel van alleen database of bestanden
+## 5. Gedeeltelijk herstel en rollback
 
-- **Database beschadigd, bestanden intact:** maak eerst een kopie van de huidige toestand voor analyse. Herstel de database vanaf een consistent back-upmoment. Controleer of bestanden die na dat moment zijn geüpload nog bij databaseverwijzingen passen.
-- **Bestanden verloren, database intact:** herstel uploads en storage vanuit de bestandenback-up. Controleer bestandsnamen/paden en toegangsrechten.
-- **Alleen code-release fout:** rol terug naar de laatst geaccepteerde code-release. Een code-rollback draait databasewijzigingen niet automatisch terug. Controleer daarom altijd of de vorige codeversie compatibel is met de actuele databasestructuur.
+- **Database beschadigd:** bewaar eerst een kopie voor analyse en herstel vanaf een consistent herstelpunt. Controleer daarna verwijzingen naar bestanden die na dat herstelpunt zijn toegevoegd.
+- **Bestanden verloren:** herstel uploads en storage; controleer of databasepaden naar bestaande bestanden verwijzen.
+- **Alleen code-release fout:** rol terug naar de laatst geaccepteerde code-release. Een code-rollback draait databaseschemawijzigingen niet automatisch terug; controleer compatibiliteit met de actuele database.
+- **TEST-herstel:** gebruik uitsluitend TEST-configuratie, TEST-database en TEST-bestanden.
 
-## 6. Nog te realiseren verbeteringen
+## 6. Nog te realiseren continuïteitsmaatregelen
 
-De volgende punten zijn nodig om herstel voorspelbaar en herhaalbaar te maken:
+1. Geautomatiseerde, versleutelde databaseback-ups buiten Webreus.
+2. Bestandenback-ups voor uploads, partituren en overige storage.
+3. Periodieke restoretest in een geïsoleerde omgeving.
+4. RTO/RPO en herstelverantwoordelijkheden vaststellen.
+5. Versleutelde externe kopie van configuratie en toegang tot domein, hosting en GitHub.
+6. Eventueel een gecontroleerde migratierunner met status/dry-run, pas na expliciet ontwerp en testen; nooit automatisch op PRODUCTIE starten.
 
-1. **Geautomatiseerde databaseback-ups:** dagelijks, versleuteld, met retentie en opslag buiten Webreus.
-2. **Bestandenback-ups:** uploads, muziekbestanden en overige serverbestanden meenemen.
-3. **Database-migratierunner:** een gecontroleerd CLI-script dat migraties in volgorde uitvoert, de uitgevoerde migraties registreert in een migratietabel en alleen ontbrekende migraties uitvoert. Het script moet een dry-run/statusfunctie hebben en nooit automatisch op PRODUCTIE starten.
-4. **Schone database-installatie:** een reproduceerbaar installatiecommando of samengestelde schema-baseline waarmee een lege database in één gecontroleerde actie kan worden opgebouwd. Dit is nog niet aanwezig; tot die tijd blijven de 14 SQL-bestanden de bron en worden ze afzonderlijk uitgevoerd.
-5. **Restore-runbook en periodieke oefening:** minimaal jaarlijks een volledige hersteltest in een geïsoleerde omgeving.
-6. **RTO/RPO en verantwoordelijkheden:** samen met bestuur/hostingpartij vaststellen en documenteren.
-7. **Externe kopie van configuratie en toegang:** beheer van secrets, domeinregistrar, GitHub en hostingaccount zo inrichten dat herstel niet afhankelijk is van één persoon.
+## 7. Registratie hersteltest
 
-## 7. Registratie van hersteltest
-
-Leg bij iedere hersteltest of calamiteit vast:
-
-| Gegeven | In te vullen |
+| Gegeven | Vastleggen |
 |---|---|
 | Datum en verantwoordelijke | |
 | Getroffen omgeving | TEST / PRODUCTIE |
 | Oorzaak en impact | |
-| Gebruikt databaseherstelpunt | |
-| Gebruikte bestandenback-up | |
+| Databaseherstelpunt | |
+| Bestandenback-up | |
 | Git-commit/release | |
 | Uitgevoerde migraties | |
-| Starttijd herstel / beschikbaar | |
+| Starttijd / weer beschikbaar | |
 | Werkelijk RTO / RPO | |
 | Testresultaat en restpunten | |
 | Vrijgegeven door | |
@@ -179,6 +131,7 @@ Leg bij iedere hersteltest of calamiteit vast:
 ## 8. Gerelateerde documentatie
 
 - [Hosting en configuratie](eendracht-digitaal-foundation.md)
-- [TEST-installatie en migraties](eendracht-digitaal-test-installatie.md)
-- [Hosting setup en GitHub Secrets](hosting-setup.md)
+- [TEST-installatie en schemaopbouw](eendracht-digitaal-test-installatie.md)
+- [Hosting setup](hosting-setup.md)
 - [Operationele releaseprocedure](operations.md)
+- [Technisch overzicht](technisch-overzicht.md)

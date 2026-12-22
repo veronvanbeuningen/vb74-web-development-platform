@@ -1,62 +1,68 @@
 # Webreus hosting setup
 
-## Target details
-- FTPS host: `ftp.vb74.nl` (use the host name supplied for this account)
-- Explicit FTPS port: `21`.
-- TEST URL: `http://test.vb74.nl`
-- Production URL: `http://productie.vb74.nl` (use HTTPS after SSL is enabled for this subdomain).
-- The FTPS login opens in the account's main directory. The TEST document root is the `test` subfolder directly below it. Set `TEST_FTPS_REMOTE_DIR=test` (relative to the FTPS starting directory). Confirm the path with a harmless test upload before relying on it.
-- The production document root is the `productie` subfolder. Set `PROD_FTPS_REMOTE_DIR=productie` (relative to the same FTPS starting directory). Confirm the path before the first production deployment.
-- SFTP host: `ftp.vb74.nl` (use the host name supplied for this account)
-- SFTP port: `22` unless Webreus specifies another port.
-- TEST URL: `http://test.vb74.nl`
-- The SFTP login opens in the account's main directory. The TEST document root is the `test` subfolder directly below it. Set `TEST_SFTP_REMOTE_DIR=test` (relative to the SFTP starting directory). Confirm the path with a harmless test upload before relying on it.
-- Hosting PHP runtime: owner reports PHP 8.6. Confirm the selected version in the Webreus control panel.
+Dit document beschrijft uitsluitend de hosting- en deploymentinstellingen die bij de huidige GitHub Actions-workflows horen. De actuele workflowbestanden zijn leidend wanneer een instelling wijzigt.
 
-## GitHub Environments and secrets
-Create environment `test` and add:
-- `TEST_FTPS_HOST=ftp.vb74.nl`
+## Omgevingen en documentroots
+
+| Omgeving | Host | Remote map (te verifiëren in hostingaccount) | Workflow |
+|---|---|---|---|
+| TEST | `test.vb74.nl` | `test` relatief aan FTPS-startmap | `Test and deploy TEST` |
+| PRODUCTIE | `productie.vb74.nl` | `productie` relatief aan FTPS-startmap | `Deploy production` |
+
+De FTPS-host is volgens de huidige hostinginrichting `ftp.vb74.nl`. Gebruik expliciete FTPS op poort 21. Controleer bij wijzigingen aan hosting of de remote map nog overeenkomt met de bedoelde documentroot. Zet geen absolute serverpaden of accountgegevens in publieke documentatie.
+
+## GitHub Environments en secrets
+
+Maak de GitHub Environment `test` met de volgende secrets:
+- `TEST_FTPS_HOST`
 - `TEST_FTPS_USERNAME`
 - `TEST_FTPS_PASSWORD`
-- `TEST_FTPS_REMOTE_DIR=test`
+- `TEST_FTPS_REMOTE_DIR` (momenteel `test`)
 
-Create environment `production` and enable required reviewers. Add:
-- `PROD_FTPS_HOST=ftp.vb74.nl`
+Maak de GitHub Environment `production` en schakel **Required reviewers** in. Configureer:
+- `PROD_FTPS_HOST`
 - `PROD_FTPS_USERNAME`
 - `PROD_FTPS_PASSWORD`
-- `PROD_FTPS_REMOTE_DIR=productie`
+- `PROD_FTPS_REMOTE_DIR` (momenteel `productie`)
 
-Set environment variables:
-- TEST: `TEST_BASE_URL=http://test.vb74.nl`
-- Production: `PROD_BASE_URL=http://productie.vb74.nl` until SSL is enabled; then use `https://productie.vb74.nl`.
+De workflow gebruikt geen SFTP-transport. Maak geen SFTP-secrets aan voor deze workflow tenzij de workflowcode expliciet wordt aangepast.
+
+## TEST-deployment
+
+Workflowbestand: `.github/workflows/test-and-deploy-test.yml`.
+
+Bij een push naar `develop`:
+1. GitHub Actions haalt de repository op.
+2. PHP 8.6 en Node.js 22 worden ingesteld.
+3. `scripts/test.sh` voert de geconfigureerde checks uit.
+4. `scripts/package.sh` maakt een release-map en die wordt als artifact bewaard.
+5. Het artifact wordt via expliciete FTPS geüpload naar de TEST-remote map.
+6. De workflow voert een HTTP-smoketest uit op de TEST-homepage.
+
+De workflow gebruikt `dangerous-clean-slate: false`; de volledige remote map wordt dus niet leeggemaakt. Een verouderd `index.html` wordt afzonderlijk verwijderd zodat de PHP-frontcontroller kan worden gebruikt. De workflow maakt beschermde configbestanden alleen aan wanneer ze ontbreken; bestaande configuratie wordt niet overschreven. Controleer eventuele placeholderconfiguratie vóór de eerste functionele test.
+
+## Productiedeployment
+
+Workflowbestand: `.github/workflows/deploy-production.yml`.
+
+Productie wordt handmatig gestart met:
+- het ID van een geslaagde TEST-workflowrun;
+- de exacte commit-SHA van die TEST-release.
+
+De workflow downloadt het artifact van die run en commit en publiceert dit via expliciete FTPS. De GitHub Environment `production` vereist een bevoegde reviewer. De optionele productiesmoketest gebruikt de repository/environment variable `PROD_BASE_URL` wanneer deze is ingesteld.
+
+Een productiedeployment mag nooit worden gestart op basis van een branchnaam alleen. Gebruik uitsluitend het exacte artifact dat op TEST is geaccepteerd.
+
+## Configuratie en database
+
+De applicatieconfiguratie staat in `site/config/test.php` en `site/config/productie.php` op de server. Deze bestanden bevatten databaseverbindingen en mogen niet in Git staan. De deploymentworkflow bewaart bestaande configuratiebestanden.
+
+SQL-migraties, databaseback-ups en back-ups van uploads/storage worden niet door deze workflows uitgevoerd. Zie [TEST-installatie](eendracht-digitaal-test-installatie.md), [Technisch overzicht](technisch-overzicht.md) en [Disaster Recovery](it-continuity-disaster-recovery.md).
 
 ## Credential hygiene
-The hosting password was pasted into a chat. Treat it as compromised: change it in the Webreus portal before use, then store the replacement only in GitHub Environment Secrets. Never put it in repository files, issues, or workflow YAML.
 
-## Deployment safety
-Both deployment workflows use explicit FTPS with TLS (port 21) and do not delete extra files on the server. The same release artifact renders an environment-specific label based on the hostname: TESTOMGEVING on `test.vb74.nl` and PRODUCTIEOMGEVING on `productie.vb74.nl`. Set each remote directory secret to the folder name without a trailing slash; the workflow adds the trailing slash. First deployment must be checked to confirm the remote path is the intended document root. TEST deploys automatically after checks pass. Production remains a separate manually triggered workflow protected by required reviewers and deploys the exact artifact accepted on TEST.
-- `TEST_SFTP_HOST=ftp.vb74.nl`
-- `TEST_SFTP_PORT=22`
-- `TEST_SFTP_USERNAME`
-- `TEST_SFTP_PASSWORD`
-- `TEST_SFTP_REMOTE_DIR=test`
+- Bewaar FTPS-credentials uitsluitend in de juiste GitHub Environment Secrets.
+- Gebruik unieke credentials en roteer deze direct wanneer ze mogelijk zijn gedeeld of gelekt.
+- Zet geen wachtwoorden, tokens, remote accountnamen of andere geheimen in YAML, issues, documentatie of chat.
+- Houd TEST- en PRODUCTIE-credentials strikt gescheiden.
 
-Create environment `production` and enable required reviewers. Add:
-- `PROD_SFTP_HOST`
-- `PROD_SFTP_PORT=22`
-- `PROD_SFTP_USERNAME`
-- `PROD_SFTP_PASSWORD`
-- `PROD_SFTP_REMOTE_DIR` (actual production document root, not the TEST folder)
-
-Set environment variables:
-- TEST: `TEST_BASE_URL=http://test.vb74.nl`
-- Production: `PROD_BASE_URL` to the actual production URL.
-
-## Credential hygiene
-The SFTP password was pasted into a chat. Treat it as compromised: change it in the Webreus portal before use, then store the replacement only in GitHub Environment Secrets. Never put it in repository files, issues, or workflow YAML.
-
-## Deployment safety
-The workflows use SFTP over SSH (port 22) and do not delete extra files on the server. First deployment must be checked to confirm the remote path is the intended test subfolder. Production remains a separate manually triggered workflow protected by required reviewers.
-
-## WordPress
-This starter deploys files only. It does not back up or migrate databases. Before WordPress production deployment, protect environment-specific `wp-config.php`, uploads and database content, and implement host-specific database backups/migrations.

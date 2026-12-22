@@ -1,54 +1,66 @@
 # Facebook-nieuwsintegratie
 
 ## Werking
-De publieke pagina `/nieuws` toont opgeslagen berichten van de Facebook-pagina Muziekvereniging Eendracht Afferden. De officiële Meta Graph API wordt gebruikt; bezoekers krijgen geen Facebook-token te zien. Berichten worden op Facebook-ID ontdubbeld, chronologisch getoond en kunnen in beheer worden verborgen.
+
+De publieke route `/nieuws` toont opgeslagen berichten van de Facebook-pagina Muziekvereniging Eendracht Afferden. De applicatie haalt berichten server-side op via de Meta Graph API. Bezoekers krijgen geen toegangstoken te zien. Berichten worden op Facebook-post-ID ontdubbeld, chronologisch opgeslagen en kunnen vanuit beheer worden verborgen of opnieuw zichtbaar gemaakt. Bijlagen worden uit de attachment-structuur gelezen; dubbele afbeeldings-URL's worden ontdubbeld.
 
 ## Facebook-autorisatie en Page Access Token
-De voorkeursinrichting is een **Meta-systeemgebruiker** in de Business Manager/Business Portfolio:
+
+De voorkeursinrichting gebruikt een Meta-systeemgebruiker in de Business Manager/Business Portfolio:
 1. Maak een systeemgebruiker aan en ken de benodigde beheerrechten toe.
 2. Wijs de systeemgebruiker toe aan de Meta-app.
-3. Wijs ook de Facebook-pagina Muziekvereniging Eendracht Afferden als asset toe aan de systeemgebruiker en geef de benodigde rechten om pagina-informatie en berichten te lezen.
-4. Genereer vanuit de systeemgebruiker een access token voor de juiste Meta-app met de benodigde permissies, waaronder `pages_show_list`, `pages_read_engagement` en `pages_read_user_content` (voor zover deze door de app en het gebruik worden vereist).
-5. Gebruik dit systeemgebruiker-token in de Graph API Explorer voor `me/accounts?fields=id,name,access_token` en haal het `access_token` op bij de juiste Facebook-pagina. Gebruik dit **Page Access Token** voor de website, niet het tijdelijke/user access token.
-6. Controleer het Page Access Token met Meta's Access Token Debugger. Controleer dat het geldig is, van het type `PAGE` is, bij de juiste app hoort en geen geplande verloopdatum heeft.
+3. Wijs de Facebook-pagina Muziekvereniging Eendracht Afferden als asset toe en geef de benodigde leesrechten.
+4. Genereer vanuit de systeemgebruiker een token voor de juiste Meta-app met de door Meta vereiste permissies, waaronder – afhankelijk van de app en Graph API-toegang – `pages_show_list`, `pages_read_engagement` en `pages_read_user_content`.
+5. Gebruik het systeemgebruiker-token om via Graph API `me/accounts?fields=id,name,access_token` het Page Access Token van de juiste pagina op te halen.
+6. Controleer het token met Meta's Access Token Debugger. Controleer app, paginarechten, token-type en geldigheid.
 
-De systeemgebruiker en app moeten toegang houden tot de pagina en de vereiste rechten. Een token zonder geplande verloopdatum kan nog steeds ongeldig worden als het token wordt ingetrokken of de onderliggende gebruiker-, app- of paginarechten veranderen.
+Gebruik voor de website het Page Access Token, niet een tijdelijk user-token. Een token zonder geplande vervaldatum kan nog steeds ongeldig worden als het wordt ingetrokken of de onderliggende gebruiker-, app- of paginarechten veranderen. Controleer de actuele Meta-documentatie bij wijzigingen aan permissies of API-versie.
 
 ## Serverconfiguratie
-Voeg uitsluitend op de TEST-server toe aan `site/config/test.php` (niet aan Git):
-- `FACEBOOK_PAGE_ID`
-- `FACEBOOK_PAGE_ACCESS_TOKEN` (het Page Access Token uit stap 5)
-- `FACEBOOK_NEWS_CRON_SECRET`: een willekeurige sleutel van minimaal 32 tekens.
-- `FACEBOOK_NEWS_CRON_ALLOWED_IPS`: het door Webreus opgegeven bron-IP-adres `46.235.42.143` (controleer bij de eerste test of dit ook als `REMOTE_ADDR` bij de website aankomt).
-- Optioneel `FACEBOOK_GRAPH_API_VERSION` als de gebruikte Meta-app een andere ondersteunde versie vereist.
 
-Genereer de cron-sleutel bijvoorbeeld met PHP: `bin2hex(random_bytes(32))`. Bewaar het Page Access Token en alle sleutels uitsluitend in de beschermde serverconfiguratie. Deel de cron-URL niet en plaats geheimen nooit in broncode, GitHub, documentatie of chat. Het token zelf hoort niet in deze documentatie.
+Plaats instellingen uitsluitend in de beschermde serverconfiguratie (`site/config/test.php` voor TEST en de afzonderlijke productieconfiguratie voor PRODUCTIE):
+- `FACEBOOK_PAGE_ID`
+- `FACEBOOK_PAGE_ACCESS_TOKEN`
+- `FACEBOOK_NEWS_CRON_SECRET`: willekeurige sleutel van minimaal 32 tekens.
+- `FACEBOOK_NEWS_CRON_ALLOWED_IPS`: komma-gescheiden allowlist die nodig is voor HTTP-aanroepen wanneer HTTPS niet actief is.
+- `FACEBOOK_GRAPH_API_VERSION`: optioneel; standaard gebruikt de code `v24.0`.
+
+De PHP-sync gebruikt cURL. Tokens en cron-secrets horen nooit in Git, issues, screenshots, documentatie of chat. Zet nooit een echte cron-URL met geheime sleutel in documentatie.
 
 ## Database
-Voer op TEST eenmalig `site/database/migrations/007_facebook_news.sql` uit nadat migraties 001 t/m 005 aanwezig zijn. Deze migratie maakt de opslag- en synchronisatiestatus-tabellen.
 
-## Uurlijkse synchronisatie
-Het script `site/cron/facebook-news-sync.php` ondersteunt PHP CLI en een beveiligde HTTP-trigger. TEST heeft momenteel geen SSL. Daarom accepteert het script HTTP alleen wanneer:
-1. De geheime sleutel correct is.
-2. Het bron-IP-adres exact voorkomt in `FACEBOOK_NEWS_CRON_ALLOWED_IPS`.
+De Facebook-tabellen worden aangemaakt door `site/database/migrations/007_facebook_news.sql`. Deze migratie hoort na de initiële migraties 001 t/m 006. Controleer vóór uitvoering of de migratie al is toegepast; voer deze niet blind opnieuw uit. Deployment voert SQL-migraties niet uit.
 
-Webreus heeft aangegeven dat de cronjob op dezelfde server draait als de gehoste website en het IP-adres `46.235.42.143` gebruikt. Neem dit adres op in de TEST-configuratie. Controleer bij de eerste test of dit adres ook daadwerkelijk als `REMOTE_ADDR` wordt gezien; bij interne serververzoeken kan de webserver namelijk een lokaal adres registreren. Zonder een overeenkomende bron-IP blijft de HTTP-trigger geblokkeerd. Vertrouw niet op een zelf geraden IP-adres en gebruik geen forwarded-IP-header als vervanging voor `REMOTE_ADDR`.
+## Synchronisatie
 
-Na configuratie wordt de URL:
-`http://test.vb74.nl/cron/facebook-news-sync.php?key=JOUW_GEHEIME_SLEUTEL`
+Script: `site/cron/facebook-news-sync.php`.
 
-Stel de planning in op minuut `0`, uur `*`, dag van de maand `*`, maand `*`, dag van de week `*`. Gebruik uitsluitend TEST. Een geheime sleutel via HTTP blijft zichtbaar voor netwerkverkeer en mogelijk serverlogs; de IP-allowlist beperkt wie de trigger kan uitvoeren maar versleutelt het verkeer niet. Gebruik daarom geen hergebruikte wachtwoorden en schakel over op HTTPS zodra SSL beschikbaar is. PHP CLI blijft ondersteund en verdient de voorkeur wanneer de hosting dit aanbiedt.
+Het script ondersteunt:
+- **PHP CLI:** aanbevolen waar de hosting een CLI-cronjob ondersteunt.
+- **HTTP GET:** uitsluitend met een juiste geheime sleutel. De sleutel moet minimaal 32 tekens lang zijn. Wanneer de aanvraag niet via HTTPS binnenkomt, moet het bron-IP bovendien exact in `FACEBOOK_NEWS_CRON_ALLOWED_IPS` staan. De code gebruikt `REMOTE_ADDR`; forwarded-IP-headers vervangen deze controle niet.
+
+Omdat een HTTP-queryparameter in netwerk- en serverlogs kan belanden, heeft CLI de voorkeur. Gebruik HTTP alleen met de vereiste sleutel en IP-beperking; schakel over op HTTPS zodra dit beschikbaar is. Neem geen concrete geheime URL of niet-geverifieerd bron-IP over uit oude notities.
+
+De geplande frequentie is afhankelijk van de ingestelde server-cronjob. De applicatiecode zelf garandeert geen automatische planning. Leg de daadwerkelijke cronfrequentie en de laatste succesvolle uitvoering vast bij operationeel beheer.
 
 ## Beheer
-In `/beheer?module=nieuws` kunnen bevoegde beheerders handmatig synchroniseren, de laatste synchronisatie en eventuele fout bekijken en berichten verbergen of opnieuw zichtbaar maken. De synchronisatie gebruikt alleen de server-side Page Access Token.
+
+In `/beheer?module=nieuws` kunnen bevoegde beheerders:
+- de laatste synchronisatie en eventuele foutmelding bekijken;
+- handmatig synchroniseren;
+- berichten verbergen of opnieuw zichtbaar maken.
+
+De synchronisatie gebruikt alleen de server-side Page Access Token. Fouten worden in de synchronisatiestatus en serverlog vastgelegd.
 
 ## Validatie
-Controleer na migratie en TEST-deployment:
-1. Facebook-koppeling geeft een geslaagde handmatige synchronisatie.
-2. Nieuwe berichten verschijnen op `/nieuws` en op de nieuwssectie van de homepage.
-3. Herhaalde synchronisatie maakt geen duplicaten.
-4. Verbergen in beheer haalt een bericht uit de publieke pagina.
-5. HTTP-aanroep zonder sleutel wordt geweigerd.
-6. HTTP-aanroep met juiste sleutel maar niet-toegestaan bron-IP wordt geweigerd.
-7. HTTP-aanroep met juiste sleutel vanaf toegestaan Webreus-IP geeft een geslaagde synchronisatie.
-8. De uurlijkse cronjob draait met succes.
+
+Controleer na configuratie:
+1. Een handmatige synchronisatie slaagt.
+2. Berichten verschijnen op `/nieuws` en in de nieuwssectie van de homepage.
+3. Herhaalde synchronisatie veroorzaakt geen dubbele Facebook-posts.
+4. Meerdere foto's bij een post worden correct getoond zonder dubbele afbeeldings-URL's.
+5. Verbergen in beheer haalt een bericht uit de publieke weergave.
+6. Een HTTP-aanroep zonder juiste sleutel wordt geweigerd.
+7. Een HTTP-aanroep zonder HTTPS en vanaf een niet-toegestaan bron-IP wordt geweigerd.
+8. De geplande cronjob draait aantoonbaar volgens de ingestelde frequentie.
+

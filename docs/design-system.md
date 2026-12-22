@@ -38,6 +38,7 @@ Dit document is de verplichte ontwerpstandaard voor Eendracht Digitaal. Het voor
 - Controleer desktop, tablet en mobiel; geen horizontale overflow of verborgen essentiële navigatie.
 - Behoud toetsenbordbediening, zichtbare focus, voldoende contrast en semantische HTML.
 - Mobiele menu's en componenten volgen dezelfde interactiepatronen als de rest van de site.
+- Op mobiel staan de socialmedia-iconen direct onder de laatste menuoptie in het uitklapmenu; ze worden niet met een automatische flexmarge naar de onderkant van het scherm geduwd.
 
 ## 3. Werkwijze voor iedere wijziging
 1. Bekijk de startpagina en minimaal één bestaande pagina met vergelijkbare functionaliteit.
