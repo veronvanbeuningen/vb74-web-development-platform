@@ -13,10 +13,9 @@ Open /beheer en log in met je persoonlijke account. Je ziet alleen onderdelen wa
 | Navigatiegroep | Onderdeel | Waarvoor gebruik je dit? |
 |---|---|---|
 | Start | Dashboard | Startpunt van de beheeromgeving. |
-| Start | Agenda | Activiteiten, repetities en verenigingsagenda. |
-| Vereniging | Ledenadministratie | Leden, lidmaatschappen, accounts en rollen. |
-| Vereniging | Bladmuziekarchief | Muziekstukken, catalogusgegevens en PDF-partituren. |
-| Vereniging | Verkoop & concertkaarten | Producten, evenementen, acties, bestellingen en betalingen. |
+| Vereniging beheer | Ledenadministratie | Leden, lidmaatschappen, accounts en rollen. |
+| Vereniging beheer | Bladmuziekarchief | Muziekstukken, catalogusgegevens en PDF-partituren. |
+| Vereniging beheer | Verkoop & concertkaarten | Producten, evenementen, acties, bestellingen en betalingen. |
 | Website & communicatie | Pagina's & menu | CMS-pagina's, publicatie en navigatie. |
 | Website & communicatie | Formulieren & aanmeldingen | Bestemmingsadressen en ontvangen inzendingen. |
 | Website & communicatie | Mediabibliotheek | Foto's, video's, titels en tags. |
@@ -59,18 +58,18 @@ Ga naar Website & communicatie → Facebook-nieuws. Je kunt de laatste synchroni
 Ga naar Website & communicatie → Sponsoren. Voeg een sponsor toe met naam, optionele website en een logo uit de mediabibliotheek of een nieuw uploadbestand. Je kunt gegevens aanpassen, de volgorde wijzigen of een sponsor verwijderen. Controleer na opslaan de publieke sponsorpagina en de link.
 
 ## 8. Ledenadministratie en accounts
-Ga naar Vereniging → Ledenadministratie. De administratie bevat naam, contactgegevens, geboortedatum, instrument, lidnummer, lidtype, status en startdatum. Je kunt leden handmatig toevoegen of via CSV importeren en exporteren.
+Ga naar Vereniging beheer → Ledenadministratie. De administratie bevat naam, contactgegevens, geboortedatum, instrument, lidnummer, lidtype, status en startdatum. Je kunt leden handmatig toevoegen of via CSV importeren en exporteren.
 
 Gebruik bij CSV-import puntkomma's als scheidingsteken. De import herkent bestaande leden op basis van lidnummer en, als dat ontbreekt, e-mailadres. Controleer het bestand vooraf. Een bevoegde beheerder kan rollen toekennen; de uitnodiging per e-mail is 48 uur geldig. Ken alleen minimaal noodzakelijke rechten toe.
 
 ## 9. Bladmuziekarchief
-Ga naar Vereniging → Bladmuziekarchief. Leg titel, type, componist, arrangeur, uitgever, orkest/sectie en notities vast. Catalogusgegevens kunnen via CSV worden geïmporteerd en geëxporteerd. Partituren worden als PDF geüpload (maximaal 25 MB) en veilig opgeslagen. Gebruik consequente schrijfwijzen zodat de catalogus doorzoekbaar blijft.
+Ga naar Vereniging beheer → Bladmuziekarchief. Leg titel, type, componist, arrangeur, uitgever, orkest/sectie en notities vast. Catalogusgegevens kunnen via CSV worden geïmporteerd en geëxporteerd. Partituren worden als PDF geüpload (maximaal 25 MB) en veilig opgeslagen. Gebruik consequente schrijfwijzen zodat de catalogus doorzoekbaar blijft.
 
 ## 10. Agenda
-Ga naar Start → Agenda. Agenda-items kunnen openbaar of besloten zijn en aan doelgroepen zoals Fanfare, Slagwerk, Leerlingen of Bestuur worden gekoppeld. Leg datum, tijd, locatie, omschrijving en eventuele bijlagen vast. Controleer vóór publicatie de doelgroep en zichtbaarheid. Openbaar gepubliceerde items kunnen op de publieke website verschijnen.
+Ga naar Vereniging beheer → Agenda. Agenda-items kunnen openbaar of besloten zijn en aan doelgroepen zoals Fanfare, Slagwerk, Leerlingen of Bestuur worden gekoppeld. Leg datum, tijd, locatie, omschrijving en eventuele bijlagen vast. Controleer vóór publicatie de doelgroep en zichtbaarheid. Openbaar gepubliceerde items kunnen op de publieke website verschijnen.
 
 ## 11. Verkoop, concertkaarten en acties
-Ga naar Vereniging → Verkoop & concertkaarten.
+Ga naar Vereniging beheer → Verkoop & concertkaarten.
 1. Maak producten aan met naam, omschrijving, prijs en eventuele voorraad.
 2. Maak een concert/evenement met datum, tijd, locatie, ticketprijs en eventueel capaciteit, of maak een actie met één of meer gekoppelde producten.
 3. Controleer de openbare bestelroute /bestellen.
