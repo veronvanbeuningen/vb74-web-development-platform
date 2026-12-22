@@ -922,3 +922,24 @@ body.brand-eendracht>main{
   body.brand-eendracht>.site-header>.desktop-social-row{display:flex!important}
   body.brand-eendracht>header.site-header>nav.desktop-nav>.mobile-nav-socials{display:none!important}
 }
+
+
+/* Desktop correction: social icons belong only in the row above the navigation. */
+@media(min-width:761px){
+  html body.brand-eendracht>header.site-header>.desktop-social-row{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  html body.brand-eendracht>header.site-header>nav#primary-navigation>.mobile-nav-socials{
+    display:none!important;
+    visibility:hidden!important;
+  }
+}
+@media(max-width:760px){
+  html body.brand-eendracht>header.site-header>.desktop-social-row{display:none!important}
+  html body.brand-eendracht>header.site-header>nav#primary-navigation>.mobile-nav-socials{
+    display:flex!important;
+    visibility:visible!important;
+  }
+}
