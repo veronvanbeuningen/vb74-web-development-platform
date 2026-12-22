@@ -818,7 +818,7 @@ body.brand-eendracht>main{
 .sponsors-section .sponsor-panel .button-primary:hover{background:#e8f1fa}
 .club100-banner{position:relative;overflow:hidden;padding:clamp(48px,6vw,76px) clamp(24px,6vw,84px);background:#f2f7fc;color:#173b61}
 .club100-banner:after{content:"♡";position:absolute;right:5%;top:50%;transform:translateY(-55%);font-size:clamp(170px,25vw,340px);line-height:1;color:#174b8608;pointer-events:none}
-.club100-banner-content{position:relative;z-index:1;max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:clamp(18px,3vw,34px)}
+.club100-banner-content{position:relative;z-index:1;max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:clamp(18px,3vw,34px)}.club100-banner-logo{order:2;margin-left:auto}.club100-banner-content>div{order:1}
 .club100-banner-logo{display:block;width:min(170px,22%);max-height:140px;object-fit:contain;flex:0 0 auto;padding:8px;border-radius:12px;background:#fff}
 .club100-banner-content>div{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .club100-banner .section-kicker{color:#3974a8}
