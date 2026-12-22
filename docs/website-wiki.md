@@ -27,6 +27,7 @@ Open /beheer en log in met je persoonlijke account. Je ziet alleen onderdelen wa
 De onderdelen Systeembeheer zijn alleen zichtbaar voor platform- en organisatiebeheerders. Een account met uitsluitend agenda-toegang ziet alleen de agenda.
 
 ## 2. Algemene werkwijze
+- Op mobiel open je de navigatie via het menu. De socialmedia-iconen staan direct onder de laatste menuoptie; ze worden dus niet onderaan het scherm vastgezet.
 - Sla wijzigingen op met de knop in het betreffende formulier en controleer de bevestigingsmelding.
 - Controleer na wijzigingen de publieke website op desktop en mobiel.
 - Houd er rekening mee dat wijzigingen in de beheeromgeving direct zichtbaar kunnen worden op de publieke website.

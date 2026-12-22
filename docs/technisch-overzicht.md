@@ -23,6 +23,8 @@ Eendracht Digitaal is een maatwerk PHP-applicatie en geen WordPress-installatie.
 
 Server-rendered PHP bouwt de pagina's op. PDO verzorgt de verbinding met MySQL/MariaDB. Apache rewrite-regels en .htaccess verzorgen routing en afscherming.
 
+De publieke navigatie gebruikt responsive CSS in `site/assets/css/site.css`. Op mobiel staat de socialmedia-rij (`.mobile-nav-socials`) direct na de menuopties in de uitklapbare navigatie. De mobiele navigatie groeit mee met de inhoud (`min-height: 0`, `max-height: none`, `overflow: visible`); de socialmedia-rij heeft een gewone bovenmarge en wordt niet met een automatische flexmarge naar de onderkant van het scherm geduwd.
+
 ## 3. Technische versies en verificatie
 | Onderdeel | Bekend / bevestigd | Nog te verifiëren |
 |---|---|---|
