@@ -895,12 +895,12 @@ body.brand-eendracht>main{
   .club100-banner:after{right:2%}
 }
 
-/* Mobile navigation: keep social links at the bottom of the open menu panel. */
+/* Mobile navigation: show social links directly below the final menu item. */
 @media(max-width:760px){
   body.brand-eendracht .desktop-nav.is-open{
-    min-height:calc(100dvh - 82px);
-    max-height:calc(100dvh - 82px);
-    overflow-y:auto;
+    min-height:0;
+    max-height:none;
+    overflow:visible;
     display:flex;
     flex-direction:column;
   }
@@ -909,8 +909,8 @@ body.brand-eendracht>main{
     align-items:center;
     gap:16px;
     width:100%;
-    margin:auto 0 0;
-    padding:18px 10px 12px;
+    margin:8px 0 0;
+    padding:12px 10px 4px;
     border-top:1px solid var(--line);
     flex:0 0 auto;
   }
