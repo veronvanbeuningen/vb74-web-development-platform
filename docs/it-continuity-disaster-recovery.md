@@ -100,7 +100,7 @@ Leg gebruikte herstelpunten, commit, migraties, tests, RTO/RPO en vrijgave vast.
 
 - **Database beschadigd:** bewaar eerst een kopie voor analyse en herstel vanaf een consistent herstelpunt. Controleer daarna verwijzingen naar bestanden die na dat herstelpunt zijn toegevoegd.
 - **Bestanden verloren:** herstel uploads en storage; controleer of databasepaden naar bestaande bestanden verwijzen.
-- **Alleen code-release fout:** rol terug naar de laatst geaccepteerde code-release. Een code-rollback draait databaseschem wijzigingen niet automatisch terug; controleer compatibiliteit met de actuele database.
+- **Alleen code-release fout:** rol terug naar de laatst geaccepteerde code-release. Een code-rollback draait databaseschemawijzigingen niet automatisch terug; controleer compatibiliteit met de actuele database.
 - **TEST-herstel:** gebruik uitsluitend TEST-configuratie, TEST-database en TEST-bestanden.
 
 ## 6. Nog te realiseren continuïteitsmaatregelen
