@@ -40,6 +40,34 @@ De exacte frequentie, retentie, opslaglocatie, verantwoordelijke, RTO en RPO moe
 
 Een succesvolle back-uptaak alleen bewijst niet dat een herstel bruikbaar is.
 
+### 3.1 Handmatige noodback-up (eerste veiligstelling)
+
+Voer deze stappen uit zodra een extra handmatige kopie nodig is. Maak de back-up van TEST en PRODUCTIE afzonderlijk en geef bestanden en mappen duidelijk de omgevingsnaam en datum. Sla de kopieën buiten de Webreus-hosting op, bij voorkeur op twee locaties. Een kopie op dezelfde hostingaccount beschermt niet tegen verlies van die account.
+
+**A. Database-export (hoogste prioriteit)**
+1. Open phpMyAdmin of het databasebeheer van de hosting.
+2. Selecteer de TEST-database en exporteer de volledige database als SQL (inclusief structuur en gegevens). Gebruik bij voorkeur de snelle export met SQL-formaat; comprimeren naar `.sql.gz` mag.
+3. Herhaal dit afzonderlijk voor de PRODUCTIE-database. Controleer de databasenaam voordat je exporteert; verwissel TEST en PRODUCTIE nooit.
+4. Bewaar beide exports lokaal en op een tweede, beveiligde locatie. Controleer of de bestanden een plausibele bestandsgrootte hebben en zonder foutmelding kunnen worden geopend/uitgepakt. Een exportbestand is pas bewezen bruikbaar na een proefherstel in een geïsoleerde database.
+
+**B. Uploads en beschermde bestanden**
+1. Maak via FTPS een volledige kopie van `site/assets/uploads/` en `site/storage/` wanneer deze mappen aanwezig zijn.
+2. Behoud de volledige mappenstructuur, bestandsnamen en submappen. Sla TEST en PRODUCTIE apart op.
+3. Controleer na downloaden of de lokale kopie bestanden bevat en vergelijk waar mogelijk aantallen en totale omvang met de server.
+
+**C. Configuratie en toegang**
+1. Stel `site/config/test.php` en `site/config/productie.php` veilig. Deze bestanden bevatten gevoelige instellingen; bewaar ze uitsluitend versleuteld en met beperkte toegang.
+2. Leg daarnaast vast waar de hosting, domein/DNS, GitHub-repository en Meta-app worden beheerd, wie toegang heeft en hoe hersteltoegang wordt verkregen.
+3. Leg cronjob-opdrachten en -schema's vast. Bewaar SMTP-, Facebook-, Turnstile-, database- en FTPS-geheimen niet in een onbeveiligd document of gewone e-mail. Als herstelkopieën van geheimen nodig zijn, bewaar die in een goedgekeurde wachtwoordkluis of versleutelde back-up.
+
+**D. Controle en bewaarbeleid**
+- Gebruik herkenbare namen, bijvoorbeeld `TEST_database_YYYY-MM-DD.sql.gz`, `PRODUCTIE_database_YYYY-MM-DD.sql.gz` en overeenkomstige mappen voor uploads, storage en configuratie.
+- Bewaar minimaal één kopie buiten de hostingaccount en bij voorkeur een tweede kopie op een andere locatie of een externe schijf.
+- Beperk toegang tot database-exporten en uploads: deze kunnen persoonsgegevens en vertrouwelijke verenigingsinformatie bevatten.
+- Noteer datum, omgeving, inhoud, locatie en verantwoordelijke. Controleer periodiek leesbaarheid en voer een hersteltest uit.
+
+Deze handmatige stappen zijn een noodmaatregel en geen vervanging voor geautomatiseerde back-ups, retentie en periodieke restoretests. De huidige deploymentworkflow maakt zelf geen database- of bestandenback-up.
+
 ## 4. Volledig herstel
 
 ### Fase A – Besluit en herstelpunt
