@@ -788,3 +788,7 @@ body.brand-eendracht>main{
 .home-photo-card:hover .home-photo-image img{transform:scale(1.045)}
 @media(max-width:900px){.home-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(max-width:600px){.home-photo-gallery{padding:42px 18px 46px}.home-photo-heading{margin-bottom:22px}.home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.home-photo-card{padding:6px;border-radius:14px}.home-photo-image{border-radius:9px}}
+
+/* Gallery icon for the homepage media teaser */
+.media-gallery-kicker{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-bottom:12px;border-radius:10px;background:#e8f1fb;color:#174b86}
+.media-gallery-kicker svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
