@@ -109,7 +109,7 @@ De beheer-navigatie groepeert verenigingsfuncties onder **Vereniging beheer**: L
 De CMS-module beheert records in content_pages en content_menu_items. De publieke routering en een aantal pagina's/secties zijn rechtstreeks in site/index.php geprogrammeerd. De site gebruikt dus een gemengd model: CMS-tekst en menu-instellingen worden via beheer gewijzigd; vaste templates, bijzondere landingspagina's, formulieren en interacties vragen een codewijziging. Een vaste pagina kan tegelijk CMS- of mediabibliotheekgegevens ophalen.
 
 ## 10. Integraties en servervoorwaarden
-- Facebook: Page ID, Page Access Token, cron-secret en eventuele IP-allowlist in beschermde serverconfiguratie; zie docs/facebook-news.md.
+- Facebook: Page ID, Page Access Token, cron-secret en eventuele IP-allowlist in beschermde serverconfiguratie. Het Page Access Token wordt verkregen via een Meta-systeemgebruiker die aan de app en Facebook-pagina is toegewezen; zie docs/facebook-news.md.
 - Formulieren: openbare formulieren gebruiken Cloudflare Turnstile.
 - Media: PHP GD met WebP-ondersteuning en een schrijfbare uploadmap zijn nodig.
 - Mail: eigen SMTP-helper met TLS; na wijziging van databasegeheim de mailconfiguratie controleren.
