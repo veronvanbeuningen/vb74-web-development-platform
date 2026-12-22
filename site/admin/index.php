@@ -151,18 +151,33 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if($action==='content_media_delete_confirm'){
   if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board'])){http_response_code(403);exit('Niet toegestaan.');}
   $mediaId=(int)($_POST['media_id']??0);
-  $media=one($db,'SELECT id,file_path FROM content_media WHERE id=? AND organization_id=?',[$mediaId,$orgId]);
-  if(!$media){unset($_SESSION['media_delete_preview_id']);flash('Foto niet gevonden.');go('module=media');}
+  $media=one($db,'SELECT id,file_path,mime_type FROM content_media WHERE id=? AND organization_id=?',[$mediaId,$orgId]);
+  if(!$media){unset($_SESSION['media_delete_preview_id']);flash('Mediabestand niet gevonden; mogelijk is het al verwijderd.');go('module=media');}
   $path=(string)$media['file_path'];
-  $db->beginTransaction();
   try{
-   $db->prepare('DELETE FROM content_media WHERE id=? AND organization_id=?')->execute([$mediaId,$orgId]);
+   $db->beginTransaction();
+   $deleteStmt=$db->prepare('DELETE FROM content_media WHERE id=? AND organization_id=?');
+   $deleteStmt->execute([$mediaId,$orgId]);
+   if($deleteStmt->rowCount()!==1)throw new RuntimeException('Geen mediabestand verwijderd. Controleer of het bestand nog bestaat en bij deze vereniging hoort.');
    $db->commit();
-   $fullPath=dirname(__DIR__).$path;
-   if(str_starts_with($path,'/assets/uploads/')&&is_file($fullPath))@unlink($fullPath);
+
+   $fileRemoved=true;$fileMessage='';
+   if(str_starts_with($path,'/assets/uploads/')){
+    $uploadRoot=realpath(dirname(__DIR__).'/assets/uploads');
+    $fullPath=realpath(dirname(__DIR__).$path);
+    if($fullPath!==false&&$uploadRoot!==false&&str_starts_with($fullPath,$uploadRoot.DIRECTORY_SEPARATOR)){
+     if(is_file($fullPath)&&!unlink($fullPath)){$fileRemoved=false;$fileMessage=' Het database-item is verwijderd, maar het fysieke bestand kon niet worden gewist. Controleer de schrijfrechten van de uploadmap.';}
+    }elseif($fullPath!==false){$fileRemoved=false;$fileMessage=' Het database-item is verwijderd, maar het bestand staat buiten de toegestane uploadmap en is daarom niet gewist.';}
+   }
    unset($_SESSION['media_delete_preview_id']);
-   flash('Foto en het bijbehorende bestand zijn verwijderd uit de bibliotheek.');
-  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();error_log('Content media delete failed: '.$e->getMessage());flash('Foto verwijderen is niet gelukt.');}
+   if(!$fileRemoved){error_log('Content media file unlink failed for media ID '.$mediaId.' path '.$path);flash('Media-item uit de bibliotheek verwijderd.'.$fileMessage);}
+   elseif(($media['mime_type']??'')==='video/youtube'){flash('YouTube-video verwijderd uit de mediabibliotheek. De video zelf blijft op YouTube staan.');}
+   else{flash('Mediabestand en databasevermelding zijn verwijderd.');}
+  }catch(Throwable $e){
+   if($db->inTransaction())$db->rollBack();
+   error_log('Content media delete failed for media ID '.$mediaId.': '.$e->getMessage());
+   flash('Media verwijderen is niet gelukt: '.$e->getMessage());
+  }
   go('module=media');
  }
  if($action==='content_media_update'){
