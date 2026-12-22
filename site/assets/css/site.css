@@ -816,15 +816,15 @@ body.brand-eendracht>main{
 .sponsors-section .sponsor-panel span{color:#d0dce8}
 .sponsors-section .sponsor-panel .button-primary{background:#fff;color:#174b86;border:1px solid #fff}
 .sponsors-section .sponsor-panel .button-primary:hover{background:#e8f1fa}
-.club100-banner{position:relative;overflow:hidden;padding:clamp(54px,7vw,88px) clamp(24px,6vw,84px);background:linear-gradient(120deg,#153f70,#0a2340);color:#fff}
-.club100-banner:after{content:"♡";position:absolute;right:5%;top:50%;transform:translateY(-55%);font-size:clamp(170px,25vw,340px);line-height:1;color:#ffffff0b;pointer-events:none}
-.club100-banner-content{position:relative;z-index:1;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:clamp(28px,6vw,76px)}
-.club100-banner-logo{display:block;width:min(230px,28%);max-height:170px;object-fit:contain;flex:0 0 auto;padding:12px;border-radius:16px;background:#fff}
+.club100-banner{position:relative;overflow:hidden;padding:clamp(48px,6vw,76px) clamp(24px,6vw,84px);background:#f2f7fc;color:#173b61}
+.club100-banner:after{content:"♡";position:absolute;right:5%;top:50%;transform:translateY(-55%);font-size:clamp(170px,25vw,340px);line-height:1;color:#174b8608;pointer-events:none}
+.club100-banner-content{position:relative;z-index:1;max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:clamp(18px,3vw,34px)}
+.club100-banner-logo{display:block;width:min(170px,22%);max-height:140px;object-fit:contain;flex:0 0 auto;padding:8px;border-radius:12px;background:#fff}
 .club100-banner-content>div{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.club100-banner .section-kicker{color:#b8d5f3}
-.club100-banner h2{margin:0;color:#fff;font:800 clamp(30px,4vw,44px)/1.1 Manrope,sans-serif}
-.club100-banner p{max-width:660px;margin:0;color:#d0dce8;line-height:1.7}
-.club100-banner .button-light{margin-top:8px}
-.club100-banner .button-light:hover{background:#e8f1fa;color:#174b86}
+.club100-banner .section-kicker{color:#3974a8}
+.club100-banner h2{margin:0;color:#173b61;font:800 clamp(30px,4vw,44px)/1.1 Manrope,sans-serif}
+.club100-banner p{max-width:660px;margin:0;color:#405b75;line-height:1.7}
+.club100-banner .button-light{margin-top:8px;background:#174b86;color:#fff}
+.club100-banner .button-light:hover{background:#0e365f;color:#fff}
 @media(max-width:800px){.opmaat-banner{align-items:flex-start;flex-direction:column;gap:22px}.sponsors-section{grid-template-columns:1fr;gap:32px}}
-@media(max-width:580px){.opmaat-banner{padding:44px 20px 50px}.sponsors-section{padding:44px 20px 50px}.sponsors-section .sponsor-logo-grid-home{grid-template-columns:repeat(2,minmax(0,1fr))}.club100-banner-content{align-items:flex-start;flex-direction:column}.club100-banner-logo{width:min(190px,100%);max-height:130px}}
+@media(max-width:580px){.opmaat-banner{padding:44px 20px 50px}.sponsors-section{padding:44px 20px 50px}.sponsors-section .sponsor-logo-grid-home{grid-template-columns:repeat(2,minmax(0,1fr))}.club100-banner-content{align-items:center;gap:16px}.club100-banner-logo{width:min(112px,24%);max-height:100px}}
