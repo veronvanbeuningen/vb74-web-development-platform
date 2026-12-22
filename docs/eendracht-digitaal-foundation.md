@@ -25,7 +25,7 @@ De map `site/config/` hoort uitsluitend op de server. Deze map wordt via de webs
 
 Gebruik aparte MySQL/MariaDB-databases en gebruikers voor TEST en PRODUCTIE, met minimale rechten en `utf8mb4`. De applicatie gebruikt PDO en de databaseverbinding schakelt exception mode, associative fetches en native prepared statements in.
 
-SQL-bestanden staan in `site/database/migrations/`. Ze worden handmatig en afzonderlijk uitgevoerd; de deploymentworkflow voert geen migraties uit. Raadpleeg [Technisch overzicht – database en migraties](technisch-overzicht.md#7-database-migraties-001020) en [TEST-installatie](eendracht-digitaal-test-installatie.md). Migraties 016 en 017 zijn eerder als geïmporteerd op TEST bevestigd. De overige uitvoerstatus moet rechtstreeks op de database worden gecontroleerd. Nummer 021 is gereserveerd als eerstvolgende vrije migratie wanneer een echte databaseschem wijziging nodig is.
+SQL-bestanden staan in `site/database/migrations/`. Ze worden handmatig en afzonderlijk uitgevoerd; de deploymentworkflow voert geen migraties uit. Raadpleeg [Technisch overzicht](technisch-overzicht.md) en [TEST-installatie](eendracht-digitaal-test-installatie.md). Migraties 016 en 017 zijn eerder als geïmporteerd op TEST bevestigd. De overige uitvoerstatus moet rechtstreeks op de database worden gecontroleerd. Nummer 021 is gereserveerd als eerstvolgende vrije migratie wanneer een echte databaseschem wijziging nodig is.
 
 ## Hosting en servervoorwaarden
 
