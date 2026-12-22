@@ -1,6 +1,6 @@
 # Technisch overzicht – Eendracht Digitaal
 
-**Documentstatus:** 21 december 2026  
+**Documentstatus:** 22 december 2026  
 **Repository:** veronvanbeuningen/vb74-web-development-platform  
 **Gebruikershandleiding:** [Beheerwiki](website-wiki.md)
 
@@ -23,7 +23,7 @@ Eendracht Digitaal is een maatwerk PHP-applicatie en geen WordPress-installatie.
 
 Server-rendered PHP bouwt de pagina's op. PDO verzorgt de verbinding met MySQL/MariaDB. Apache rewrite-regels en .htaccess verzorgen routing en afscherming.
 
-De publieke navigatie gebruikt responsive CSS in `site/assets/css/site.css`. Op mobiel staat de socialmedia-rij (`.mobile-nav-socials`) direct na de menuopties in de uitklapbare navigatie. De mobiele navigatie groeit mee met de inhoud (`min-height: 0`, `max-height: none`, `overflow: visible`); de socialmedia-rij heeft een gewone bovenmarge en wordt niet met een automatische flexmarge naar de onderkant van het scherm geduwd.
+De publieke navigatie gebruikt responsive CSS in `site/assets/css/site.css`. Op mobiel staat de socialmedia-rij (`.mobile-nav-socials`) direct na de laatste menuoptie in de uitklapbare navigatie. De mobiele navigatie groeit mee met de inhoud (`min-height: 0`, `max-height: none`, `overflow: visible`); de socialmedia-rij heeft een gewone bovenmarge en wordt niet met een automatische flexmarge naar de onderkant van het scherm geduwd.
 
 ## 3. Technische versies en verificatie
 | Onderdeel | Bekend / bevestigd | Nog te verifiëren |
@@ -55,7 +55,7 @@ Databasegebruikers, wachtwoorden en configuratiebestanden mogen niet in Git word
 - Productie wordt alleen via de afzonderlijke handmatige workflow en beschermde GitHub Environment vrijgegeven.
 - Een TEST-merge is geen productie-release.
 
-Na iedere merge: controleer de workflowrun op completed/success, controleer de TEST-website, controleer benodigde handmatige migraties en registreer de werkelijk uitgevoerde functionele tests.
+Na iedere merge: controleer de workflowrun op completed/success, controleer de TEST-website, controleer benodigde handmatige migraties en registreer de werkelijk uitgevoerde functionele tests. Een merge of lege statusrespons is op zichzelf geen bewijs dat deployment is geslaagd.
 
 ## 6. TEST-workflow
 Bestand: .github/workflows/test-and-deploy-test.yml.
@@ -92,14 +92,14 @@ SQL-migraties staan in site/database/migrations en moeten handmatig worden uitge
 | 019 | 019_content_page_image_tag.sql | Fototag voor hoofdafbeelding CMS-pagina. |
 | 020 | 020_homepage_youtube_videos.sql | Twee YouTube-items voor homepagegalerij. |
 
-Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Verifieer de status van overige migraties rechtstreeks op de database. Er staat momenteel geen migratie 021 in de repository; 021 is het eerstvolgende vrije nummer als later een databaseschem wijziging nodig is. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
 ## 8. Functionele modules en opslag
 
 De beheer-navigatie groepeert verenigingsfuncties onder **Vereniging beheer**: Ledenadministratie (`module=leden`), Bladmuziekarchief (`module=bladmuziek`), Verkoop & concertkaarten (`module=verkoop`) en Agenda (`module=agenda`). Website & communicatie bevat de CMS-, formulier-, media-, nieuws- en sponsorfuncties.
 - CMS: content_pages en content_menu_items; beheer via module=pagina.
 - Formulieren: public_form_settings en public_form_submissions; beheer via module=formulieren. De instellingenpagina toont per formulier (contact, membership, volunteer, club100 en sponsor) een eigen kaart met bestemmingsmailadres en een directe link naar de bijbehorende inzendingen. De knop 'Ingezonden formulieren' opent alle inzendingen; de lijst ondersteunt filtering via de queryparameter form. De parameter wordt alleen geaccepteerd voor bekende form-codes. Statussen zijn new, in_progress, handled en archived.
-- Media: content_media; beheer via module=media. Afbeeldingsverwerking vereist PHP GD met WebP-ondersteuning.
+- Media: content_media; beheer via module=media. Afbeeldingsverwerking vereist PHP GD met WebP-ondersteuning. Verwijderen verloopt via een aparte controle-/previewdialoog en een afzonderlijke resultaatdialoog. De server controleert organisatie-eigendom en het aantal verwijderde database-records; fysieke uploads worden alleen verwijderd wanneer het opgeloste pad aantoonbaar binnen de uploadmap valt. Een mislukte bestandsopruiming wordt als gedeeltelijk resultaat gemeld.
 - Sponsoren: content_sponsors; beheer via module=sponsoren.
 - Facebook: facebook_news_posts en facebook_news_sync_state; beheer via module=nieuws.
 - Agenda: agenda-items en bijlagen; doelgroepcontrole op basis van rollen/groepen.
