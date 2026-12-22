@@ -792,3 +792,29 @@ body.brand-eendracht>main{
 /* Gallery icon for the homepage media teaser */
 .media-gallery-kicker{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-bottom:12px;border-radius:10px;background:#e8f1fb;color:#174b86}
 .media-gallery-kicker svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Homepage: wisselwerking lichte en donkere redactionele blokken. */
+/* Na de donkere media-teaser volgt Muziekonderwijs in een lichte editorial stijl. */
+.opmaat-banner{position:relative;isolation:isolate;overflow:hidden;width:100%;margin:0;padding:clamp(54px,7vw,88px) clamp(22px,8vw,116px);border-radius:0;background:radial-gradient(ellipse at 12% 18%,#e8f1fa 0,transparent 42%),linear-gradient(135deg,#f8fbfe 0%,#fff 58%,#f1f6fb 100%);color:#17324b}
+.opmaat-banner:after{content:"♫";position:absolute;z-index:-1;right:5%;top:-.28em;color:#174b8610;font:400 clamp(180px,24vw,340px)/1 Georgia,serif;pointer-events:none}
+.opmaat-banner>div,.opmaat-banner>a{position:relative;z-index:1}
+.opmaat-banner .section-kicker{color:#15558d}
+.opmaat-banner h2{color:#17324b}
+.opmaat-banner p{color:#607086}
+.opmaat-banner .button-light{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1px solid #824c8c;border-radius:999px;background:#824c8c;color:#fff;font-size:13px;font-weight:800;text-decoration:none;transition:transform .2s,background .2s}
+.opmaat-banner .button-light:hover{transform:translateY(-2px);background:#693b73}
+/* Steun ons vormt het donkere tegengewicht; sponsorlogo's blijven op lichte kaarten goed leesbaar. */
+.sponsors-section{position:relative;isolation:isolate;overflow:hidden;padding:clamp(54px,7vw,88px) clamp(22px,8vw,116px);background:radial-gradient(ellipse at 88% 20%,#2b5275 0,transparent 38%),linear-gradient(120deg,#0d2742 0%,#173b5b 100%);color:#fff}
+.sponsors-section:after{content:"♪";position:absolute;z-index:-1;left:4%;bottom:-.5em;color:#ffffff0b;font:400 clamp(190px,25vw,350px)/1 Georgia,serif;pointer-events:none}
+.sponsors-section>div{position:relative;z-index:1}
+.sponsors-section .section-kicker{color:#b8d5f3}
+.sponsors-section h2{color:#fff}
+.sponsors-section p{color:#d0dce8}
+.sponsors-section .text-link{display:inline-flex;align-items:center;gap:8px;color:#c5def5}
+.sponsors-section .sponsor-panel{background:#ffffff12;border:1px solid #ffffff35;box-shadow:0 16px 40px #06182a22;backdrop-filter:blur(4px)}
+.sponsors-section .sponsor-panel strong{color:#fff}
+.sponsors-section .sponsor-panel span{color:#d0dce8}
+.sponsors-section .sponsor-panel .button-primary{background:#fff;color:#174b86;border:1px solid #fff}
+.sponsors-section .sponsor-panel .button-primary:hover{background:#e8f1fa}
+@media(max-width:800px){.opmaat-banner{align-items:flex-start;flex-direction:column;gap:22px}.sponsors-section{grid-template-columns:1fr;gap:32px}}
+@media(max-width:580px){.opmaat-banner{padding:44px 20px 50px}.sponsors-section{padding:44px 20px 50px}.sponsors-section .sponsor-logo-grid-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
