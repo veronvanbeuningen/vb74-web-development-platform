@@ -1,7 +1,7 @@
 # Beheerwiki – Eendracht Digitaal
 
 **Doelgroep:** bestuursleden en vrijwilligers die de website en administratie beheren.
-**Technisch naslagwerk:** zie [Technisch overzicht](technisch-overzicht.md).
+**Technisch naslagwerk:** zie [Technisch overzicht](technisch-overzicht.md). Voor de installatie- en herstelprocedures: [TEST-installatie](eendracht-digitaal-test-installatie.md) en [Disaster Recovery](it-continuity-disaster-recovery.md).
 
 Deze handleiding begint met het dagelijkse gebruik van de beheeromgeving. Het technische deel staat apart achterin.
 
@@ -46,6 +46,15 @@ Een gepubliceerde pagina hoeft niet in het menu te staan. Sommige onderdelen zij
 Ga naar Website & communicatie → Mediabibliotheek. Foto's kunnen worden geüpload als JPG, PNG of WebP. Je kunt een titel, meerdere thema-tags en de homepage-selectie vastleggen. De gebruikte thema's omvatten onder meer Maestro, Dinnershow, Eendracht L!VE, Opleiding, Carnaval, Koningsdag, Sinterklaas, Kerst, Concert en Concours, Fanfare, DCAP, Oafersweekend en Overige.
 
 De tag Hoofdpagina wordt gebruikt voor de homepagegalerij en als terugval voor pagina-afbeeldingen. Niet elk beeld is geschikt voor automatische selectie: logo's, posters en te kleine afbeeldingen worden overgeslagen. YouTube-video's kunnen als media-items voor de homepagegalerij worden opgenomen.
+
+### Mediabestand verwijderen
+Verwijderen gebeurt bewust in twee stappen:
+1. Kies bij het mediabestand **Controleren / verwijderen** (de controle opent in een apart venster).
+2. Controleer de preview en de getoonde verwijzingen/gebruikslocaties. Bevestig alleen als je zeker weet dat het juiste item weg mag.
+3. Na de actie verschijnt een apart resultaatvenster. Lees de melding: een databaseverwijzing kan verwijderd zijn terwijl een fysiek bestand niet kon worden opgeruimd. Meld zo'n gedeeltelijk resultaat aan technisch beheer.
+4. Bij twijfel sluit je het venster zonder te bevestigen.
+
+Verwijderen is definitief. Controleer daarom altijd eerst of de foto/video nog op een pagina, in de homepagegalerij of elders wordt gebruikt.
 
 ## 5. Formulieren en aanmeldingen
 Ga naar Website & communicatie → Formulieren. Bovenaan staat de knop **Ingezonden formulieren**; hiermee open je het overzicht van alle ontvangen inzendingen. Daaronder staat voor elk formulier een eigen kaart: Contactformulier, Nieuw lid, Vrijwilliger, Club van 100 en Sponsor. Op iedere kaart kun je het bestemmingsmailadres aanpassen en met **Bekijk inzendingen** direct de inzendingen van dat formulier openen.
