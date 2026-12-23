@@ -962,3 +962,6 @@ body.brand-eendracht>main{
     width: 100%;
   }
 }
+
+/* Seasonal atmosphere: decorative only and never blocks interaction. */
+.seasonal-atmosphere{position:fixed;inset:0 0 auto;z-index:20;height:42px;overflow:hidden;pointer-events:none;display:flex;justify-content:center;opacity:.82}.seasonal-atmosphere span{display:block;width:100%;padding:5px 12px;text-align:center;font-size:19px;letter-spacing:clamp(8px,2vw,24px);text-shadow:0 1px 5px #fff8;white-space:nowrap}.seasonal-christmas{background:linear-gradient(180deg,#eaf5ff9c,transparent)}.seasonal-christmas span{color:#4d9b78;animation:seasonal-drift 12s linear infinite}.seasonal-carnival{background:linear-gradient(180deg,#fff1f77a,transparent)}.seasonal-carnival span{color:#9a3e9b;animation:seasonal-drift 18s ease-in-out infinite alternate}.seasonal-summer{background:linear-gradient(180deg,#fff6d69c,transparent)}.seasonal-summer span{color:#e59b28;animation:seasonal-drift 24s ease-in-out infinite alternate}@keyframes seasonal-drift{0%{transform:translateX(-1.5%)}100%{transform:translateX(1.5%)}}@media(prefers-reduced-motion:reduce){.seasonal-atmosphere span{animation:none}}
