@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/app/bootstrap.php';
 session_name('eendracht_password_reset_complete');
-session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','samesite'=>'Lax','path'=>'/']);
+session_set_cookie_params(['httponly'=>true,'secure'=>app_is_https(),'samesite'=>'Lax','path'=>'/']);
 if(session_status()!==PHP_SESSION_ACTIVE)session_start();
 $db=app_db();if(!$db){http_response_code(503);exit('Dienst tijdelijk niet beschikbaar.');}
 function prch(string $v):string{return htmlspecialchars($v,ENT_QUOTES,'UTF-8');}

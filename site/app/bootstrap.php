@@ -27,6 +27,15 @@ function app_setting(string $key, mixed $default = null): mixed {
     return $privateConfig[$key] ?? $default;
 }
 
+/**
+ * Detect a direct HTTPS request. The application is hosted on Apache and
+ * HTTPS is enforced at the web-server layer by site/.htaccess.
+ */
+function app_is_https(): bool {
+    return isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off'
+        && (string) $_SERVER['HTTPS'] !== '';
+}
+
 date_default_timezone_set((string) app_setting('APP_TIMEZONE', 'Europe/Amsterdam'));
 
 function app_db(): ?PDO {
