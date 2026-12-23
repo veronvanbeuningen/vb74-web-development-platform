@@ -1,11 +1,8 @@
 Options -Indexes
 DirectoryIndex index.php index.html
 
-# Internal PHP code, migrations and private files must never be served.
 RewriteEngine On
 
-# Enforce HTTPS. The certificate must be active on the requested hostname
-# before this redirect is enabled on that hosting environment.
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
@@ -15,24 +12,22 @@ RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
   Require all denied
 </FilesMatch>
 
-# Prevent PHP execution in future public upload folders.
 <IfModule mod_rewrite.c>
+  RewriteRule ^assets/uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
   RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
 </IfModule>
 
-# Eendracht Digitaal routes.
 RewriteRule ^privacyverklaring/?$ privacyverklaring.php [L,QSA]
 RewriteRule ^gegevensverwijderen/?$ - [G,L]
+RewriteRule ^beheer/mailinstellingen/?$ admin/mail-settings.php [L,QSA]
 RewriteRule ^beheer/?$ admin/index.php [L,QSA]
-RewriteRule ^bestellen/?$ /kaarten [R=301,L]
+RewriteRule ^bestellen/?$ kaarten [R=301,L]
 RewriteRule ^kaarten/?$ shop/index.php [L,QSA]
 RewriteRule ^acties/?$ shop/index.php [L,QSA]
 RewriteRule ^account-activeren/?$ account-activeren.php [L,QSA]
 RewriteRule ^wachtwoord-vergeten/?$ wachtwoord-vergeten.php [L,QSA]
 RewriteRule ^wachtwoord-resetten/?$ wachtwoord-resetten.php [L,QSA]
-RewriteRule ^beheer/mailinstellingen/?$ admin/mail-settings.php [L,QSA]
 
-# Route application pages through the front controller.
 <IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

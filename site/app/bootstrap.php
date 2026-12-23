@@ -1,13 +1,20 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Load environment-specific database settings from the protected config
- * directory inside this site's document root. The directory has its own
- * .htaccess deny rule and is also blocked by the site's root rewrite rules.
- */
 $hostName = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
-$environment = $hostName === 'productie.vb74.nl' ? 'productie' : 'test';
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$environment = 'test';
+$basePath = '';
+
+if (preg_match('~^/eendracht/(test|productie)(?:/|$)~i', $requestPath, $matches)) {
+    $environment = strtolower($matches[1]);
+    $basePath = '/eendracht/' . $environment;
+} elseif ($hostName === 'productie.vb74.nl') {
+    $environment = 'productie';
+} elseif ($hostName === 'test.vb74.nl') {
+    $environment = 'test';
+}
+
 $configFile = dirname(__DIR__) . '/config/' . $environment . '.php';
 $privateConfig = [];
 
@@ -16,6 +23,57 @@ if (is_file($configFile)) {
     if (is_array($loadedConfig)) {
         $privateConfig = $loadedConfig;
     }
+}
+
+function app_environment(): string {
+    global $environment;
+    return $environment;
+}
+
+function app_base_path(): string {
+    global $basePath;
+    return $basePath;
+}
+
+function app_url(string $path = ''): string {
+    $path = trim($path);
+    if ($path === '') {
+        return app_base_path() . '/';
+    }
+    if (preg_match('~^(?:[a-z][a-z0-9+.-]*:|//|#)~i', $path)) {
+        return $path;
+    }
+    $basePath = app_base_path();
+    if ($basePath !== '' && ($path === $basePath || str_starts_with($path, $basePath . '/'))) {
+        return $path;
+    }
+    return $basePath . '/' . ltrim($path, '/');
+}
+
+/**
+ * Rewrite root-relative URLs in rendered HTML so the same application works
+ * below /eendracht/test and /eendracht/productie. Binary and non-HTML output
+ * is passed through unchanged.
+ */
+function app_rewrite_html_urls(string $buffer): string {
+    if (app_base_path() === '' || stripos($buffer, '<html') === false) {
+        return $buffer;
+    }
+    return preg_replace_callback(
+        '~\\b(href|src|action|poster|data-src)=("|\\x27)/(?!/)([^"\\x27]*)\\2~i',
+        static function (array $match): string {
+            $url = '/' . $match[3];
+            if (str_starts_with($url, app_base_path() . '/') || $url === app_base_path()) {
+                return $match[0];
+            }
+            return $match[1] . '=' . $match[2] . app_url($url) . $match[2];
+        },
+        $buffer
+    ) ?? $buffer;
+}
+
+if (app_base_path() !== '') {
+    ob_start('app_rewrite_html_urls');
 }
 
 function app_setting(string $key, mixed $default = null): mixed {
@@ -27,10 +85,6 @@ function app_setting(string $key, mixed $default = null): mixed {
     return $privateConfig[$key] ?? $default;
 }
 
-/**
- * Detect a direct HTTPS request. The application is hosted on Apache and
- * HTTPS is enforced at the web-server layer by site/.htaccess.
- */
 function app_is_https(): bool {
     return isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off'
         && (string) $_SERVER['HTTPS'] !== '';

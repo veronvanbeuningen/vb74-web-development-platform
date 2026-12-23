@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/app/mailer.php';
 session_name('eendracht_password_reset');
-session_set_cookie_params(['httponly'=>true,'secure'=>app_is_https(),'samesite'=>'Lax','path'=>'/']);
+session_set_cookie_params(['httponly'=>true,'secure'=>app_is_https(),'samesite'=>'Lax','path'=>(app_base_path()!==''?app_base_path().'/':'/')]);
 if(session_status()!==PHP_SESSION_ACTIVE)session_start();
 $db=app_db();if(!$db){http_response_code(503);exit('Dienst tijdelijk niet beschikbaar.');}
 function prh(string $v):string{return htmlspecialchars($v,ENT_QUOTES,'UTF-8');}
@@ -18,7 +18,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $db->prepare("UPDATE password_resets SET used_at=NOW() WHERE user_id=? AND used_at IS NULL")->execute([$user['id']]);
    $db->prepare("INSERT INTO password_resets(user_id,token_hash,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 60 MINUTE))")->execute([$user['id'],hash('sha256',$token)]);
    $base='https://'.($_SERVER['HTTP_HOST']??'');
-   smtp_send($db,(int)$user['organization_id'],$email,'Wachtwoord opnieuw instellen',"Er is een aanvraag gedaan om je wachtwoord voor Eendracht Digitaal opnieuw in te stellen.\n\nGebruik binnen 60 minuten deze eenmalige link:\n".$base.'/wachtwoord-resetten?token='.$token."\n\nHeb je dit niet aangevraagd? Negeer deze e-mail.");
+   smtp_send($db,(int)$user['organization_id'],$email,'Wachtwoord opnieuw instellen',"Er is een aanvraag gedaan om je wachtwoord voor Eendracht Digitaal opnieuw in te stellen.\n\nGebruik binnen 60 minuten deze eenmalige link:\n".$base.app_url('/wachtwoord-resetten?token='.$token)."\n\nHeb je dit niet aangevraagd? Negeer deze e-mail.");
   }
  }
 }

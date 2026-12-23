@@ -6,8 +6,10 @@ Dit document beschrijft uitsluitend de hosting- en deploymentinstellingen die bi
 
 | Omgeving | Host | Remote map (te verifiëren in hostingaccount) | Workflow |
 |---|---|---|---|
-| TEST | `test.vb74.nl` | `test` relatief aan FTPS-startmap | `Test and deploy TEST` |
-| PRODUCTIE | `productie.vb74.nl` | `productie` relatief aan FTPS-startmap | `Deploy production` |
+| TEST | `https://vb74.nl/eendracht/test/` | `web/eendracht/test` (FTPS-pad nog verifiëren) | `Test and deploy TEST` |
+| PRODUCTIE | `https://vb74.nl/eendracht/productie/` | `web/eendracht/productie` (FTPS-pad nog verifiëren) | `Deploy production` |
+
+De nieuwe padgebaseerde installaties staan als afzonderlijke kopieën onder `web/eendracht/test` en `web/eendracht/productie`. De oude mappen en subdomeinen blijven voorlopig als terugvaloptie bestaan. De applicatie kiest de databaseconfiguratie op basis van het pad en gebruikt per omgeving een eigen sessiecookiepad. De twee omgevingen blijven volledig gescheiden, inclusief database.
 
 De FTPS-host is volgens de huidige hostinginrichting `ftp.vb74.nl`. Gebruik expliciete FTPS op poort 21. Controleer bij wijzigingen aan hosting of de remote map nog overeenkomt met de bedoelde documentroot. Zet geen absolute serverpaden of accountgegevens in publieke documentatie.
 
@@ -24,8 +26,8 @@ De gemelde Let's Encrypt wildcard-CN `*.vb74.nl` dekt subdomeinen zoals `test.vb
 4. Apache `mod_rewrite` en `.htaccess` worden door de hosting ondersteund.
 
 **Controle na deployment:**
-- Open `https://test.vb74.nl` en controleer homepage, navigatie, afbeeldingen, formulieren, beheerlogin en wachtwoordherstel.
-- Open `http://test.vb74.nl` en controleer dat deze automatisch naar HTTPS doorstuurt.
+- Open `https://vb74.nl/eendracht/test/` en controleer homepage, navigatie, afbeeldingen, formulieren, beheerlogin en wachtwoordherstel.
+- Open `http://vb74.nl/eendracht/test/` en controleer dat deze automatisch naar HTTPS doorstuurt.
 - Controleer de browserconsole op mixed-contentmeldingen (HTTP-afbeeldingen, scripts, stylesheets of fonts).
 - Controleer dat sessies en beheerlogin blijven werken; sessiecookies zijn `HttpOnly`, `SameSite=Lax` en bij HTTPS `Secure`.
 - Herhaal dezelfde controle voor PRODUCTIE na een afzonderlijk vrijgegeven productiedeployment.
@@ -39,13 +41,13 @@ Maak de GitHub Environment `test` met de volgende secrets:
 - `TEST_FTPS_HOST`
 - `TEST_FTPS_USERNAME`
 - `TEST_FTPS_PASSWORD`
-- `TEST_FTPS_REMOTE_DIR` (momenteel `test`)
+- `TEST_FTPS_REMOTE_DIR` (moet verwijzen naar de map `web/eendracht/test`, relatief aan de FTPS-startmap; verifieer de precieze FTPS-root in het hostingaccount)
 
 Maak de GitHub Environment `production` en schakel **Required reviewers** in. Configureer:
 - `PROD_FTPS_HOST`
 - `PROD_FTPS_USERNAME`
 - `PROD_FTPS_PASSWORD`
-- `PROD_FTPS_REMOTE_DIR` (momenteel `productie`)
+- `PROD_FTPS_REMOTE_DIR` (moet verwijzen naar de map `web/eendracht/productie`, relatief aan de FTPS-startmap; verifieer de precieze FTPS-root in het hostingaccount)
 
 De workflow gebruikt geen SFTP-transport. Maak geen SFTP-secrets aan voor deze workflow tenzij de workflowcode expliciet wordt aangepast.
 
@@ -59,7 +61,7 @@ Bij een push naar `develop`:
 3. `scripts/test.sh` voert de geconfigureerde checks uit.
 4. `scripts/package.sh` maakt een release-map en die wordt als artifact bewaard.
 5. Het artifact wordt via expliciete FTPS geüpload naar de TEST-remote map.
-6. De workflow voert een HTTP-smoketest uit op de TEST-homepage.
+6. De workflow voert een HTTPS-smoketest uit op `https://vb74.nl/eendracht/test/`.
 
 De workflow gebruikt `dangerous-clean-slate: false`; de volledige remote map wordt dus niet leeggemaakt. Een verouderd `index.html` wordt afzonderlijk verwijderd zodat de PHP-frontcontroller kan worden gebruikt. De workflow maakt beschermde configbestanden alleen aan wanneer ze ontbreken; bestaande configuratie wordt niet overschreven. Controleer eventuele placeholderconfiguratie vóór de eerste functionele test.
 
@@ -71,7 +73,7 @@ Productie wordt handmatig gestart met:
 - het ID van een geslaagde TEST-workflowrun;
 - de exacte commit-SHA van die TEST-release.
 
-De workflow downloadt het artifact van die run en commit en publiceert dit via expliciete FTPS. De GitHub Environment `production` vereist een bevoegde reviewer. De optionele productiesmoketest gebruikt de repository/environment variable `PROD_BASE_URL` wanneer deze is ingesteld.
+De workflow downloadt het artifact van die run en commit en publiceert dit via expliciete FTPS. De GitHub Environment `production` vereist een bevoegde reviewer. De optionele productiesmoketest gebruikt de repository/environment variable `PROD_BASE_URL` wanneer deze is ingesteld. Stel deze in op `https://vb74.nl/eendracht/productie/`.
 
 Een productiedeployment mag nooit worden gestart op basis van een branchnaam alleen. Gebruik uitsluitend het exacte artifact dat op TEST is geaccepteerd.
 

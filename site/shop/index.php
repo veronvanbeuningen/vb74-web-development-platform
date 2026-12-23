@@ -3,9 +3,12 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 require_once dirname(__DIR__) . '/app/mailer.php';
 session_name('eendracht_shop');
-session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','samesite'=>'Lax','path'=>'/']);
+session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','samesite'=>'Lax','path'=>(app_base_path()!==''?app_base_path().'/':'/')]);
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-$pageType=(trim(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/','/')==='acties')?'action':'event';
+$requestPath=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';
+$basePath=app_base_path();
+if($basePath!==''&&($requestPath===$basePath||str_starts_with($requestPath,$basePath.'/'))){$requestPath=substr($requestPath,strlen($basePath))?:'/';}
+$pageType=(trim($requestPath,'/')==='acties')?'action':'event';
 $pageTitle=$pageType==='action'?'Acties & verenigingsverkoop':'Concertkaarten bestellen';
 $pageIntro=$pageType==='action'?'Steun Eendracht met onze acties. Bekijk de lopende acties en bestel eenvoudig online.':'Reserveer kaarten voor onze concerten en evenementen van Eendracht.';
 $db=app_db(); if(!$db){http_response_code(503);exit('Bestellen is tijdelijk niet beschikbaar.');}
