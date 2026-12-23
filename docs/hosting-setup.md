@@ -6,10 +6,10 @@ Dit document beschrijft uitsluitend de hosting- en deploymentinstellingen die bi
 
 | Omgeving | Host | Remote map (te verifiëren in hostingaccount) | Workflow |
 |---|---|---|---|
-| TEST | `https://vb74.nl/eendracht/test/` | `web/eendracht/test` (FTPS-pad nog verifiëren) | `Test and deploy TEST` |
-| PRODUCTIE | `https://vb74.nl/eendracht/productie/` | `web/eendracht/productie` (FTPS-pad nog verifiëren) | `Deploy production` |
+| TEST | `https://vb74.nl/eendracht/test/` | `web/eendracht/test` (bevestigd; FTPS-startmap ligt één niveau boven `web`) | `Test and deploy TEST` |
+| PRODUCTIE | `https://vb74.nl/eendracht/productie/` | `web/eendracht/productie` (FTPS-startmap ligt één niveau boven `web`) | `Deploy production` |
 
-De nieuwe padgebaseerde installaties staan als afzonderlijke kopieën onder `web/eendracht/test` en `web/eendracht/productie`. De oude mappen en subdomeinen blijven voorlopig als terugvaloptie bestaan. De applicatie kiest de databaseconfiguratie op basis van het pad en gebruikt per omgeving een eigen sessiecookiepad. De twee omgevingen blijven volledig gescheiden, inclusief database.
+De nieuwe padgebaseerde installaties staan als afzonderlijke kopieën onder `web/eendracht/test` en `web/eendracht/productie`. De FTPS-login start één niveau boven `web`, dus de remote directory-waarden zijn exact `web/eendracht/test` en `web/eendracht/productie`. De oude mappen en subdomeinen blijven voorlopig als terugvaloptie bestaan. De applicatie kiest de databaseconfiguratie op basis van het URL-pad en gebruikt per omgeving een eigen sessiecookiepad. De twee omgevingen blijven volledig gescheiden, inclusief database.
 
 De FTPS-host is volgens de huidige hostinginrichting `ftp.vb74.nl`. Gebruik expliciete FTPS op poort 21. Controleer bij wijzigingen aan hosting of de remote map nog overeenkomt met de bedoelde documentroot. Zet geen absolute serverpaden of accountgegevens in publieke documentatie.
 
