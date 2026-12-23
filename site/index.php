@@ -5,7 +5,10 @@ require_once __DIR__ . '/app/facebook-news.php';
 require_once __DIR__ . '/app/mailer.php';
 if(session_status()!==PHP_SESSION_ACTIVE) session_start();
 if(empty($_SESSION['public_csrf'])) $_SESSION['public_csrf']=bin2hex(random_bytes(32));
-$requestPath=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';\n$basePath=app_base_path();\nif($basePath!==''&&($requestPath===$basePath||str_starts_with($requestPath,$basePath.'/'))){$requestPath=substr($requestPath,strlen($basePath))?:'/';}\n$path=trim($requestPath,'/');
+$requestPath=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';
+$basePath=app_base_path();
+if($basePath!==''&&($requestPath===$basePath||str_starts_with($requestPath,$basePath.'/'))){$requestPath=substr($requestPath,strlen($basePath))?:'/';}
+$path=trim($requestPath,'/');
 $opmaat=$path==='opmaat'||str_starts_with($path,'opmaat/');
 $contactStatus=(string)($_GET['contact']??'');
 $publicDb=app_db();$publicOrg=null;$publicFormSettings=[];
