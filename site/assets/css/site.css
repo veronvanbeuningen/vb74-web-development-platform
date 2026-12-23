@@ -945,8 +945,8 @@ body.brand-eendracht>main{
 }
 
 
-/* Actueel: desktop heading above the full-width news list. */
-@media (min-width: 761px) {
+/* Actueel: tablet and desktop heading above the full-width news list. */
+@media (min-width: 601px) {
   body.brand-eendracht .news-preview {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
