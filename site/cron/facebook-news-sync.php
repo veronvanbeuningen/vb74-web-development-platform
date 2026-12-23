@@ -3,8 +3,22 @@ declare(strict_types=1);
 
 /**
  * Facebook Page sync for Eendracht.
- * Supports CLI and a key-authenticated HTTP trigger. Because TEST has no TLS,
- * HTTP triggers additionally require an explicit source-IP allowlist.
+ *
+ * Gebruik:
+ * - CLI: php site/cron/facebook-news-sync.php
+ * - HTTP (bijv. via WebReus-cron): GET
+ *   https://<domein>/eendracht/<omgeving>/cron/facebook-news-sync.php?key=<GEHEIME_SLEUTEL>
+ *
+ * Voor HTTP-aanroepen gelden de volgende voorwaarden:
+ * - De geheime sleutel staat in de omgevingsconfiguratie als
+ *   FACEBOOK_NEWS_CRON_SECRET en moet minimaal 32 tekens lang zijn.
+ * - De sleutel wordt als queryparameter 'key' meegestuurd.
+ * - HTTPS is verplicht; HTTP-aanroepen zonder HTTPS worden geweigerd.
+ * - Een IP-allowlist is niet nodig.
+ *
+ * Bewaar de geheime sleutel uitsluitend in de private configuratie of
+ * beveiligde cronconfiguratie. Neem de sleutel niet op in documentatie,
+ * broncode of publiek toegankelijke logs.
  */
 $isCli = PHP_SAPI === 'cli';
 
@@ -12,7 +26,7 @@ if (!$isCli) {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
         http_response_code(405);
         header('Allow: GET');
-        exit("Methode niet toegestaan.\n");
+        exit("Methode niet toegestaan.\\n");
     }
 
     header('Content-Type: text/plain; charset=utf-8');
@@ -25,7 +39,7 @@ if (!$isCli) {
     $providedKey = (string) ($_GET['key'] ?? '');
     if (strlen($expectedKey) < 32 || $providedKey === '' || !hash_equals($expectedKey, $providedKey)) {
         http_response_code(403);
-        exit("Toegang geweigerd.\n");
+        exit("Toegang geweigerd.\\n");
     }
 
     // HTTPS is verplicht voor de HTTP-trigger; een IP-allowlist is niet nodig.
@@ -33,7 +47,7 @@ if (!$isCli) {
         || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
     if (!$isHttps) {
         http_response_code(403);
-        exit("HTTPS is verplicht voor deze cron-aanroep.\n");
+        exit("HTTPS is verplicht voor deze cron-aanroep.\\n");
     }
 } else {
     require_once dirname(__DIR__) . '/app/bootstrap.php';
@@ -53,14 +67,14 @@ try {
     }
 
     $result = facebook_news_sync($db, (int) $organization['id']);
-    echo sprintf("Facebook-sync gereed: %d nieuw, %d bijgewerkt.\n", $result['inserted'], $result['updated']);
+    echo sprintf("Facebook-sync gereed: %d nieuw, %d bijgewerkt.\\n", $result['inserted'], $result['updated']);
 } catch (Throwable $e) {
     error_log('Facebook news cron failed: ' . $e->getMessage());
     if ($isCli) {
-        fwrite(STDERR, $e->getMessage() . "\n");
+        fwrite(STDERR, $e->getMessage() . "\\n");
     } else {
         http_response_code(500);
-        echo "Facebook-synchronisatie mislukt. Controleer de serverlog.\n";
+        echo "Facebook-synchronisatie mislukt. Controleer de serverlog.\\n";
     }
     exit(1);
 }
