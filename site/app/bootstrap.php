@@ -50,6 +50,32 @@ function app_url(string $path = ''): string {
     return $basePath . '/' . ltrim($path, '/');
 }
 
+/**
+ * Rewrite root-relative URLs in rendered HTML so the same application works
+ * below /eendracht/test and /eendracht/productie. Binary and non-HTML output
+ * is passed through unchanged.
+ */
+function app_rewrite_html_urls(string $buffer): string {
+    if (app_base_path() === '' || stripos($buffer, '<html') === false) {
+        return $buffer;
+    }
+    return preg_replace_callback(
+        '~\\b(href|src|action|poster|data-src)=(["\\'])/(?!/)([^"\\']*)\\2~i',
+        static function (array $match): string {
+            $url = '/' . $match[3];
+            if (str_starts_with($url, app_base_path() . '/') || $url === app_base_path()) {
+                return $match[0];
+            }
+            return $match[1] . '=' . $match[2] . app_url($url) . $match[2];
+        },
+        $buffer
+    ) ?? $buffer;
+}
+
+if (app_base_path() !== '') {
+    ob_start('app_rewrite_html_urls');
+}
+
 function app_setting(string $key, mixed $default = null): mixed {
     global $privateConfig;
     $environmentValue = getenv($key);
