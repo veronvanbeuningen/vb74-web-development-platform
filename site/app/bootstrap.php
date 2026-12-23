@@ -60,7 +60,7 @@ function app_rewrite_html_urls(string $buffer): string {
         return $buffer;
     }
     return preg_replace_callback(
-        '~\\b(href|src|action|poster|data-src)=(["\\'])/(?!/)([^"\\']*)\\2~i',
+        '~\\b(href|src|action|poster|data-src)=("|\\x27)/(?!/)([^"\\x27]*)\\2~i',
         static function (array $match): string {
             $url = '/' . $match[3];
             if (str_starts_with($url, app_base_path() . '/') || $url === app_base_path()) {
