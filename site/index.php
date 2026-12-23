@@ -5,7 +5,7 @@ require_once __DIR__ . '/app/facebook-news.php';
 require_once __DIR__ . '/app/mailer.php';
 if(session_status()!==PHP_SESSION_ACTIVE) session_start();
 if(empty($_SESSION['public_csrf'])) $_SESSION['public_csrf']=bin2hex(random_bytes(32));
-$path=trim(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/','/');
+$requestPath=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';\n$basePath=app_base_path();\nif($basePath!==''&&($requestPath===$basePath||str_starts_with($requestPath,$basePath.'/'))){$requestPath=substr($requestPath,strlen($basePath))?:'/';}\n$path=trim($requestPath,'/');
 $opmaat=$path==='opmaat'||str_starts_with($path,'opmaat/');
 $contactStatus=(string)($_GET['contact']??'');
 $publicDb=app_db();$publicOrg=null;$publicFormSettings=[];
@@ -34,7 +34,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&($_POST['action']??'')==='contact_submit
  $turnstileValid=!$turnstileEnabled||verify_turnstile($turnstileToken,$turnstileSecretKey);
  if(!$validCsrf||$trap!==''||!$turnstileValid||$name===''||!filter_var($email,FILTER_VALIDATE_EMAIL)||$subject===''||$message===''){$contactStatus='error';}
  else {try{$contactDb=app_db();$contactOrg=$contactDb?->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch(PDO::FETCH_ASSOC);$body="Naam: {$name}\nTelefoon: {$phone}\nE-mail: {$email}\nOnderwerp: {$subject}\n\nBericht:\n{$message}";$destination=trim((string)($publicFormSettings['contact']['destination_email']??''))?:'info@eendrachtafferden.nl';$sent=$contactDb&&$contactOrg&&smtp_send($contactDb,(int)$contactOrg['id'],$destination,'Websitecontact: '.$subject,$body,$email);$contactStatus=$sent?'sent':'failed';}catch(Throwable $e){error_log('Public contact form failed: '.$e->getMessage());$contactStatus='failed';}}
- header('Location: /contact?contact='.$contactStatus);exit;
+ header('Location: '.app_url('/contact?contact='.$contactStatus));exit;
 }
  
 function store_public_form_image(array $file):string {
