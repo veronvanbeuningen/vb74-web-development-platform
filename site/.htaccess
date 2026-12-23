@@ -3,24 +3,20 @@ DirectoryIndex index.php index.html
 
 RewriteEngine On
 
-# Enforce HTTPS while retaining the complete path and query string.
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
-# Keep application internals and database material inaccessible.
 RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
 
-<FilesMatch "^(\\.env|\\.env\\..*|composer\\.(json|lock)|package(-lock)?\\.json|.*\\.sql|.*\\.log)$">
+<FilesMatch "^(\.env|\.env\..*|composer\.(json|lock)|package(-lock)?\.json|.*\.sql|.*\.log)$">
   Require all denied
 </FilesMatch>
 
-# Prevent PHP execution in public upload folders.
 <IfModule mod_rewrite.c>
-  RewriteRule ^assets/uploads/.*\\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
-  RewriteRule ^uploads/.*\\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
+  RewriteRule ^assets/uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
+  RewriteRule ^uploads/.*\.(php[0-9]?|phtml|phar)$ - [F,L,NC]
 </IfModule>
 
-# Application routes. Relative substitutions keep the installation prefix.
 RewriteRule ^privacyverklaring/?$ privacyverklaring.php [L,QSA]
 RewriteRule ^gegevensverwijderen/?$ - [G,L]
 RewriteRule ^beheer/mailinstellingen/?$ admin/mail-settings.php [L,QSA]
@@ -32,7 +28,6 @@ RewriteRule ^account-activeren/?$ account-activeren.php [L,QSA]
 RewriteRule ^wachtwoord-vergeten/?$ wachtwoord-vergeten.php [L,QSA]
 RewriteRule ^wachtwoord-resetten/?$ wachtwoord-resetten.php [L,QSA]
 
-# Route unknown public paths through the front controller.
 <IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
