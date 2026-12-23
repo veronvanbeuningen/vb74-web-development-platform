@@ -1,16 +1,12 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Resolve the installation prefix and environment from the request path.
- * Legacy subdomains remain supported during the migration.
- */
 $hostName = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
 $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $environment = 'test';
 $basePath = '';
 
-if (preg_match('#^/eendracht/(test|productie)(?:/|$)#i', $requestPath, $matches)) {
+if (preg_match('~^/eendracht/(test|productie)(?:/|$)~i', $requestPath, $matches)) {
     $environment = strtolower($matches[1]);
     $basePath = '/eendracht/' . $environment;
 } elseif ($hostName === 'productie.vb74.nl') {
@@ -19,7 +15,7 @@ if (preg_match('#^/eendracht/(test|productie)(?:/|$)#i', $requestPath, $matches)
     $environment = 'test';
 }
 
-$configFile = __DIR__ . '/../config/' . $environment . '.php';
+$configFile = dirname(__DIR__) . '/config/' . $environment . '.php';
 $privateConfig = [];
 
 if (is_file($configFile)) {
@@ -29,28 +25,29 @@ if (is_file($configFile)) {
     }
 }
 
-/** Return the active deployment environment: test or productie. */
 function app_environment(): string {
     global $environment;
     return $environment;
 }
 
-/** Return the URL prefix for this installation, or an empty string on legacy hosts. */
 function app_base_path(): string {
     global $basePath;
     return $basePath;
 }
 
-/** Build an application-local URL while preserving absolute/external URLs. */
 function app_url(string $path = ''): string {
     $path = trim($path);
     if ($path === '') {
         return app_base_path() . '/';
     }
-    if (preg_match('#^(?:[a-z][a-z0-9+.-]*:|//|#)#i', $path)) {
+    if (preg_match('~^(?:[a-z][a-z0-9+.-]*:|//|#)~i', $path)) {
         return $path;
     }
-    return app_base_path() . '/' . ltrim($path, '/');
+    $basePath = app_base_path();
+    if ($basePath !== '' && ($path === $basePath || str_starts_with($path, $basePath . '/'))) {
+        return $path;
+    }
+    return $basePath . '/' . ltrim($path, '/');
 }
 
 function app_setting(string $key, mixed $default = null): mixed {
@@ -62,9 +59,6 @@ function app_setting(string $key, mixed $default = null): mixed {
     return $privateConfig[$key] ?? $default;
 }
 
-/**
- * Detect a direct HTTPS request. HTTPS is also enforced by .htaccess.
- */
 function app_is_https(): bool {
     return isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off'
         && (string) $_SERVER['HTTPS'] !== '';
