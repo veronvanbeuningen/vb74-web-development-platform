@@ -40,10 +40,10 @@ De repository bewijst niet welke PHP-runtime op de hosting is geselecteerd. Cont
 ## 4. Omgevingen en configuratie
 | Omgeving | Host | Branch / deployment | Database |
 |---|---|---|---|
-| TEST | test.vb74.nl | develop; automatische deployment na geslaagde workflow | c27433_eendracht_test (eerder bevestigd) |
-| PRODUCTIE | productie.vb74.nl | Afzonderlijke handmatige beschermde vrijgave | Afzonderlijke productieconfiguratie; controleer actuele waarde |
+| TEST | https://vb74.nl/eendracht/test/ | develop; automatische deployment via GitHub Actions/FTPS | c27433_eendracht_test (eerder bevestigd) |
+| PRODUCTIE | https://vb74.nl/eendracht/productie/ | Afzonderlijke handmatige beschermde vrijgave | Eigen productieconfiguratie en database |
 
-De documentroot van TEST is eerder bevestigd als /var/www/clients/client27433/web136003/eendracht/test. site/app/bootstrap.php kiest productie.php als de host productie.vb74.nl is en anders test.php. Omgevingsvariabelen hebben voorrang op waarden uit het configuratiebestand.
+De padgebaseerde installaties staan onder `web/eendracht/test` en `web/eendracht/productie`, relatief aan de FTPS-startmap (één niveau boven `web`). `site/app/bootstrap.php` herkent omgevingen aan de hand van `/eendracht/test` en `/eendracht/productie`, met behoud van legacy-hostdetectie voor de oude subdomeinen. De applicatie gebruikt respectievelijk `site/config/test.php` en `site/config/productie.php`; deze bestanden blijven buiten Git. TEST en PRODUCTIE hebben elk een eigen database en sessiecookiepad. Omgevingsvariabelen hebben voorrang op configuratiebestanden.
 
 Databasegebruikers, wachtwoorden en configuratiebestanden mogen niet in Git worden opgenomen. De .htaccess-afscherming van interne mappen is onderdeel van de beveiligingsgrens.
 
@@ -52,7 +52,7 @@ Databasegebruikers, wachtwoorden en configuratiebestanden mogen niet in Git word
 - feature/* en fix/* zijn werkbranches.
 - Pull requests naar develop zijn de standaardroute.
 - Merge naar develop start Test and deploy TEST.
-- Productie wordt alleen via de afzonderlijke handmatige workflow en beschermde GitHub Environment vrijgegeven.
+- Productie wordt alleen via de afzonderlijke handmatige workflow en beschermde GitHub Environment vrijgegeven. De productie-remote map is `web/eendracht/productie`; `PROD_BASE_URL` hoort `https://vb74.nl/eendracht/productie` te bevatten.
 - Een TEST-merge is geen productie-release.
 
 Na iedere merge: controleer de workflowrun op completed/success, controleer de TEST-website, controleer benodigde handmatige migraties en registreer de werkelijk uitgevoerde functionele tests. Een merge of lege statusrespons is op zichzelf geen bewijs dat deployment is geslaagd.
@@ -60,7 +60,7 @@ Na iedere merge: controleer de workflowrun op completed/success, controleer de T
 ## 6. TEST-workflow
 Bestand: .github/workflows/test-and-deploy-test.yml.
 
-De workflow haalt de code op, configureert PHP 8.6 en Node.js 22, voert scripts/test.sh uit, maakt met scripts/package.sh een release-artifact, uploadt het artifact en publiceert dit via SamKirkland/FTP-Deploy-Action v4.3.5 met expliciete FTPS. Daarna voert scripts/smoke-test.sh een TEST-smoketest uit.
+De workflow haalt de code op, configureert PHP 8.6 en Node.js 22, voert scripts/test.sh uit, maakt met scripts/package.sh een release-artifact, uploadt het artifact en publiceert dit via SamKirkland/FTP-Deploy-Action v4.3.5 met expliciete FTPS naar `web/eendracht/test`. Daarna voert `scripts/smoke-test.sh` een TEST-smoketest uit op `TEST_BASE_URL` (standaard `https://vb74.nl/eendracht/test`) met marker `TESTOMGEVING`.
 
 De workflow verwijdert niet de volledige remote directory. FTPS-gegevens staan als secrets in de GitHub Environment test. Configbestanden worden alleen aangemaakt als ze nog ontbreken; bestaande configuratie wordt niet overschreven.
 
