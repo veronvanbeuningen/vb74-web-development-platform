@@ -28,19 +28,12 @@ if (!$isCli) {
         exit("Toegang geweigerd.\n");
     }
 
+    // HTTPS is verplicht voor de HTTP-trigger; een IP-allowlist is niet nodig.
     $isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
         || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
-
     if (!$isHttps) {
-        $allowedRaw = (string) app_setting('FACEBOOK_NEWS_CRON_ALLOWED_IPS', '');
-        $allowedIps = array_values(array_filter(array_map('trim', explode(',', $allowedRaw))));
-        $remoteIp = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-
-        if ($allowedIps === '' || $allowedIps === [] || $remoteIp === ''
-            || !in_array($remoteIp, $allowedIps, true)) {
-            http_response_code(403);
-            exit("HTTP-aanroep geweigerd: bron-IP niet toegestaan of allowlist ontbreekt.\n");
-        }
+        http_response_code(403);
+        exit("HTTPS is verplicht voor deze cron-aanroep.\n");
     }
 } else {
     require_once dirname(__DIR__) . '/app/bootstrap.php';
