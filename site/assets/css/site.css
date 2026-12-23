@@ -943,3 +943,22 @@ body.brand-eendracht>main{
     visibility:visible!important;
   }
 }
+
+
+/* Actueel: desktop heading above the full-width news list. */
+@media (min-width: 761px) {
+  body.brand-eendracht .news-preview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  body.brand-eendracht .news-preview-list {
+    width: 100%;
+    max-width: none;
+  }
+
+  body.brand-eendracht .news-preview-item {
+    width: 100%;
+  }
+}
