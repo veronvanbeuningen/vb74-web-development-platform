@@ -160,6 +160,6 @@ jobs:
           PY
       - name: Smoke test TEST (required)
         env:
-          BASE_URL: http://test.vb74.nl
+          BASE_URL: https://vb74.nl/eendracht/test
           EXPECTED_MARKER: TESTOMGEVING
         run: bash scripts/smoke-test.sh
