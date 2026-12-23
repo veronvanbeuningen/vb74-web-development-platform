@@ -11,6 +11,28 @@ Dit document beschrijft uitsluitend de hosting- en deploymentinstellingen die bi
 
 De FTPS-host is volgens de huidige hostinginrichting `ftp.vb74.nl`. Gebruik expliciete FTPS op poort 21. Controleer bij wijzigingen aan hosting of de remote map nog overeenkomt met de bedoelde documentroot. Zet geen absolute serverpaden of accountgegevens in publieke documentatie.
 
+## SSL/TLS en HTTPS
+
+De applicatie forceert HTTPS via `site/.htaccess`. Alle HTTP-verzoeken worden met een permanente 301-redirect naar dezelfde host, hetzelfde pad en dezelfde querystring op HTTPS doorgestuurd. Deze regel geldt voor zowel TEST als PRODUCTIE zodra de betreffende hostingvirtualhost een geldig certificaat aanbiedt.
+
+De gemelde Let's Encrypt wildcard-CN `*.vb74.nl` dekt subdomeinen zoals `test.vb74.nl` en `productie.vb74.nl`. Een wildcard dekt het hoofddomein `vb74.nl` niet. Als dat hoofddomein of `www.vb74.nl` wordt gebruikt, controleer dan of deze namen ook als SAN in het certificaat staan.
+
+**Voorwaarden vóór activering op een omgeving:**
+1. Het Let's Encrypt-certificaat is uitgegeven, geldig en gekoppeld aan de juiste hosting-domeinconfiguratie.
+2. De certificaatdetails bevatten de exacte hostnaam (voor subdomeinen mag `*.vb74.nl` die hostnaam afdekken).
+3. HTTPS werkt zonder certificaatwaarschuwing op de betreffende host.
+4. Apache `mod_rewrite` en `.htaccess` worden door de hosting ondersteund.
+
+**Controle na deployment:**
+- Open `https://test.vb74.nl` en controleer homepage, navigatie, afbeeldingen, formulieren, beheerlogin en wachtwoordherstel.
+- Open `http://test.vb74.nl` en controleer dat deze automatisch naar HTTPS doorstuurt.
+- Controleer de browserconsole op mixed-contentmeldingen (HTTP-afbeeldingen, scripts, stylesheets of fonts).
+- Controleer dat sessies en beheerlogin blijven werken; sessiecookies zijn `HttpOnly`, `SameSite=Lax` en bij HTTPS `Secure`.
+- Herhaal dezelfde controle voor PRODUCTIE na een afzonderlijk vrijgegeven productiedeployment.
+- Schakel HSTS pas in nadat alle gebruikte domeinen en subdomeinen aantoonbaar permanent via HTTPS werken. HSTS is bewust nog niet ingesteld.
+
+De applicatiecode kan de certificaatuitgifte, DNS, domeinkoppeling of automatische verlenging bij Let's Encrypt niet beheren. Controleer in het hostingpaneel dat automatische verlenging actief is en dat het certificaat ook na verlenging aan de juiste host gekoppeld blijft.
+
 ## GitHub Environments en secrets
 
 Maak de GitHub Environment `test` met de volgende secrets:
@@ -65,4 +87,3 @@ SQL-migraties, databaseback-ups en back-ups van uploads/storage worden niet door
 - Gebruik unieke credentials en roteer deze direct wanneer ze mogelijk zijn gedeeld of gelekt.
 - Zet geen wachtwoorden, tokens, remote accountnamen of andere geheimen in YAML, issues, documentatie of chat.
 - Houd TEST- en PRODUCTIE-credentials strikt gescheiden.
-
