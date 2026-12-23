@@ -3,6 +3,12 @@ DirectoryIndex index.php index.html
 
 # Internal PHP code, migrations and private files must never be served.
 RewriteEngine On
+
+# Enforce HTTPS. The certificate must be active on the requested hostname
+# before this redirect is enabled on that hosting environment.
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 RewriteRule ^(app|config|storage|database|vendor)(/|$) - [F,L,NC]
 
 <FilesMatch "^(\.env|\.env\..*|composer\.(json|lock)|package(-lock)?\.json|.*\.sql|.*\.log)$">
