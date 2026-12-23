@@ -2,13 +2,24 @@
 declare(strict_types=1);
 
 /**
- * Load environment-specific database settings from the protected config
- * directory inside this site's document root. The directory has its own
- * .htaccess deny rule and is also blocked by the site's root rewrite rules.
+ * Resolve the installation prefix and environment from the request path.
+ * Legacy subdomains remain supported during the migration.
  */
 $hostName = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
-$environment = $hostName === 'productie.vb74.nl' ? 'productie' : 'test';
-$configFile = dirname(__DIR__) . '/config/' . $environment . '.php';
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$environment = 'test';
+$basePath = '';
+
+if (preg_match('#^/eendracht/(test|productie)(?:/|$)#i', $requestPath, $matches)) {
+    $environment = strtolower($matches[1]);
+    $basePath = '/eendracht/' . $environment;
+} elseif ($hostName === 'productie.vb74.nl') {
+    $environment = 'productie';
+} elseif ($hostName === 'test.vb74.nl') {
+    $environment = 'test';
+}
+
+$configFile = __DIR__ . '/../config/' . $environment . '.php';
 $privateConfig = [];
 
 if (is_file($configFile)) {
@@ -16,6 +27,30 @@ if (is_file($configFile)) {
     if (is_array($loadedConfig)) {
         $privateConfig = $loadedConfig;
     }
+}
+
+/** Return the active deployment environment: test or productie. */
+function app_environment(): string {
+    global $environment;
+    return $environment;
+}
+
+/** Return the URL prefix for this installation, or an empty string on legacy hosts. */
+function app_base_path(): string {
+    global $basePath;
+    return $basePath;
+}
+
+/** Build an application-local URL while preserving absolute/external URLs. */
+function app_url(string $path = ''): string {
+    $path = trim($path);
+    if ($path === '') {
+        return app_base_path() . '/';
+    }
+    if (preg_match('#^(?:[a-z][a-z0-9+.-]*:|//|#)#i', $path)) {
+        return $path;
+    }
+    return app_base_path() . '/' . ltrim($path, '/');
 }
 
 function app_setting(string $key, mixed $default = null): mixed {
@@ -28,8 +63,7 @@ function app_setting(string $key, mixed $default = null): mixed {
 }
 
 /**
- * Detect a direct HTTPS request. The application is hosted on Apache and
- * HTTPS is enforced at the web-server layer by site/.htaccess.
+ * Detect a direct HTTPS request. HTTPS is also enforced by .htaccess.
  */
 function app_is_https(): bool {
     return isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off'
