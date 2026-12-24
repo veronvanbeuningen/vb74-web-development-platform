@@ -6,7 +6,7 @@ session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS'])&
 if(session_status()!==PHP_SESSION_ACTIVE)session_start();
 $db=app_db();$me=$_SESSION['admin_user']??null;
 if(!$db||!$me){http_response_code(403);exit('Log eerst in.');}
-if(!array_intersect($me['roles']??[],['platform_admin','organization_admin'])){http_response_code(403);exit('Alleen superbeheer en organisatiebeheer kunnen mailinstellingen wijzigen.');}
+if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','website_communication'])){http_response_code(403);exit('Alleen Website beheer en communicatie, organisatiebeheer en superbeheer kunnen mailinstellingen wijzigen.');}
 $org=$db->query("SELECT id FROM organizations WHERE code='eendracht' AND is_active=1")->fetch();if(!$org){http_response_code(503);exit('Vereniging niet beschikbaar.');}$orgId=(int)$org['id'];
 if(empty($_SESSION['mail_csrf']))$_SESSION['mail_csrf']=bin2hex(random_bytes(32));
 $notice='';
