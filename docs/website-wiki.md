@@ -75,6 +75,9 @@ Gebruik bij CSV-import puntkomma's als scheidingsteken. De import herkent bestaa
 ## 9. Bladmuziekarchief
 Ga naar Vereniging beheer → Bladmuziekarchief. Leg titel, type, componist, arrangeur, uitgever, orkest/sectie en notities vast. Catalogusgegevens kunnen via CSV worden geïmporteerd en geëxporteerd. Partituren worden als PDF geüpload (maximaal 25 MB) en veilig opgeslagen. Gebruik consequente schrijfwijzen zodat de catalogus doorzoekbaar blijft.
 
+## Homepage: Actueel
+Op de homepage toont het blok **Actueel** links maximaal vier concerten en acties uit Verkoop & concertkaarten. Alleen items met `sales_open=1` en een `starts_at` in de toekomst worden getoond. Concerten linken naar `/bestellen`, acties naar `/acties`. Rechts staan de meest recente Facebook-nieuwsberichten. Als er geen actieve concerten of acties zijn, verschijnt links een melding. Op mobiele schermen staan de twee kolommen onder elkaar.
+
 ## 10. Agenda
 Ga naar Vereniging beheer → Agenda. Agenda-items kunnen openbaar of besloten zijn en aan doelgroepen zoals Fanfare, Slagwerk, Leerlingen of Bestuur worden gekoppeld. Leg datum, tijd, locatie, omschrijving en eventuele bijlagen vast. Controleer vóór publicatie de doelgroep en zichtbaarheid. Openbaar gepubliceerde items kunnen op de publieke website verschijnen.
 
