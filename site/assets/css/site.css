@@ -1040,3 +1040,9 @@ body.brand-eendracht>main{
 @keyframes summer-sun-drift{0%{transform:translate3d(-5px,4px,0) rotate(-8deg);opacity:.48}50%{opacity:.82}100%{transform:translate3d(12px,-12px,0) rotate(12deg);opacity:.6}}
 @media(max-width:600px){.seasonal-summer-atmosphere .summer-sun-one{top:17%;right:5%}.seasonal-summer-atmosphere .summer-sun-two{left:3%;top:43%}.seasonal-summer-atmosphere .summer-sun-three{right:7%;top:73%}.seasonal-summer-atmosphere .summer-sun-rays{top:-105vw;width:150vw;height:150vw}}
 @media(prefers-reduced-motion:reduce){.seasonal-summer-atmosphere .summer-sun-rays,.seasonal-summer-atmosphere .summer-sun{animation:none!important}}
+
+
+/* Christmas topbar: a soft seasonal green/red treatment, matching the summer and carnival accents. */
+.seasonal-topbar-christmas{background:linear-gradient(90deg,#edf6ee 0%,#f8fbf7 28%,#fff 50%,#fbf2f1 72%,#f8e9e7 100%);border-bottom:1px solid #e6d9d5;}
+.seasonal-topbar-christmas .seasonal-message{color:#286b46;text-shadow:0 1px 0 #fff;}
+.seasonal-topbar-christmas .seasonal-topbar-lights{background:radial-gradient(ellipse at 5% 0%,transparent 0 16px,#34404a 17px 18px,transparent 19px),radial-gradient(circle at 8% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 18% 7px,#4c9a68 0 3px,transparent 5px),radial-gradient(circle at 28% 7px,#d66b64 0 3px,transparent 5px),radial-gradient(circle at 38% 7px,#6ba879 0 3px,transparent 5px),radial-gradient(circle at 48% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 58% 7px,#4c9a68 0 3px,transparent 5px),radial-gradient(circle at 68% 7px,#d66b64 0 3px,transparent 5px),radial-gradient(circle at 78% 7px,#6ba879 0 3px,transparent 5px),radial-gradient(circle at 88% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 98% 7px,#4c9a68 0 3px,transparent 5px);}
