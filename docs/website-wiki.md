@@ -202,9 +202,10 @@ SQL-migraties staan in site/database/migrations en worden niet door de deploymen
 | 018 | Optionele titel bij mediabestanden. |
 | 019 | Fototag voor hoofdafbeelding CMS-pagina. |
 | 020 | Twee YouTube-items voor homepagegalerij. |
-| 021 | Rol Website beheer en communicatie. |
+| 021 | Instellingen voor de seizoenssfeer op de publieke website. |
+| 022 | Rol Website beheer en communicatie. |
 
-Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 voegt de rol `website_communication` toe; voer deze eenmalig uit op TEST voordat de nieuwe rol wordt toegekend. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan voor de instelbare seizoenssfeer. Migratie 022 voegt de rol `website_communication` toe; voer deze eenmalig uit op TEST voordat de nieuwe rol wordt toegekend. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
 ## 21. Integraties en servervoorwaarden
 - **Facebook:** Page ID, Page Access Token, cron-secret en eventuele IP-allowlist in beschermde serverconfiguratie; zie docs/facebook-news.md.
