@@ -2,6 +2,7 @@
 ALTER TABLE events ADD COLUMN sales_deadline DATETIME NULL;
 ALTER TABLE events ADD COLUMN payment_qr_url VARCHAR(1000) NULL;
 ALTER TABLE shop_products ADD COLUMN payment_qr_url VARCHAR(1000) NULL;
+ALTER TABLE sales_orders ADD COLUMN customer_address VARCHAR(500) NULL;
 ALTER TABLE sales_orders ADD COLUMN delivery_method VARCHAR(30) NULL;
 ALTER TABLE sales_orders ADD COLUMN delivery_address VARCHAR(500) NULL;
 ALTER TABLE sales_orders ADD COLUMN delivery_note TEXT NULL;
