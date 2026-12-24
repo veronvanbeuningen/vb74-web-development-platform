@@ -254,7 +254,7 @@ De rol `board` heeft uitsluitend toegang tot de onderdelen onder Vereniging behe
 
 
 ## Verkoopbeheer – Tickets & Acties
-De beheerpagina groepeert het aanmaken van acties/ticketverkopen en het bewerken/verwijderen van bestaande acties achter uitklapknoppen. Bestellingen kunnen per actie of ticket worden gefilterd en afzonderlijk als CSV worden geëxporteerd. QR-code-URL's zijn instelbaar per product of actie; na bestellen wordt de bijbehorende betaalinstructie getoond. Er is geen betaalprovider of automatische betaalcontrole.
+De beheerpagina groepeert het aanmaken van acties/ticketverkopen en het bewerken/verwijderen van bestaande acties achter uitklapknoppen. Bestellingen kunnen per actie of ticket worden gefilterd en afzonderlijk als CSV worden geëxporteerd. QR-codes upload je als JPG-, PNG- of WebP-afbeelding bij een product of actie. Na het plaatsen van een bestelling wordt de bijbehorende QR-code getoond als betaalinstructie. Een actie-QR geldt voor het totaalbedrag; anders worden ingestelde product-QR-codes getoond. Er is geen betaalprovider of automatische betaalcontrole.
 
 ### Oliebollenactie 2026
 - Bestellen tot 24 december 2026 23.59 uur.
