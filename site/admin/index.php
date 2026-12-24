@@ -272,7 +272,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $first=trim((string)($_POST['first_name']??''));$last=trim((string)($_POST['last_name']??''));$status=(string)($_POST['status']??'active');$email=trim((string)($_POST['email']??''));$membershipNumber=trim((string)($_POST['membership_number']??''))?:null;
   if($first===''||$last===''||!in_array($status,['pending','active','paused'],true)||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))){flash('Vul een voornaam, achternaam, geldige lidstatus en eventueel een geldig e-mailadres in.');go('module=leden');}
   $selected=array_values(array_unique(array_filter(array_map('strval',(array)($_POST['roles']??[])))));
-  $allowed=['board','membership_admin','finance','music_manager','teacher','conductor','member','student','fanfare','slagwerk'];
+  $allowed=['board','membership_admin','website_communication','finance','music_manager','teacher','conductor','member','student','fanfare','slagwerk'];
   if(in_array('platform_admin',$roleCodes,true))$allowed=array_merge($allowed,['organization_admin','platform_admin']);
   if(array_diff($selected,$allowed)){flash('Je kunt één of meer toegestane rollen selecteren.');go('module=leden');}
   if($selected&&$email===''){flash('Voor het toekennen van accountrollen is een e-mailadres nodig.');go('module=leden');}
