@@ -143,6 +143,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $db->prepare('DELETE FROM content_sponsors WHERE id=? AND organization_id=?')->execute([(int)($_POST['sponsor_id']??0),$orgId]);flash('Sponsor verwijderd. Het logo blijft beschikbaar in de mediabibliotheek.');go('module=sponsoren');
  }
  if($action==='content_image_upload'){
+  if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','website_communication'])){http_response_code(403);exit('Niet toegestaan.');}
   try{store_content_image($_FILES['image_file']??[], $orgId,(int)$me['id'],$db);flash('Afbeelding geüpload en geconverteerd naar WebP.');}
   catch(Throwable $e){error_log('Content image upload failed: '.$e->getMessage());flash($e->getMessage());}
   go('module=media');
@@ -462,7 +463,7 @@ if(isset($_GET['agenda_file'])){$f=one($db,'SELECT f.original_name,f.stored_name
 $module=(string)($_GET['module']??'dashboard');
 if($me&&!$canBoardManage&&!$canWebsiteManage&&$canMembershipManage&&$module==='dashboard')$module='leden';
 $moduleAllowed=match($module){
- 'agenda'=>(bool)$me,
+ 'agenda'=>(bool)array_intersect($roleCodes,['platform_admin','organization_admin','board','membership_admin','finance','music_manager','teacher','conductor','member','student','fanfare','slagwerk']),
  'leden'=>$canMembershipManage,
  'status','errorlog','techniek','mailinstellingen'=>$canSystemManage,
  'dashboard','bladmuziek','verkoop'=>$canBoardManage,
@@ -478,7 +479,7 @@ $flash=$_SESSION['flash']??'';unset($_SESSION['flash']);$flashModal=$_SESSION['f
 
 <?php if($module==='statistieken'):?>
 <?php
-if(!$canManage){http_response_code(403);exit('Geen toegang.');}
+if(!$canWebsiteManage){http_response_code(403);exit('Geen toegang.');}
 $statCount=static function(PDO $db,string $sql,array $params=[]):int{try{$q=$db->prepare($sql);$q->execute($params);return (int)$q->fetchColumn();}catch(Throwable $e){return 0;}};
 $stats=[
  ['label'=>'Websitepagina\'s','value'=>$statCount($db,'SELECT COUNT(*) FROM content_pages WHERE organization_id=?',[$orgId]),'detail'=>'CMS-pagina’s in beheer'],
@@ -657,7 +658,7 @@ if(isset($_GET['delete_check'],$_SESSION['media_delete_preview_id'])){
 <label>Begint op<input type="datetime-local" name="seasonal_start" value="<?=$seasonal['starts_at']?e(date('Y-m-d\\TH:i',strtotime($seasonal['starts_at']))):''?>"></label>
 <label>Eindigt op<input type="datetime-local" name="seasonal_end" value="<?=$seasonal['ends_at']?e(date('Y-m-d\\TH:i',strtotime($seasonal['ends_at']))):''?>"></label>
 <div class="form-full"><button type="submit">Instellingen opslaan</button></div></form></section>
-<?php elseif($module==='techniek'):?><?php if(!array_intersect($me['roles']??[],['platform_admin','organization_admin'])){http_response_code(403);exit('Geen toegang.');}?>
+<?php elseif($module==='techniek'):?><?php if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','website_communication'])){http_response_code(403);exit('Geen toegang.');}?>
 <h1>Website-wiki</h1><p class="page-intro">Gebruikershandleiding voor het dagelijks beheer van Eendracht Digitaal. Eerst het gebruik van de website en administratie; daarna een apart technisch deel.</p>
 <div class="wiki-layout"><aside class="wiki-toc panel"><strong>Gebruikersdeel</strong>
 <a href="#gebruik-start">1. Inloggen & navigeren</a><a href="#gebruik-pagina">2. Pagina's & menu</a><a href="#gebruik-media">3. Mediabibliotheek</a><a href="#gebruik-formulieren">4. Formulieren</a><a href="#gebruik-nieuws">5. Facebook-nieuws</a><a href="#gebruik-sponsors">6. Sponsoren</a><a href="#gebruik-leden">7. Leden & accounts</a><a href="#gebruik-muziek">8. Bladmuziek</a><a href="#gebruik-agenda">9. Agenda</a><a href="#gebruik-verkoop">10. Verkoop & kaarten</a><a href="#gebruik-mail">11. E-mail</a><a href="#gebruik-rechten">12. Rollen</a><a href="#gebruik-vragen">13. Veelvoorkomende vragen</a>
