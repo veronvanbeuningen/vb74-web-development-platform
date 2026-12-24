@@ -233,3 +233,12 @@ Bij wijzigingen aan functionaliteit, rollen, routes, database, hosting of releas
 
 ---
 *Waar hosting- of databasegegevens niet rechtstreeks zijn bevestigd, staat dat expliciet vermeld.*
+
+## Ledenadministratie en rollen
+- De ledenadministratie bevat één ledenoverzicht met een zoekfilter op naam, e-mailadres en lidnummer.
+- Nieuw lid toevoegen en leden importeren/exporteren staan achter uitklapbare acties om het overzicht compact te houden.
+- Het aparte blok voor beheerrollen is vervallen. Rollen en autorisaties worden bij het bewerken van een lid beheerd.
+- Bij het wijzigen van een bestaand lid worden gegevens en eventuele bestaande accountrollen opgeslagen zonder een uitnodiging te versturen.
+- Bij het aanmaken van een nieuw lid kunnen één of meer rollen worden geselecteerd. Als rollen zijn geselecteerd, is een geldig e-mailadres verplicht en wordt voor het nieuwe account een activatie-uitnodiging verstuurd.
+- De vaste lidsoort wordt intern als `Lid` opgeslagen; de selecteerbare rollen bepalen accounttoegang en verenigingsfuncties.
+- Alleen platform- en organisatiebeheerders kunnen rollen beheren. Alleen platformbeheerders kunnen de rollen `platform_admin` en `organization_admin` toekennen.
