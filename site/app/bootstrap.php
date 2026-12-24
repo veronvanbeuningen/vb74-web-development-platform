@@ -60,7 +60,7 @@ function app_rewrite_html_urls(string $buffer): string {
         return $buffer;
     }
     return preg_replace_callback(
-        '~\\b(href|src|action|poster|data-src)=("|\\x27)/(?!/)([^"\\x27]*)\\2~i',
+        '~\\b(href|src|action|formaction|poster|data-src)=("|\\x27)/(?!/)([^"\\x27]*)\\2~i',
         static function (array $match): string {
             $url = '/' . $match[3];
             if (str_starts_with($url, app_base_path() . '/') || $url === app_base_path()) {
@@ -88,6 +88,31 @@ function app_setting(string $key, mixed $default = null): mixed {
 function app_is_https(): bool {
     return isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off'
         && (string) $_SERVER['HTTPS'] !== '';
+}
+
+/**
+ * Return the canonical origin for absolute links in emails and other
+ * non-browser contexts. APP_ORIGIN may override the detected request host
+ * (origin only, without an application subdirectory).
+ */
+function app_origin(): string {
+    $configured = rtrim(trim((string) app_setting('APP_ORIGIN', '')), '/');
+    if ($configured !== '' && preg_match('~^https?://[a-z0-9.-]+(?::[0-9]{1,5})?$~i', $configured)) {
+        return $configured;
+    }
+    $host = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if ($host === '' || !preg_match('~^[a-z0-9.-]+(?::[0-9]{1,5})?$~i', $host)) {
+        return '';
+    }
+    return (app_is_https() ? 'https' : 'http') . '://' . $host;
+}
+
+/** Build a full URL that preserves the current installation's subdirectory. */
+function app_absolute_url(string $path = ''): string {
+    $url = app_url($path);
+    if (preg_match('~^(?:[a-z][a-z0-9+.-]*:|//|#)~i', $url)) return $url;
+    $origin = app_origin();
+    return $origin === '' ? $url : $origin . (str_starts_with($url, '/') ? $url : '/' . $url);
 }
 
 date_default_timezone_set((string) app_setting('APP_TIMEZONE', 'Europe/Amsterdam'));
