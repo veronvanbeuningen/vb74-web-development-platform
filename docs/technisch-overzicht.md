@@ -148,3 +148,7 @@ De rol `board` heeft uitsluitend toegang tot de modules onder Vereniging beheer:
 ### Homepageblok Actueel
 Het homepageblok Actueel haalt maximaal vier items op uit `events` met `organization_id`, `sales_open=1`, `starts_at>NOW()` en `event_type IN ('event','action')`, oplopend op `starts_at`. Concerten linken naar `/bestellen`, acties naar `/acties`. Facebook-nieuws blijft in de rechterkolom. De twee kolommen worden op smalle schermen gestapeld. De selectie is dynamisch; er is geen extra migratie nodig.
 
+
+
+## Verkoopuitbreiding – migratie 023
+Migratie 023 voegt verkoopdeadlines, QR-betaalinstructies per product/actie en afhaal-/bezorggegevens aan bestellingen toe. De oliebollenactie met zes productvarianten wordt idempotent klaargezet. Bestellingen zijn per actie/ticket te filteren en als CSV te exporteren. QR-betaling is handmatig en wordt niet automatisch gevalideerd.
