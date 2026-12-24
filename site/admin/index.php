@@ -28,6 +28,15 @@ function store_content_image(array $file,int $orgId,int $userId,PDO $db):string{
  $name=bin2hex(random_bytes(16)).'.webp';$full=$dir.'/'.$name;$ok=imagewebp($dst,$full,82);imagedestroy($src);imagedestroy($dst);if(!$ok)throw new RuntimeException('WebP-bestand kon niet worden opgeslagen.');
  $relative='/assets/uploads/'.$name;$db->prepare('INSERT INTO content_media(organization_id,original_name,file_path,mime_type,width,height,file_size,uploaded_by) VALUES(?,?,?,?,?,?,?,?)')->execute([$orgId,mb_substr(basename((string)$file['name']),0,255),$relative,'image/webp',$nw,$nh,(int)filesize($full),$userId]);return $relative;
 }
+function resolve_event_image(PDO $db,int $orgId,int $userId,int $eventId=0):?string{
+ $current=null;
+ if($eventId>0){$q=$db->prepare('SELECT image_path FROM events WHERE id=? AND organization_id=?');$q->execute([$eventId,$orgId]);$current=$q->fetchColumn()?:null;}
+ $file=$_FILES['event_image']??null;
+ if($file&&($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){return store_content_image($file,$orgId,$userId,$db);}
+ $mediaId=(int)($_POST['image_media_id']??0);
+ if($mediaId>0){$q=$db->prepare("SELECT file_path FROM content_media WHERE id=? AND organization_id=? AND mime_type LIKE 'image/%'");$q->execute([$mediaId,$orgId]);$path=$q->fetchColumn();if(!$path)throw new RuntimeException('De geselecteerde mediabibliotheekfoto is niet beschikbaar.');return (string)$path;}
+ return $current;
+}
 function rows(PDO $db,string $sql,array $p=[]):array{$q=$db->prepare($sql);$q->execute($p);return $q->fetchAll();}
 function one(PDO $db,string $sql,array $p=[]):?array{$q=$db->prepare($sql);$q->execute($p);return $q->fetch()?:null;}
 $org=one($db,"SELECT id FROM organizations WHERE code='eendracht' AND is_active=1");
@@ -353,7 +362,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }
  if($action==='delete_event'){$id=(int)($_POST['id']??0);$db->prepare('DELETE FROM events WHERE id=? AND organization_id=?')->execute([$id,$orgId]);flash('Actie / evenement verwijderd.');go('module=verkoop');}
  if($action==='edit_event'){
-  $id=(int)$_POST['id'];$eventType=($_POST['event_type']??'event')==='action'?'action':'event';
+  $id=(int)$_POST['id'];
+  $eventImage=resolve_event_image($db,$orgId,(int)$me['id'],$id);$eventType=($_POST['event_type']??'event')==='action'?'action':'event';
   $startsAt=str_replace('T',' ',(string)$_POST['starts_at']);if(strlen($startsAt)===16)$startsAt.=':00';
   $ticketPrice=$eventType==='event'?max(0,(float)($_POST['ticket_price']??0)):0.0;
   $capacity=$eventType==='event'&&($_POST['ticket_capacity']??'')!==''?(int)$_POST['ticket_capacity']:null;
@@ -372,6 +382,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   flash('Product opgeslagen.');go('module=verkoop');
  }
  if($action==='event'){
+  $eventImage=resolve_event_image($db,$orgId,(int)$me['id']);
   $eventType=($_POST['event_type']??'event')==='action'?'action':'event';
   $ticketPrice=$eventType==='event'?max(0,(float)($_POST['ticket_price']??0)):0.0;
   $capacity=$eventType==='event'&&($_POST['ticket_capacity']??'')!==''?(int)$_POST['ticket_capacity']:null;
