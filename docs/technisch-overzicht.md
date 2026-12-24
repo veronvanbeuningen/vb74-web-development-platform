@@ -152,3 +152,7 @@ Het homepageblok Actueel haalt maximaal vier items op uit `events` met `organiza
 
 ## Verkoopuitbreiding – migratie 023
 Migratie 023 voegt verkoopdeadlines, QR-betaalinstructies per product/actie en afhaal-/bezorggegevens aan bestellingen toe. De oliebollenactie met zes productvarianten wordt idempotent klaargezet. Bestellingen zijn per actie/ticket te filteren en als CSV te exporteren. QR-betaling is handmatig en wordt niet automatisch gevalideerd.
+
+
+## Migratie 024 – afbeeldingen bij verkoopacties
+`024_event_images.sql` voegt `events.image_path` toe. Beheer gebruikt de bestaande veilige image-uploadhelper (WebP-conversie) en content_media voor bibliotheekselectie; de publieke bestelpagina toont de gekoppelde afbeelding boven het formulier.
