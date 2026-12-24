@@ -143,3 +143,7 @@ Bij een update van een bestaand lid worden geselecteerde bestaande accountrollen
 
 ### Autorisaties Bestuur en Website beheer
 De rol `board` heeft uitsluitend toegang tot de modules onder Vereniging beheer: agenda, bladmuziekarchief, ledenadministratie en verkoop/concertkaarten. De aparte rol `website_communication` heeft toegang tot Website & communicatie en Techniek (e-mailinstellingen, PHP-errorlog, status en website-wiki), maar niet tot Vereniging beheer en niet tot roltoekenning. Alleen `organization_admin` en `platform_admin` kunnen rollen toekennen en beheren.
+
+### Homepageblok Actueel
+Het homepageblok Actueel haalt maximaal vier items op uit `events` met `organization_id`, `sales_open=1`, `starts_at>NOW()` en `event_type IN ('event','action')`, oplopend op `starts_at`. Concerten linken naar `/bestellen`, acties naar `/acties`. Facebook-nieuws blijft in de rechterkolom. De twee kolommen worden op smalle schermen gestapeld. De selectie is dynamisch; er is geen extra migratie nodig.
+
