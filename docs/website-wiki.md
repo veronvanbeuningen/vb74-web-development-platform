@@ -169,10 +169,10 @@ De repository bevestigt niet de exacte PHP-runtime op de hosting, noch de MySQL/
 ## 19. Omgevingen en configuratie
 | Omgeving | Host | Branch / deployment | Database |
 |---|---|---|---|
-| TEST | test.vb74.nl | develop; deployment na geslaagde workflow | c27433_eendracht_test (eerder bevestigd) |
-| PRODUCTIE | productie.vb74.nl | Afzonderlijke handmatige, beschermde vrijgave | Afzonderlijke productieconfiguratie; serverwaarde controleren |
+| TEST | https://vb74.nl/eendracht/test/ | `develop`; automatische deployment via GitHub Actions/FTPS | `c27433_eendracht_test` (eerder bevestigd) |
+| PRODUCTIE | https://vb74.nl/eendracht/productie/ | Afzonderlijke handmatige, beschermde vrijgave | Eigen productieconfiguratie en database |
 
-De documentroot van TEST is eerder bevestigd als /var/www/clients/client27433/web136003/eendracht/test. site/app/bootstrap.php kiest de configuratie op basis van de hostnaam. Omgevingsvariabelen hebben voorrang. Configuratiebestanden en geheimen staan uitsluitend op de server of in GitHub Environment Secrets.
+De padgebaseerde installaties staan onder `web/eendracht/test` en `web/eendracht/productie`, relatief aan de FTPS-startmap (deze startmap ligt één niveau boven `web`). De oude subdomeininstallaties blijven voorlopig als terugvaloptie bestaan. `site/app/bootstrap.php` herkent TEST en PRODUCTIE op basis van het URL-pad (`/eendracht/test` en `/eendracht/productie`) en behoudt legacy-detectie voor `test.vb74.nl` en `productie.vb74.nl`. De configuratiebestanden `test.php` en `productie.php` staan buiten Git in de map `config/`. De omgevingen gebruiken afzonderlijke databases en sessiecookiepaden. Omgevingsvariabelen hebben voorrang. Configuratiebestanden en geheimen staan uitsluitend op de server of in GitHub Environment Secrets.
 
 ## 20. Database en migraties
 SQL-migraties staan in site/database/migrations en worden niet door de deploymentworkflow uitgevoerd. Controleer de actuele databaseschema's voordat je een migratie uitvoert. Maak vooraf een passende back-up en voer migraties in de juiste volgorde uit.
@@ -212,10 +212,10 @@ Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke d
 ## 22. CI/CD, branches en releases
 - develop is de integratiebranch voor TEST; feature/* en fix/* zijn werkbranches.
 - Pull requests naar develop zijn de standaardroute.
-- De workflow Test and deploy TEST voert projectchecks uit, maakt een release-artifact en publiceert dit via FTPS.
+- De workflow Test and deploy TEST voert projectchecks uit, maakt een release-artifact en publiceert dit via FTPS naar `web/eendracht/test`; `TEST_BASE_URL` is `https://vb74.nl/eendracht/test`.
 - Controleer na merge de workflow op completed/success en test de gewijzigde functionaliteit op TEST.
 - SQL-migraties en databaseback-ups maken geen deel uit van de deploymentworkflow.
-- Productie wordt alleen via de afzonderlijke handmatige en beschermde workflow vrijgegeven.
+- Productie wordt alleen via de afzonderlijke handmatige en beschermde workflow vrijgegeven; `PROD_FTPS_REMOTE_DIR` wijst naar `web/eendracht/productie` en `PROD_BASE_URL` naar `https://vb74.nl/eendracht/productie`.
 
 ## 23. Beveiliging en continuïteit
 - Autorisatie op basis van rollen, sessiebeveiliging en CSRF-controle.
