@@ -1046,3 +1046,33 @@ body.brand-eendracht>main{
 .seasonal-topbar-christmas{background:linear-gradient(90deg,#edf6ee 0%,#f8fbf7 28%,#fff 50%,#fbf2f1 72%,#f8e9e7 100%);border-bottom:1px solid #e6d9d5;}
 .seasonal-topbar-christmas .seasonal-message{color:#286b46;text-shadow:0 1px 0 #fff;}
 .seasonal-topbar-christmas .seasonal-topbar-lights{background:radial-gradient(ellipse at 5% 0%,transparent 0 16px,#34404a 17px 18px,transparent 19px),radial-gradient(circle at 8% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 18% 7px,#4c9a68 0 3px,transparent 5px),radial-gradient(circle at 28% 7px,#d66b64 0 3px,transparent 5px),radial-gradient(circle at 38% 7px,#6ba879 0 3px,transparent 5px),radial-gradient(circle at 48% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 58% 7px,#4c9a68 0 3px,transparent 5px),radial-gradient(circle at 68% 7px,#d66b64 0 3px,transparent 5px),radial-gradient(circle at 78% 7px,#6ba879 0 3px,transparent 5px),radial-gradient(circle at 88% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 98% 7px,#4c9a68 0 3px,transparent 5px);}
+
+
+/* Homepage Actueel: actieve concerten/acties links en Facebook-nieuws rechts. */
+body.brand-eendracht .news-preview{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  column-gap:clamp(24px,5vw,72px);
+  row-gap:24px;
+  align-items:start;
+}
+body.brand-eendracht .news-preview-heading{grid-column:1/-1;}
+body.brand-eendracht .current-events-column,
+body.brand-eendracht .news-preview-list{min-width:0;width:100%;display:flex;flex-direction:column;gap:14px;}
+body.brand-eendracht .current-events-list{display:grid;gap:12px;}
+body.brand-eendracht .current-event-card{padding:18px 20px;border:1px solid #e1e8ee;border-radius:8px 8px 22px 8px;background:#f8fafc;}
+body.brand-eendracht .current-event-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:9px;}
+body.brand-eendracht .current-event-type{font-size:10px;font-weight:800;letter-spacing:.12em;color:#15558d;}
+body.brand-eendracht .current-event-meta time{font-size:12px;color:#68788a;}
+body.brand-eendracht .current-event-card h3{margin:0 0 6px;font:800 19px/1.25 Manrope,sans-serif;color:#172e45;}
+body.brand-eendracht .current-event-card p{margin:5px 0;color:#607086;font-size:13px;line-height:1.6;}
+body.brand-eendracht .current-event-card .current-event-venue{font-weight:700;color:#45596d;}
+body.brand-eendracht .current-event-link{display:inline-flex;align-items:center;gap:8px;margin-top:8px;color:#15558d;font-size:12px;font-weight:800;text-decoration:none;}
+body.brand-eendracht .current-event-link:hover{text-decoration:underline;}
+body.brand-eendracht .current-events-empty{padding:24px;border:1px dashed #cbd6e0;border-radius:8px 8px 22px 8px;background:#f8fafc;display:flex;flex-direction:column;gap:7px;}
+body.brand-eendracht .current-events-empty strong{font:700 16px Manrope,sans-serif;color:#263e55;}
+body.brand-eendracht .current-events-empty span{font-size:13px;line-height:1.6;color:#68788a;}
+body.brand-eendracht .news-preview-list>.section-kicker{display:block;}
+@media(max-width:580px){
+  body.brand-eendracht .news-preview{grid-template-columns:minmax(0,1fr);row-gap:22px;}
+  body.brand-eendracht .news-preview-heading{grid-column:1;}
+}
