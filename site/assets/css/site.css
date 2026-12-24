@@ -980,3 +980,49 @@ body.brand-eendracht>main{
 .seasonal-atmosphere .christmas-tree{position:absolute;top:88px;right:18px;font-size:clamp(110px,18vw,250px);line-height:1;text-shadow:0 3px 12px #1c344466;transform-origin:50% 90%;animation:tree-sway 5s ease-in-out infinite alternate;}
 @media(max-width:600px){.seasonal-topbar{min-height:40px;padding:8px 10px 7px}.seasonal-topbar .seasonal-message{font-size:13px;padding:2px 8px}.seasonal-atmosphere .christmas-tree{top:105px;right:8px;font-size:clamp(96px,25vw,150px);}}
 @media(prefers-reduced-motion:reduce){.seasonal-topbar-lights,.seasonal-atmosphere *{animation:none!important;}}
+
+
+/* Seasonal theme details: icons, carnival confetti and fixed Christmas tree. */
+.seasonal-topbar-icons{display:inline-flex;align-items:center;gap:clamp(5px,1.2vw,14px);flex:0 0 auto;font-size:clamp(17px,2vw,23px);line-height:1;white-space:nowrap;filter:drop-shadow(0 1px 1px #fff9);}
+.seasonal-topbar-carnival .seasonal-topbar-icons{filter:drop-shadow(0 1px 1px #fff);animation:seasonal-icon-bounce 2.2s ease-in-out infinite alternate;}
+.seasonal-topbar-summer .seasonal-topbar-icons{animation:summer-icon-float 3.8s ease-in-out infinite alternate;}
+.seasonal-topbar .seasonal-message{flex:0 1 auto;}
+.seasonal-atmosphere .christmas-tree{top:auto;right:calc(clamp(18px,3vw,34px) + 54px + 14px);bottom:clamp(18px,3vw,34px);font-size:clamp(82px,11vw,148px);line-height:1;z-index:1;transform-origin:50% 100%;}
+.seasonal-carnival-atmosphere{z-index:20;}
+.carnival-fall{position:absolute;inset:0;overflow:hidden;}
+.carnival-fall i,.carnival-fall b{position:absolute;top:-8vh;display:block;font-style:normal;font-weight:800;line-height:1;will-change:transform,opacity;animation:carnival-fall-down linear infinite;}
+.carnival-fall i{font-size:clamp(13px,1.8vw,22px);text-shadow:0 1px 3px #fff9;}
+.carnival-fall i:nth-child(1){left:4%;color:#e33d75;animation-duration:10s;animation-delay:-7s}
+.carnival-fall i:nth-child(2){left:11%;color:#f3b51b;animation-duration:13s;animation-delay:-2s}
+.carnival-fall i:nth-child(3){left:18%;color:#348bd5;animation-duration:11s;animation-delay:-9s}
+.carnival-fall i:nth-child(4){left:25%;color:#37a66a;animation-duration:14s;animation-delay:-4s}
+.carnival-fall i:nth-child(5){left:32%;color:#9b59b6;animation-duration:12s;animation-delay:-10s}
+.carnival-fall i:nth-child(6){left:39%;color:#ed7d31;animation-duration:15s;animation-delay:-5s}
+.carnival-fall i:nth-child(7){left:46%;color:#e33d75;animation-duration:10s;animation-delay:-1s}
+.carnival-fall i:nth-child(8){left:53%;color:#f3b51b;animation-duration:13s;animation-delay:-8s}
+.carnival-fall i:nth-child(9){left:60%;color:#348bd5;animation-duration:11s;animation-delay:-3s}
+.carnival-fall i:nth-child(10){left:67%;color:#37a66a;animation-duration:14s;animation-delay:-11s}
+.carnival-fall i:nth-child(11){left:74%;color:#9b59b6;animation-duration:12s;animation-delay:-6s}
+.carnival-fall i:nth-child(12){left:81%;color:#ed7d31;animation-duration:15s;animation-delay:-2s}
+.carnival-fall i:nth-child(13){left:88%;color:#e33d75;animation-duration:10s;animation-delay:-9s}
+.carnival-fall i:nth-child(14){left:95%;color:#f3b51b;animation-duration:13s;animation-delay:-4s}
+.carnival-fall i:nth-child(15){left:22%;color:#348bd5;animation-duration:16s;animation-delay:-12s}
+.carnival-fall i:nth-child(16){left:78%;color:#37a66a;animation-duration:17s;animation-delay:-13s}
+.carnival-fall b{font-size:clamp(48px,7vw,92px);color:#e44b9a;opacity:.72;text-shadow:0 1px 4px #fff8;}
+.carnival-fall b:nth-of-type(1){left:8%;animation-duration:17s;animation-delay:-8s}
+.carnival-fall b:nth-of-type(2){left:36%;color:#f1b52c;animation-duration:19s;animation-delay:-14s}
+.carnival-fall b:nth-of-type(3){left:64%;color:#548bd8;animation-duration:16s;animation-delay:-5s}
+.carnival-fall b:nth-of-type(4){left:89%;color:#55a66d;animation-duration:20s;animation-delay:-11s}
+@keyframes carnival-fall-down{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}10%{opacity:.95}85%{opacity:.9}100%{transform:translate3d(35px,112vh,0) rotate(540deg);opacity:0}}
+@keyframes seasonal-icon-bounce{from{transform:translateY(-1px) rotate(-3deg)}to{transform:translateY(2px) rotate(3deg)}}
+@keyframes summer-icon-float{from{transform:translateY(1px)}to{transform:translateY(-3px)}}
+@media(max-width:600px){
+ .seasonal-topbar{gap:5px;padding-left:7px;padding-right:7px}
+ .seasonal-topbar-icons{gap:3px;font-size:16px}
+ .seasonal-topbar .seasonal-message{padding:2px 5px;font-size:12px}
+ .seasonal-atmosphere .christmas-tree{right:calc(16px + 48px + 10px);bottom:16px;font-size:clamp(72px,19vw,112px)}
+ .carnival-fall b{font-size:clamp(38px,12vw,66px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .seasonal-topbar-icons,.carnival-fall i,.carnival-fall b{animation:none!important}
+}
