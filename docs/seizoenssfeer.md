@@ -5,7 +5,7 @@ Beheer via Website & communicatie > Seizoenssfeer. Kies kerst, carnaval of zomer
 
 - **Kerst:** lichtsnoer in de bovenbalk, vallende sneeuw en een kerstboom rechtsonder op de vensterbodem, links naast de knop Terug naar boven.
 - **Carnaval:** feestelijke iconen in de bovenbalk, met doorlopend neerdwarrelende confetti en serpentine-slingers.
-- **Zomer:** zonnige iconen in de bovenbalk met een lichte, zomerse uitstraling.
+- **Zomer:** zonnige iconen in de bovenbalk, langzaam draaiende zonnestralen, subtiel zwevende zonnetjes en een warme lichtgloed. De beweging is bewust rustig gehouden.
 - Bewegende decoraties zijn uitsluitend visueel en blokkeren geen links, knoppen of navigatie. Bij voorkeur voor minder beweging worden animaties uitgeschakeld via de systeeminstelling.
 
 Voer site/database/migrations/021_seasonal_atmosphere.sql afzonderlijk uit op TEST en PRODUCTIE.
