@@ -76,7 +76,7 @@ Gebruik bij CSV-import puntkomma's als scheidingsteken. De import herkent bestaa
 Ga naar Vereniging beheer → Bladmuziekarchief. Leg titel, type, componist, arrangeur, uitgever, orkest/sectie en notities vast. Catalogusgegevens kunnen via CSV worden geïmporteerd en geëxporteerd. Partituren worden als PDF geüpload (maximaal 25 MB) en veilig opgeslagen. Gebruik consequente schrijfwijzen zodat de catalogus doorzoekbaar blijft.
 
 ## Homepage: Actueel
-Op de homepage toont het blok **Actueel** links maximaal vier concerten en acties uit Verkoop & concertkaarten. Alleen items met `sales_open=1` en een `starts_at` in de toekomst worden getoond. Concerten linken naar `/bestellen`, acties naar `/acties`. Rechts staan de meest recente Facebook-nieuwsberichten. Als er geen actieve concerten of acties zijn, verschijnt links een melding. Op mobiele schermen staan de twee kolommen onder elkaar.
+Op de homepage toont het blok **Actueel** links maximaal vier concerten en acties uit Verkoop & concertkaarten. Alleen items met `sales_open=1` en een `starts_at` in de toekomst worden getoond. Concerten linken rechtstreeks naar `/kaarten?event=<event_id>` zodat direct het gekozen concert wordt geopend; acties linken naar `/acties`. Rechts staan de meest recente Facebook-nieuwsberichten. Als er geen actieve concerten of acties zijn, verschijnt links een melding. Op mobiele schermen staan de twee kolommen onder elkaar.
 
 ## 10. Agenda
 Ga naar Vereniging beheer → Agenda. Agenda-items kunnen openbaar of besloten zijn en aan doelgroepen zoals Fanfare, Slagwerk, Leerlingen of Bestuur worden gekoppeld. Leg datum, tijd, locatie, omschrijving en eventuele bijlagen vast. Controleer vóór publicatie de doelgroep en zichtbaarheid. Openbaar gepubliceerde items kunnen op de publieke website verschijnen.
@@ -205,7 +205,7 @@ SQL-migraties staan in site/database/migrations en worden niet door de deploymen
 | 021 | Instellingen voor de seizoenssfeer op de publieke website. |
 | 022 | Rol Website beheer en communicatie. |
 
-Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan voor de instelbare seizoenssfeer. Migratie 022 voegt de rol `website_communication` toe; voer deze eenmalig uit op TEST voordat de nieuwe rol wordt toegekend. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan voor de instelbare seizoenssfeer. Migratie 022 voegt de rol `website_communication` toe; migratie 023 voegt verkoopdeadlines, QR-betaalinstructies per product/actie en afhaal-/bezorggegevens toe; migratie 024 voegt `events.image_path` toe voor actie- en evenementfoto's. Migraties 022, 023 en 024 zijn als geïmporteerd in TEST bevestigd. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
 ## 21. Integraties en servervoorwaarden
 - **Facebook:** Page ID, Page Access Token, cron-secret en eventuele IP-allowlist in beschermde serverconfiguratie; zie docs/facebook-news.md.
