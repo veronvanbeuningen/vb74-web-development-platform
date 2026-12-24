@@ -68,7 +68,7 @@ De workflow verwijdert niet de volledige remote directory. FTPS-gegevens staan a
 
 **Belangrijk:** de workflow voert geen SQL-migraties uit en maakt geen databaseback-up.
 
-## 7. Database-migraties 001–020
+## 7. Database-migraties 001–022
 SQL-migraties staan in site/database/migrations en moeten handmatig worden uitgevoerd. Controleer de actuele schema-status en maak vooraf een passende back-up.
 
 | Nr. | Bestand | Doel |
@@ -93,9 +93,10 @@ SQL-migraties staan in site/database/migrations en moeten handmatig worden uitge
 | 018 | 018_content_media_title.sql | Optionele titel bij mediabestanden. |
 | 019 | 019_content_page_image_tag.sql | Fototag voor hoofdafbeelding CMS-pagina. |
 | 020 | 020_homepage_youtube_videos.sql | Twee YouTube-items voor homepagegalerij. |
-| 021 | 021_add_website_communication_role.sql | Rol Website beheer en communicatie. |
+| 021 | 021_seasonal_atmosphere.sql | Instellingen voor de seizoenssfeer op de publieke website. |
+| 022 | 022_add_website_communication_role.sql | Rol Website beheer en communicatie. |
 
-Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 voegt de rol `website_communication` toe en moet eenmalig op TEST worden uitgevoerd voordat deze rol wordt toegekend. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan. Migratie 022 voegt de rol `website_communication` toe en moet eenmalig op TEST worden uitgevoerd voordat deze rol wordt toegekend. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
 ## 8. Functionele modules en opslag
 
