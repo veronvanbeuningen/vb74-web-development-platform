@@ -242,3 +242,7 @@ Bij wijzigingen aan functionaliteit, rollen, routes, database, hosting of releas
 - Bij het aanmaken van een nieuw lid kunnen één of meer rollen worden geselecteerd. Als rollen zijn geselecteerd, is een geldig e-mailadres verplicht en wordt voor het nieuwe account een activatie-uitnodiging verstuurd.
 - De vaste lidsoort wordt intern als `Lid` opgeslagen; de selecteerbare rollen bepalen accounttoegang en verenigingsfuncties.
 - Alleen platform- en organisatiebeheerders kunnen rollen beheren. Alleen platformbeheerders kunnen de rollen `platform_admin` en `organization_admin` toekennen.
+
+
+### Toegang Bestuur
+De rol `board` heeft toegang tot alle onderdelen onder Vereniging beheer: Agenda, Bladmuziekarchief, Ledenadministratie en Verkoop & concertkaarten. Ook de bestaande bestuursrechten voor website- en communicatiebeheer blijven van kracht. Systeembeheer en het toekennen van accountrollen blijven voorbehouden aan organisatie- en platformbeheerders.
