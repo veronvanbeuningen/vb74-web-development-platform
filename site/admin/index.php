@@ -47,7 +47,7 @@ if($me){
 }
 $roleCodes=$me['roles']??[];
 $canBoardManage=(bool)array_intersect($roleCodes,['platform_admin','organization_admin','board']);
-$canMembershipManage=(bool)array_intersect($roleCodes,['platform_admin','organization_admin','membership_admin']);
+$canMembershipManage=(bool)array_intersect($roleCodes,['platform_admin','organization_admin','board','membership_admin']);
 $canSystemManage=(bool)array_intersect($roleCodes,['platform_admin','organization_admin']);
 if($_SERVER['REQUEST_METHOD']==='POST'){
  check_csrf();$action=(string)($_POST['action']??'');
