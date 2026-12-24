@@ -199,8 +199,9 @@ SQL-migraties staan in site/database/migrations en worden niet door de deploymen
 | 018 | Optionele titel bij mediabestanden. |
 | 019 | Fototag voor hoofdafbeelding CMS-pagina. |
 | 020 | Twee YouTube-items voor homepagegalerij. |
+| 021 | Rol Website beheer en communicatie. |
 
-Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 voegt de rol `website_communication` toe; voer deze eenmalig uit op TEST voordat de nieuwe rol wordt toegekend. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
 ## 21. Integraties en servervoorwaarden
 - **Facebook:** Page ID, Page Access Token, cron-secret en eventuele IP-allowlist in beschermde serverconfiguratie; zie docs/facebook-news.md.
@@ -245,4 +246,4 @@ Bij wijzigingen aan functionaliteit, rollen, routes, database, hosting of releas
 
 
 ### Toegang Bestuur
-De rol `board` heeft toegang tot alle onderdelen onder Vereniging beheer: Agenda, Bladmuziekarchief, Ledenadministratie en Verkoop & concertkaarten. Ook de bestaande bestuursrechten voor website- en communicatiebeheer blijven van kracht. Systeembeheer en het toekennen van accountrollen blijven voorbehouden aan organisatie- en platformbeheerders.
+De rol `board` heeft toegang tot alle onderdelen onder Vereniging beheer: Agenda, Bladmuziekarchief, Ledenadministratie en Verkoop & concertkaarten. De rol `board` heeft geen toegang tot website- en technisch beheer. De aparte rol `website_communication` krijgt toegang tot Website & communicatie en Techniek (e-mailinstellingen, PHP-errorlog, status en website-wiki), maar niet tot Vereniging beheer of roltoekenning. Organisatie- en platformbeheerders behouden volledige toegang.
