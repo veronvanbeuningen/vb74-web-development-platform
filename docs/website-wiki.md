@@ -261,3 +261,7 @@ De beheerpagina groepeert het aanmaken van acties/ticketverkopen en het bewerken
 - Ophalen: 31 december 2026, 10.00–12.30 uur, St. Victorstraat 24, Afferden.
 - Bezorgen: 31 december 2026, 11.00–12.30 uur; bij afwezigheid wordt de bestelling bij de voordeur geplaatst.
 - Naturel 5 stuks €5,50; naturel 10 stuks €10,00; krenten 5 stuks €6,50; krenten 10 stuks €12,00; appelbeignets 2 stuks €4,00; appelbeignets 4 stuks €7,50.
+
+
+### Actie- en evenementfoto's
+Bij het aanmaken of bewerken van een actie/evenement kun je een JPG-, PNG- of WebP-foto uploaden (automatische WebP-conversie) of een bestaande foto uit de mediabibliotheek kiezen. De bibliotheekkeuze heeft een zoekveld op titel/bestandsnaam. De gekozen afbeelding wordt boven het bijbehorende openbare bestelformulier als brede banner getoond.
