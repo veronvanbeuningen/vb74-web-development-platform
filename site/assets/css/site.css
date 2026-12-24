@@ -1048,7 +1048,7 @@ body.brand-eendracht>main{
 .seasonal-topbar-christmas .seasonal-topbar-lights{background:radial-gradient(ellipse at 5% 0%,transparent 0 16px,#34404a 17px 18px,transparent 19px),radial-gradient(circle at 8% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 18% 7px,#4c9a68 0 3px,transparent 5px),radial-gradient(circle at 28% 7px,#d66b64 0 3px,transparent 5px),radial-gradient(circle at 38% 7px,#6ba879 0 3px,transparent 5px),radial-gradient(circle at 48% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 58% 7px,#4c9a68 0 3px,transparent 5px),radial-gradient(circle at 68% 7px,#d66b64 0 3px,transparent 5px),radial-gradient(circle at 78% 7px,#6ba879 0 3px,transparent 5px),radial-gradient(circle at 88% 7px,#c94b4b 0 3px,transparent 5px),radial-gradient(circle at 98% 7px,#4c9a68 0 3px,transparent 5px);}
 
 
-/* Homepage Actueel: actieve concerten/acties links en Facebook-nieuws rechts. */
+/* Homepage Actueel: Facebook-nieuws links en actieve concerten/acties rechts. */
 body.brand-eendracht .news-preview{
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   column-gap:clamp(24px,5vw,72px);
