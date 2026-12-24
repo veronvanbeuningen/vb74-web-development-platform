@@ -109,7 +109,7 @@ De beheer-navigatie groepeert verenigingsfuncties onder **Vereniging beheer**: L
 - Agenda: agenda-items en bijlagen; doelgroepcontrole op basis van rollen/groepen.
 - Leden/accounts: personen, lidmaatschappen, gebruikers, rollen en uitnodigingen.
 - Muziek: muziekcatalogus en PDF-partituren in site/storage/music.
-- Verkoop: producten, evenementen/acties, bestellingen, orderregels en handmatig geregistreerde betalingen.
+- Verkoop: producten, evenementen/acties, bestellingen, orderregels en handmatig geregistreerde betalingen. Betaal-QR-afbeeldingen worden via de bestaande veilige media-upload (JPG/PNG/WebP naar WebP) opgeslagen; het bestaande payment_qr_url-veld bevat nu het interne bestandspad. Bij een actie wordt een ingestelde actie-QR voor het totaalbedrag getoond; anders kunnen de QR-codes van bestelde producten worden getoond.
 
 ## 9. CMS versus vaste pagina's
 De CMS-module beheert records in content_pages en content_menu_items. De publieke routering en een aantal pagina's/secties zijn rechtstreeks in site/index.php geprogrammeerd. De site gebruikt dus een gemengd model: CMS-tekst en menu-instellingen worden via beheer gewijzigd; vaste templates, bijzondere landingspagina's, formulieren en interacties vragen een codewijziging. Een vaste pagina kan tegelijk CMS- of mediabibliotheekgegevens ophalen.
