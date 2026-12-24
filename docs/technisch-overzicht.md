@@ -1,6 +1,6 @@
 # Technisch overzicht – Eendracht Digitaal
 
-**Documentstatus:** 22 december 2026  
+**Documentstatus:** 25 december 2026  
 **Repository:** veronvanbeuningen/vb74-web-development-platform  
 **Gebruikershandleiding:** [Beheerwiki](website-wiki.md)
 
@@ -68,7 +68,7 @@ De workflow verwijdert niet de volledige remote directory. FTPS-gegevens staan a
 
 **Belangrijk:** de workflow voert geen SQL-migraties uit en maakt geen databaseback-up.
 
-## 7. Database-migraties 001–022
+## 7. Database-migraties 001–024
 SQL-migraties staan in site/database/migrations en moeten handmatig worden uitgevoerd. Controleer de actuele schema-status en maak vooraf een passende back-up.
 
 | Nr. | Bestand | Doel |
@@ -95,8 +95,10 @@ SQL-migraties staan in site/database/migrations en moeten handmatig worden uitge
 | 020 | 020_homepage_youtube_videos.sql | Twee YouTube-items voor homepagegalerij. |
 | 021 | 021_seasonal_atmosphere.sql | Instellingen voor de seizoenssfeer op de publieke website. |
 | 022 | 022_add_website_communication_role.sql | Rol Website beheer en communicatie. |
+| 023 | 023_oliebollenactie_and_order_management.sql | Verkoopdeadlines, QR-betaalinstructies per product/actie, afhaal- en bezorggegevens en beheer van verkooporders. |
+| 024 | 024_event_images.sql | Afbeeldingspad bij evenementen/acties (`events.image_path`). |
 
-Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan. Migratie 022 voegt de rol `website_communication` toe en moet eenmalig op TEST worden uitgevoerd voordat deze rol wordt toegekend. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migraties 022, 023 en 024 zijn door de gebruiker als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan; 022 voegt de rol `website_communication` toe; 023 breidt verkoop en bestellingen uit; 024 voegt `events.image_path` toe. Verifieer overige statussen rechtstreeks op de database. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
 ## 8. Functionele modules en opslag
 
@@ -146,7 +148,7 @@ Bij een update van een bestaand lid worden geselecteerde bestaande accountrollen
 De rol `board` heeft uitsluitend toegang tot de modules onder Vereniging beheer: agenda, bladmuziekarchief, ledenadministratie en verkoop/concertkaarten. De aparte rol `website_communication` heeft toegang tot Website & communicatie en Techniek (e-mailinstellingen, PHP-errorlog, status en website-wiki), maar niet tot Vereniging beheer en niet tot roltoekenning. Alleen `organization_admin` en `platform_admin` kunnen rollen toekennen en beheren.
 
 ### Homepageblok Actueel
-Het homepageblok Actueel haalt maximaal vier items op uit `events` met `organization_id`, `sales_open=1`, `starts_at>NOW()` en `event_type IN ('event','action')`, oplopend op `starts_at`. Concerten linken naar `/bestellen`, acties naar `/acties`. Facebook-nieuws blijft in de rechterkolom. De twee kolommen worden op smalle schermen gestapeld. De selectie is dynamisch; er is geen extra migratie nodig.
+Het homepageblok Actueel haalt maximaal vier items op uit `events` met `organization_id`, `sales_open=1`, `starts_at>NOW()` en `event_type IN ('event','action')`, oplopend op `starts_at`. Concerten linken rechtstreeks naar `/kaarten?event=<event_id>`; acties naar `/acties`. De `/kaarten`-route laadt `site/shop/index.php` en filtert bij een geldige `event`-queryparameter op het betreffende evenement. De legacy-route `/bestellen` wordt intern herschreven naar `shop/index.php`; gebruik geen externe relatieve redirect naar `kaarten`, omdat die op padgebaseerde hosting het fysieke serverpad in de browser-URL kan laten belanden. Facebook-nieuws blijft in de rechterkolom. De twee kolommen worden op smalle schermen gestapeld. De selectie is dynamisch; er is geen extra migratie nodig.
 
 
 
@@ -156,3 +158,20 @@ Migratie 023 voegt verkoopdeadlines, QR-betaalinstructies per product/actie en a
 
 ## Migratie 024 – afbeeldingen bij verkoopacties
 `024_event_images.sql` voegt `events.image_path` toe. Beheer gebruikt de bestaande veilige image-uploadhelper (WebP-conversie) en content_media voor bibliotheekselectie; de publieke bestelpagina toont de gekoppelde afbeelding boven het formulier.
+
+
+## 14. Verkooproutes en URL-opbouw
+De applicatie draait in subdirectories (`/eendracht/test` en `/eendracht/productie`). Interne URL's moeten daarom via `app_url()` worden opgebouwd; gebruik geen filesystem-pad, `DOCUMENT_ROOT` of relatieve externe redirect als browserbestemming.
+
+| Doel | Route | Gedrag |
+|---|---|---|
+| Concert/ticketverkoop | `/kaarten?event=<event_id>` | Opent de bestelpagina voor uitsluitend het gekozen evenement. |
+| Algemeen overzicht kaarten | `/kaarten` | Opent de algemene verkoop-/bestelpagina. |
+| Acties | `/acties` | Opent het actieoverzicht/de actiepagina. |
+| Legacy bestellen | `/bestellen` | Interne rewrite naar `shop/index.php`; geen externe redirect. |
+
+De homepage maakt concertlinks met `app_url('kaarten')` en geeft het evenement-ID als queryparameter mee. De shop valideert de parameter en beperkt de evenementenlijst tot dat ID. Actielinks blijven naar `app_url('acties')` verwijzen. De .htaccess-regel voor `bestellen` moet een interne rewrite zijn: `RewriteRule ^bestellen/?$ shop/index.php [L,QSA]`. Een regel met een externe redirect naar het relatieve pad `kaarten` is onjuist voor deze subdirectory-installatie.
+
+**Diagnose bij foutieve URL:** controleer de adresbalk. Een URL met `/var/www/`, `/web/` of een ander absoluut serverpad is fout; dit zijn filesystem-locaties en nooit publieke URL's. Controleer vervolgens de href van de homepageknop, `app_url()`, de rewrite-regel in `site/.htaccess` en de uiteindelijke redirectketen.
+
+**Functionele acceptatie:** klik vanaf homepage Actueel/Tickets op een concert; verwacht `https://vb74.nl/eendracht/test/kaarten?event=<id>`, zonder serverpad, en controleer dat alleen het gekozen evenement wordt getoond. Test daarnaast `/bestellen`, `/kaarten` en `/acties`.
