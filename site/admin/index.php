@@ -701,51 +701,30 @@ try {
 <?php elseif($module==='verkoop'):?><h1>Verkoopbeheer: producten, concertkaarten & acties</h1><section class="panel"><h2>Product toevoegen</h2><form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="product"><label>Product<input name="name" required></label><label>Prijs (€)<input type="number" step=".01" min="0" name="price" required></label><label>Voorraad (leeg = onbeperkt)<input type="number" min="0" name="stock"></label><label>Omschrijving<input name="description"></label><button>Product opslaan</button></form></section><section class="panel"><h2>Aangemaakte producten bewerken</h2><?php foreach(rows($db,"SELECT * FROM shop_products WHERE organization_id=? ORDER BY name",[$orgId]) as $p):?><form method="post" class="grid" style="border-top:1px solid #e8edf2;padding:15px 0"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="edit_product"><input type="hidden" name="id" value="<?=$p['id']?>"><label>Product<input name="name" value="<?=e($p['name'])?>" required></label><label>Prijs (€)<input type="number" step=".01" min="0" name="price" value="<?=e((string)$p['price'])?>" required></label><label>Voorraad<input type="number" min="0" name="stock" value="<?=e((string)($p['stock']??''))?>"></label><label>Omschrijving<input name="description" value="<?=e($p['description']??'')?>"></label><label><input type="checkbox" name="is_active" value="1" <?=$p['is_active']?'checked':''?>> Actief / bestelbaar</label><button>Product bijwerken</button></form><?php endforeach;?></section><section class="panel"><h2>Concert of actie aanmaken</h2><form method="post" class="grid" id="create-event-form"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="event"><label>Naam<input name="title" required></label><label>Type<select name="event_type" id="new-event-type"><option value="event">Concert / evenement</option><option value="action">Actie</option></select></label><label>Datum en tijd<input type="datetime-local" name="starts_at" required></label><label>Locatie<input name="venue"></label><label id="new-ticket-price">Ticketprijs (€)<input type="number" step=".01" min="0" name="ticket_price" value="0"></label><label id="new-ticket-capacity">Maximaal aantal kaarten<input type="number" min="1" name="ticket_capacity"></label><label id="new-event-publish"><input type="checkbox" name="sales_open" value="1" checked> Kaartverkoop direct zichtbaar en geopend</label><label>Omschrijving<input name="description"></label><label id="new-action-products">Producten voor deze actie<select name="product_ids[]" multiple size="5"><?php foreach(rows($db,"SELECT id,name,price FROM shop_products WHERE organization_id=? AND is_active=1 ORDER BY name",[$orgId]) as $p):?><option value="<?=$p['id']?>"><?=e($p['name'])?> – € <?=number_format((float)$p['price'],2,',','.')?></option><?php endforeach;?></select><small>Selecteer één of meer producten. De productprijzen worden gebruikt in het bestelformulier.</small></label><button>Opslaan</button></form><script>(()=>{const type=document.getElementById('new-event-type'),price=document.getElementById('new-ticket-price'),capacity=document.getElementById('new-ticket-capacity'),products=document.getElementById('new-action-products');function sync(){const action=type.value==='action';price.hidden=action;capacity.hidden=action;products.hidden=!action;price.querySelector('input').required=!action;}type.addEventListener('change',sync);sync();})();</script></section><section class="panel"><h2>Aangemaakte evenementen en acties bewerken</h2><?php foreach(rows($db,"SELECT * FROM events WHERE organization_id=? ORDER BY starts_at DESC",[$orgId]) as $ev):?><form method="post" class="grid" style="border-top:1px solid #e8edf2;padding:15px 0"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="edit_event"><input type="hidden" name="id" value="<?=$ev['id']?>"><label>Naam<input name="title" value="<?=e($ev['title'])?>" required></label><label>Type<select name="event_type"><option value="event" <?=$ev['event_type']==='event'?'selected':''?>>Evenement / concert</option><option value="action" <?=$ev['event_type']==='action'?'selected':''?>>Actie</option></select></label><label>Datum en tijd<input type="datetime-local" name="starts_at" value="<?=e(date('Y-m-d\\TH:i',strtotime($ev['starts_at'])))?>" required></label><label>Locatie<input name="venue" value="<?=e($ev['venue']??'')?>"></label><label>Ticketprijs (€)<input type="number" step=".01" min="0" name="ticket_price" value="<?=e((string)$ev['ticket_price'])?>"></label><label>Capaciteit<input type="number" min="1" name="ticket_capacity" value="<?=e((string)($ev['ticket_capacity']??''))?>"></label><label>Omschrijving<input name="description" value="<?=e($ev['description']??'')?>"></label><label><input type="checkbox" name="sales_open" value="1" <?=$ev['sales_open']?'checked':''?>> <?=$ev['event_type']==='action'?'Toon actie op website en open bestellingen':'Kaartverkoop open'?></label><?php if($ev['event_type']==='event'):$sold=(int)(one($db,"SELECT COALESCE(SUM(i.quantity),0) AS n FROM sales_order_items i JOIN sales_orders so ON so.id=i.order_id WHERE i.event_id=? AND so.status<>'cancelled'",[$ev['id']])['n']??0);?><p><strong>Kaarten verkocht:</strong> <?=$sold?> · <strong>Resterend:</strong> <?=$ev['ticket_capacity']===null?'Onbeperkt':max(0,(int)$ev['ticket_capacity']-$sold)?></p><?php endif;?><label>Producten bij deze actie<select name="product_ids[]" multiple size="4"><?php foreach(rows($db,"SELECT id,name FROM shop_products WHERE organization_id=? AND is_active=1 ORDER BY name",[$orgId]) as $p):?><option value="<?=$p['id']?>" <?=one($db,"SELECT event_id FROM event_products WHERE event_id=? AND product_id=?",[$ev['id'],$p['id']])?'selected':''?>><?=e($p['name'])?></option><?php endforeach;?></select></label><button>Evenement / actie bijwerken</button></form><?php endforeach;?></section><section class="panel"><h2>Verkoop registreren</h2><form method="post" class="grid"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="order"><label>Type<select name="order_type"><option value="product">Product</option><option value="ticket">Concertkaart</option></select></label><label>Klantnaam<input name="customer_name" required></label><label>E-mail<input type="email" name="customer_email"></label><label>Artikel / concert<input name="item_name" required></label><label>Aantal<input type="number" name="quantity" min="1" max="500" value="1" required></label><label>Prijs per stuk (€)<input type="number" name="unit_price" min="0" step=".01" required></label><label>Notitie<input name="notes"></label><button>Verkoop registreren</button></form></section><section class="panel"><h2>Bestellingen en betalingen</h2><p><a href="/beheer?module=verkoop&export=bestellingen">Exporteer alle bestellingen naar CSV</a></p><table><tr><th>Order</th><th>Klant</th><th>Type</th><th>Totaal</th><th>Status</th><th>Betaling registreren</th></tr><?php foreach(rows($db,"SELECT * FROM sales_orders WHERE organization_id=? ORDER BY created_at DESC",[$orgId]) as $o):?><tr><td><?=e($o['order_number'])?></td><td><?=e($o['customer_name'])?></td><td><?=e($o['order_type'])?></td><td>€ <?=number_format((float)$o['total_amount'],2,',','.')?></td><td><?=e($o['status'])?></td><td><form method="post" class="inline"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><input type="hidden" name="action" value="payment"><input type="hidden" name="order_id" value="<?=$o['id']?>"><input type="number" name="amount" step=".01" min="0" value="<?=e((string)$o['total_amount'])?>" required><select name="method"><option value="bank_transfer">Bank</option><option value="cash">Contant</option><option value="pin">Pin</option><option value="online">Online</option><option value="other">Anders</option></select><select name="status"><option value="paid">Betaald</option><option value="pending">Openstaand</option></select><input name="reference" placeholder="Kenmerk"><button>Opslaan</button></form></td></tr><?php endforeach;?></table></section>
 <?php elseif($module==='errorlog'):?><?php if(!$canConfigure){http_response_code(403);exit('Geen toegang.');}?>
 <?php
-// Locate the hosting error log relative to DOCUMENT_ROOT without accepting user-supplied paths.
+// The hosting account keeps one shared error log at the account root: /root/log/error.log.
 $documentRootRaw = (string)($_SERVER['DOCUMENT_ROOT'] ?? '');
 $documentRoot = $documentRootRaw !== '' ? realpath($documentRootRaw) : false;
+$appRoot = realpath(dirname(__DIR__));
+$searchBases = array_values(array_filter([$documentRoot, $appRoot], static fn($v)=>$v!==false));
 $errorLogCandidates = [];
-if ($documentRoot !== false) {
-    $base = $documentRoot;
-    for ($i = 0; $i < 4; $i++) {
-        $candidate = rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'log' . DIRECTORY_SEPARATOR . 'test' . DIRECTORY_SEPARATOR . 'error.log';
-        $errorLogCandidates[$candidate] = [
-            'exists' => file_exists($candidate),
-            'is_file' => is_file($candidate),
-            'readable' => is_file($candidate) && is_readable($candidate),
-        ];
-        $parent = dirname($base);
-        if ($parent === $base) {
-            break;
-        }
-        $base = $parent;
+foreach($searchBases as $base){
+    for($i=0;$i<=5;$i++){
+        $candidate = rtrim($base,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'log'.DIRECTORY_SEPARATOR.'error.log';
+        $errorLogCandidates[$candidate] = ['exists'=>file_exists($candidate),'is_file'=>is_file($candidate),'readable'=>is_file($candidate)&&is_readable($candidate)];
+        $parent=dirname($base); if($parent===$base) break; $base=$parent;
     }
 }
-$errorLogPath = '';
-foreach ($errorLogCandidates as $candidate => $status) {
-    if ($status['is_file'] && $status['readable']) {
-        $errorLogPath = $candidate;
-        break;
-    }
-}
-$errorLogLines = [];
-$errorLogReadFailed = false;
-if ($errorLogPath !== '') {
-    $handle = @fopen($errorLogPath, 'rb');
-    if ($handle !== false) {
-        $size = fseek($handle, 0, SEEK_END) === 0 ? ftell($handle) : false;
-        if ($size !== false) {
-            $readSize = min((int)$size, 524288);
-            fseek($handle, -$readSize, SEEK_END);
-            $buffer = $readSize > 0 ? fread($handle, $readSize) : '';
-            $errorLogLines = array_reverse(array_slice(preg_split('/\\r?\\n/', trim((string)$buffer)) ?: [], -200));
-        } else {
-            $errorLogReadFailed = true;
-        }
+$errorLogPath='';
+foreach($errorLogCandidates as $candidate=>$status){if($status['is_file']&&$status['readable']){$errorLogPath=$candidate;break;}}
+$errorLogLines=[]; $errorLogReadFailed=false;
+if($errorLogPath!==''){
+    $handle=@fopen($errorLogPath,'rb');
+    if($handle!==false){
+        $size=fseek($handle,0,SEEK_END)===0?ftell($handle):false;
+        if($size!==false){$readSize=min((int)$size,524288);fseek($handle,-$readSize,SEEK_END);$buffer=$readSize>0?fread($handle,$readSize):'';$errorLogLines=array_reverse(array_slice(preg_split('/\\r?\\n/',trim((string)$buffer))?:[],-200));}
+        else{$errorLogReadFailed=true;}
         fclose($handle);
-    } else {
-        $errorLogReadFailed = true;
-    }
+    }else{$errorLogReadFailed=true;}
 }
 $errorLogRefreshedAt = date('d/m/Y H:i:s');
 ?>
