@@ -51,6 +51,7 @@ $canWebsiteManage=(bool)array_intersect($roleCodes,['platform_admin','organizati
 $canMembershipManage=(bool)array_intersect($roleCodes,['platform_admin','organization_admin','board','membership_admin']);
 $canSystemManage=(bool)array_intersect($roleCodes,['platform_admin','organization_admin','website_communication']);
 $canRoleManage=(bool)array_intersect($roleCodes,['platform_admin','organization_admin']);
+$websiteActions=['facebook_sync','facebook_hide','facebook_unhide','facebook_clear','seasonal_atmosphere_save','public_form_settings_save','public_form_submission_status','sponsor_save','sponsor_delete','content_image_upload','content_video_add','content_media_delete_preview','content_media_delete_confirm','content_media_update','content_page_save'];
 if($_SERVER['REQUEST_METHOD']==='POST'){
  check_csrf();$action=(string)($_POST['action']??'');
  if($action==='login'){
@@ -61,7 +62,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   } flash('Inloggen mislukt. Controleer je gegevens of accountstatus.');go('login');
  }
  if($action==='logout'){$_SESSION=[];session_destroy();go('login');}
- if($me&&!$canBoardManage&&!$canWebsiteManage&&!($canMembershipManage&&in_array($action,['member','save_member','import_members'],true))&&!in_array($action,['login','logout'],true)){http_response_code(403);exit('Je account heeft geen rechten voor deze beheeractie.');}
+ if($me&&!$canBoardManage&&!($canWebsiteManage&&in_array($action,$websiteActions,true))&&!($canMembershipManage&&in_array($action,['member','save_member','import_members'],true))&&!in_array($action,['login','logout'],true)){http_response_code(403);exit('Je account heeft geen rechten voor deze beheeractie.');}
  if(!$me){http_response_code(403);exit('Log eerst in.');}
  if(in_array($action,['facebook_sync','facebook_hide','facebook_unhide','facebook_clear'],true)){
   if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','website_communication'])){http_response_code(403);exit('Niet toegestaan.');}
