@@ -24,7 +24,7 @@ Open /beheer en log in met je persoonlijke account. Je ziet alleen onderdelen wa
 | Systeembeheer | Website-wiki | Deze documentatie. |
 | Systeembeheer | E-mailinstellingen | SMTP-configuratie en testmail. |
 
-De onderdelen Systeembeheer zijn alleen zichtbaar voor platform- en organisatiebeheerders. Een account met uitsluitend de rol Ledenadministratie ziet alleen Ledenadministratie; bij de eerste opening wordt dit onderdeel automatisch getoond. Een account met overige leden-/doelgroeprollen heeft alleen agenda-toegang. Rollen worden bij ieder verzoek opnieuw uit de database geladen, zodat wijzigingen direct doorwerken.
+De onderdelen Techniek zijn zichtbaar voor `website_communication`, `organization_admin` en `platform_admin`. Een account met uitsluitend de rol Ledenadministratie ziet alleen Ledenadministratie; bij de eerste opening wordt dit onderdeel automatisch getoond. Een account met overige leden-/doelgroeprollen heeft alleen agenda-toegang. Rollen worden bij ieder verzoek opnieuw uit de database geladen, zodat wijzigingen direct doorwerken.
 
 ## 2. Algemene werkwijze
 - Op mobiel open je de navigatie via het menu. De socialmedia-iconen staan direct onder de laatste menuoptie; ze worden dus niet onderaan het scherm vastgezet.
@@ -246,4 +246,4 @@ Bij wijzigingen aan functionaliteit, rollen, routes, database, hosting of releas
 
 
 ### Toegang Bestuur
-De rol `board` heeft toegang tot alle onderdelen onder Vereniging beheer: Agenda, Bladmuziekarchief, Ledenadministratie en Verkoop & concertkaarten. De rol `board` heeft geen toegang tot website- en technisch beheer. De aparte rol `website_communication` krijgt toegang tot Website & communicatie en Techniek (e-mailinstellingen, PHP-errorlog, status en website-wiki), maar niet tot Vereniging beheer of roltoekenning. Organisatie- en platformbeheerders behouden volledige toegang.
+De rol `board` heeft uitsluitend toegang tot de onderdelen onder Vereniging beheer: Agenda, Bladmuziekarchief, Ledenadministratie en Verkoop & concertkaarten. De rol `board` heeft geen toegang tot website- en technisch beheer. De aparte rol `website_communication` krijgt toegang tot Website & communicatie en Techniek (e-mailinstellingen, PHP-errorlog, status en website-wiki), maar niet tot Vereniging beheer of roltoekenning. Organisatie- en platformbeheerders behouden volledige toegang. Alleen deze twee beheerdersrollen kunnen rollen toekennen en wijzigen.
