@@ -133,3 +133,8 @@ Deployment en databasebeheer zijn afzonderlijke processen. TEST-deployment uploa
 
 ## 13. Documentatie en wijzigingsproces
 Bij wijzigingen aan functionaliteit, rollen, routes, database, hosting of deployment moeten docs/website-wiki.md, docs/technisch-overzicht.md en de ingebouwde wiki in site/admin/index.php worden bijgewerkt. Voeg migraties en uitvoeringsvolgorde toe, en vermeld in de PR welke tests daadwerkelijk zijn uitgevoerd.
+
+## Ledenadministratie en rolbeheer
+De beheerinterface combineert lidgegevens en accountrollen op één bewerkformulier. Het aparte overzicht voor roltoekenning is verwijderd. Bestaande leden kunnen worden gezocht op naam, e-mailadres of lidnummer. Nieuw lid toevoegen en CSV-import/-export zijn ingeklapt weergegeven.
+
+Bij een update van een bestaand lid worden geselecteerde bestaande accountrollen direct bijgewerkt; deze actie maakt geen uitnodiging aan en verstuurt geen e-mail. Bij het aanmaken van een nieuw lid kunnen rollen worden meegegeven. Alleen wanneer bij die nieuwe registratie rollen zijn gekozen, wordt een nieuw gebruikersaccount met een 48-uurs activatielink aangemaakt en de uitnodiging verzonden. De lidsoort wordt intern op `Lid` gezet. Rolbeheer blijft beperkt tot organisatiebeheerders en platformbeheerders; platform-/organisatiebeheerrollen kunnen alleen door een platformbeheerder worden toegekend.
