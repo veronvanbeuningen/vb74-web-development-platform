@@ -24,7 +24,7 @@ Open /beheer en log in met je persoonlijke account. Je ziet alleen onderdelen wa
 | Systeembeheer | Website-wiki | Deze documentatie. |
 | Systeembeheer | E-mailinstellingen | SMTP-configuratie en testmail. |
 
-De onderdelen Systeembeheer zijn alleen zichtbaar voor platform- en organisatiebeheerders. Een account met uitsluitend agenda-toegang ziet alleen de agenda.
+De onderdelen Systeembeheer zijn alleen zichtbaar voor platform- en organisatiebeheerders. Een account met uitsluitend de rol Ledenadministratie ziet alleen Ledenadministratie; bij de eerste opening wordt dit onderdeel automatisch getoond. Een account met overige leden-/doelgroeprollen heeft alleen agenda-toegang. Rollen worden bij ieder verzoek opnieuw uit de database geladen, zodat wijzigingen direct doorwerken.
 
 ## 2. Algemene werkwijze
 - Op mobiel open je de navigatie via het menu. De socialmedia-iconen staan direct onder de laatste menuoptie; ze worden dus niet onderaan het scherm vastgezet.
@@ -95,14 +95,14 @@ Ga naar Systeembeheer → E-mailinstellingen. Bevoegde beheerders kunnen SMTP co
 |---|---|
 | platform_admin | Platformbreed beheer en toekennen van beheerdersrollen. |
 | organization_admin | Organisatiebeheer, gebruikersrollen, systeembeheer en documentatie. |
-| board | Brede verenigingsbeheerrol. |
-| membership_admin | Ledenadministratie. |
+| board | Verenigingsbeheer: dashboard, agenda, ledenadministratie, bladmuziek, verkoop en website-/communicatiebeheer; geen systeembeheer. |
+| membership_admin | Alleen ledenadministratie: leden aanmaken, wijzigen, importeren en exporteren. Geen roltoekenning of website-/systeembeheer. |
 | finance | Financieel beheer en relevante exports. |
 | music_manager | Muziekbeheer en toegang tot partituren. |
 | teacher / conductor | Relevante muziek- en agendaonderdelen. |
 | member / student / fanfare / slagwerk | Lid-, leerling- of doelgroeprechten. |
 
-De applicatie controleert rechten bij zowel het tonen van menu-items als het uitvoeren van acties. Geef alleen rechten die bij de taak horen.
+De applicatie controleert rechten bij zowel het tonen van menu-items als het uitvoeren van acties. Alleen platform- en organisatiebeheerders kunnen rollen toekennen. Een bestaand account dat al aan een ander ledenrecord is gekoppeld, wordt niet automatisch aan een tweede lid gekoppeld; gebruik dan het juiste e-mailadres of laat de bestaande koppeling corrigeren. Na accountactivering wordt een eventuele bestaande beheersessie in dezelfde browser beëindigd, zodat de gebruiker expliciet met het geactiveerde e-mailadres moet inloggen.
 
 ## 14. Veelvoorkomende vragen
 - **Pagina staat niet in het menu:** controleer publicatie, bovenliggende groep, menutekst en Tonen in menu.
