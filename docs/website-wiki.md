@@ -265,3 +265,12 @@ De beheerpagina groepeert het aanmaken van acties/ticketverkopen en het bewerken
 
 ### Actie- en evenementfoto's
 Bij het aanmaken of bewerken van een actie/evenement kun je een JPG-, PNG- of WebP-foto uploaden (automatische WebP-conversie) of een bestaande foto uit de mediabibliotheek kiezen. De bibliotheekkeuze heeft een zoekveld op titel/bestandsnaam. De gekozen afbeelding wordt boven het bijbehorende openbare bestelformulier als brede banner getoond.
+
+
+## Verkooproutes en foutdiagnose ticketbestellen
+- Een concert op de homepage gebruikt de directe route `/kaarten?event=<event_id>`. Zo opent de bezoeker meteen het juiste concert.
+- Het algemene kaart-/bestelformulier staat op `/kaarten`; acties blijven via `/acties` bereikbaar.
+- `/bestellen` blijft als oude route beschikbaar, maar wordt intern door Apache naar `shop/index.php` herschreven. Er vindt geen externe redirect naar een relatief pad plaats.
+- De URL hoort op TEST te beginnen met `https://vb74.nl/eendracht/test/`. Een URL waarin `/var/www/`, `/web/` of een ander serverbestandspad voorkomt, is onjuist.
+- Bij problemen: controleer de homepage-link, de route in `site/.htaccess`, de subdirectory-opbouw in `app_url()` en de eventfilter in `site/shop/index.php`. Controleer de redirectketen en test met een bestaand evenement-ID.
+- Acceptatietest: vanaf homepage een concert aanklikken; juiste URL en alleen het gekozen evenement moeten zichtbaar zijn. Test ook `/kaarten`, `/acties` en de oude route `/bestellen`.
