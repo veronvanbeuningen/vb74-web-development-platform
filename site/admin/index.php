@@ -275,7 +275,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   go('module=leden');
  }
  if($action==='save_member'){
-  if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','membership_admin'])){http_response_code(403);exit('Niet toegestaan.');}
+  if(!array_intersect($me['roles']??[],['platform_admin','organization_admin','board','membership_admin'])){http_response_code(403);exit('Niet toegestaan.');}
   $pid=(int)($_POST['person_id']??0);$mid=(int)($_POST['membership_id']??0);$first=trim((string)($_POST['first_name']??''));$last=trim((string)($_POST['last_name']??''));$status=(string)($_POST['status']??'active');
   $exists=one($db,'SELECT p.id FROM persons p JOIN memberships m ON m.person_id=p.id WHERE p.id=? AND m.id=? AND m.organization_id=?',[$pid,$mid,$orgId]);
   if(!$exists||$first===''||$last===''||!in_array($status,['active','pending','paused','ended'],true)){flash('Controleer de lidgegevens.');go('module=leden');}
@@ -475,7 +475,7 @@ $moduleAllowed=match($module){
  'agenda'=>(bool)$me,
  'leden'=>$canMembershipManage,
  'status','errorlog','techniek','mailinstellingen'=>$canSystemManage,
- 'dashboard','statistieken','pagina','formulieren','sponsoren','media','agenda','sfeer','nieuws','bladmuziek','verkoop'=>$canBoardManage,
+ 'dashboard','statistieken','pagina','formulieren','sponsoren','media','sfeer','nieuws','bladmuziek','verkoop'=>$canBoardManage,
  default=>false
 };
 if($me&&!$moduleAllowed){http_response_code(403);exit('Je account heeft geen toegang tot dit onderdeel.');}
