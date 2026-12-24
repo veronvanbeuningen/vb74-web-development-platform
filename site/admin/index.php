@@ -252,7 +252,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     $user=one($db,'SELECT id FROM users WHERE person_id=? FOR UPDATE',[$pid]);
     if($user){
      $selected=array_values(array_unique(array_filter(array_map('strval',(array)($_POST['roles']??[])))));
-     $allowed=['board','membership_admin','finance','music_manager','teacher','conductor','member','student','fanfare','slagwerk'];
+     $allowed=['board','membership_admin','website_communication','finance','music_manager','teacher','conductor','member','student','fanfare','slagwerk'];
      if(in_array('platform_admin',$roleCodes,true))$allowed=array_merge($allowed,['organization_admin','platform_admin']);
      if(in_array('organization_admin',$selected,true)&&!in_array('platform_admin',$roleCodes,true))throw new RuntimeException('Alleen een platformbeheerder kan organisatiebeheerder toekennen.');
      if(in_array('platform_admin',$selected,true)&&!in_array('platform_admin',$roleCodes,true))throw new RuntimeException('Alleen een superbeheerder kan superbeheer toekennen.');
