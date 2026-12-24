@@ -1026,3 +1026,17 @@ body.brand-eendracht>main{
 @media(prefers-reduced-motion:reduce){
  .seasonal-topbar-icons,.carnival-fall i,.carnival-fall b{animation:none!important}
 }
+
+
+/* Summer atmosphere: slow sunbeams, drifting suns and warm light. */
+.seasonal-summer-atmosphere{position:fixed;inset:0;z-index:20;height:100vh;overflow:hidden;pointer-events:none;opacity:.72;isolation:isolate;}
+.seasonal-summer-atmosphere .summer-sun-rays{position:absolute;width:min(110vw,1200px);height:min(110vw,1200px);top:-65vw;left:50%;transform:translateX(-50%);border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,205,83,.13) 0deg 7deg,transparent 7deg 18deg);-webkit-mask-image:radial-gradient(circle,transparent 0 17%,#000 34% 72%,transparent 78%);mask-image:radial-gradient(circle,transparent 0 17%,#000 34% 72%,transparent 78%);animation:summer-rays-turn 100s linear infinite;transform-origin:50% 50%;}
+.seasonal-summer-atmosphere .summer-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 82% 12%,rgba(255,215,105,.17),transparent 38%),linear-gradient(180deg,rgba(255,241,190,.09),transparent 42%);}
+.seasonal-summer-atmosphere .summer-sun{position:absolute;color:#f5b82e;text-shadow:0 2px 12px rgba(245,184,46,.32);font-size:clamp(28px,4vw,54px);line-height:1;animation:summer-sun-drift 14s ease-in-out infinite alternate;}
+.seasonal-summer-atmosphere .summer-sun-one{top:15%;right:9%;font-size:clamp(34px,5vw,66px);animation-duration:17s;}
+.seasonal-summer-atmosphere .summer-sun-two{top:37%;left:7%;color:#f4cf67;font-size:clamp(20px,2.6vw,34px);animation-duration:21s;animation-delay:-8s;}
+.seasonal-summer-atmosphere .summer-sun-three{top:68%;right:15%;color:#f7d36b;font-size:clamp(18px,2.5vw,32px);animation-duration:19s;animation-delay:-11s;}
+@keyframes summer-rays-turn{from{rotate:0deg}to{rotate:360deg}}
+@keyframes summer-sun-drift{0%{transform:translate3d(-5px,4px,0) rotate(-8deg);opacity:.48}50%{opacity:.82}100%{transform:translate3d(12px,-12px,0) rotate(12deg);opacity:.6}}
+@media(max-width:600px){.seasonal-summer-atmosphere .summer-sun-one{top:17%;right:5%}.seasonal-summer-atmosphere .summer-sun-two{left:3%;top:43%}.seasonal-summer-atmosphere .summer-sun-three{right:7%;top:73%}.seasonal-summer-atmosphere .summer-sun-rays{top:-105vw;width:150vw;height:150vw}}
+@media(prefers-reduced-motion:reduce){.seasonal-summer-atmosphere .summer-sun-rays,.seasonal-summer-atmosphere .summer-sun{animation:none!important}}
