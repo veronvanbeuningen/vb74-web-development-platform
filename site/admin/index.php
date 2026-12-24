@@ -351,7 +351,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $id=(int)$_POST['id'];$db->prepare("UPDATE shop_products SET name=?,description=?,price=?,stock=?,is_active=?,payment_qr_url=? WHERE id=? AND organization_id=?")->execute([trim($_POST['name']),trim($_POST['description']??''),(float)$_POST['price'],($_POST['stock']??'')===''?null:(int)$_POST['stock'],isset($_POST['is_active'])?1:0,trim((string)($_POST['payment_qr_url']??''))?:null,$id,$orgId]);
   flash('Product bijgewerkt.');go('module=verkoop');
  }
- if($action==='delete_event'){$id=(int)($_POST['id']??0);$db->prepare('DELETE FROM events WHERE id=? AND organization_id=?')->execute([$id,$orgId]);flash('Actie / evenement verwijderd.');go('module=verkoop');}\n if($action==='edit_event'){
+ if($action==='delete_event'){$id=(int)($_POST['id']??0);$db->prepare('DELETE FROM events WHERE id=? AND organization_id=?')->execute([$id,$orgId]);flash('Actie / evenement verwijderd.');go('module=verkoop');}
+ if($action==='edit_event'){
   $id=(int)$_POST['id'];$eventType=($_POST['event_type']??'event')==='action'?'action':'event';
   $startsAt=str_replace('T',' ',(string)$_POST['starts_at']);if(strlen($startsAt)===16)$startsAt.=':00';
   $ticketPrice=$eventType==='event'?max(0,(float)($_POST['ticket_price']??0)):0.0;
