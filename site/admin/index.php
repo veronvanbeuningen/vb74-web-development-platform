@@ -246,7 +246,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $db->prepare("UPDATE user_invitations SET used_at=NOW() WHERE user_id=? AND used_at IS NULL")->execute([$userId]);
    $raw=bin2hex(random_bytes(32));$db->prepare("INSERT INTO user_invitations(user_id,token_hash,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 48 HOUR))")->execute([$userId,hash('sha256',$raw)]);
    $db->commit();
-   $url=((!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':'http').'://'.($_SERVER['HTTP_HOST']??'').'/account-activeren?token='.$raw;
+   $url=app_absolute_url('/account-activeren?token='.rawurlencode($raw));
    $subject='Uitnodiging beheeromgeving Muziekvereniging Eendracht';
    $body="Beste ".$member['first_name'].",\n\nJe hebt toegang gekregen tot Eendracht Digitaal. Stel binnen 48 uur je wachtwoord in via deze persoonlijke link:\n".$url."\n\nHeb je deze uitnodiging niet verwacht? Dan kun je dit bericht negeren.\n\nMuziekvereniging Eendracht";
    $sent=smtp_send($db,$orgId,$member['email'],$subject,$body);
