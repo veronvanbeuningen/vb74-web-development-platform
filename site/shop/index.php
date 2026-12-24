@@ -60,7 +60,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   }
  }
 }
-$eventsQ=$db->prepare("SELECT id,title,description,venue,starts_at,ticket_price,ticket_capacity,event_type,sales_deadline,payment_qr_url,image_path FROM events WHERE organization_id=? AND sales_open=1 AND starts_at>NOW() AND (sales_deadline IS NULL OR sales_deadline>=NOW()) AND event_type=? ORDER BY starts_at");$eventsQ->execute([$org['id'],$pageType]);$events=$eventsQ->fetchAll();
+$requestedEventId=max(0,(int)($_GET['event']??0));$eventsSql="SELECT id,title,description,venue,starts_at,ticket_price,ticket_capacity,event_type,sales_deadline,payment_qr_url,image_path FROM events WHERE organization_id=? AND sales_open=1 AND starts_at>NOW() AND (sales_deadline IS NULL OR sales_deadline>=NOW()) AND event_type=?";if($requestedEventId>0)$eventsSql.=" AND id=".$requestedEventId;$eventsSql.=" ORDER BY starts_at";$eventsQ=$db->prepare($eventsSql);$eventsQ->execute([$org['id'],$pageType]);$events=$eventsQ->fetchAll();
 $groups=[];
 foreach($events as $ev){$q=$db->prepare("SELECT p.id,p.name,p.description,p.price,p.stock FROM event_products ep JOIN shop_products p ON p.id=ep.product_id WHERE ep.event_id=? AND p.organization_id=? AND p.is_active=1 ORDER BY ep.sort_order,p.name");$q->execute([$ev['id'],$org['id']]);$ev['products']=$q->fetchAll();$groups[]=$ev;}
 $general=$db->prepare("SELECT p.id,p.name,p.description,p.price,p.stock FROM shop_products p WHERE p.organization_id=? AND p.is_active=1 AND NOT EXISTS(SELECT 1 FROM event_products ep WHERE ep.product_id=p.id) ORDER BY p.name");$general->execute([$org['id']]);$generalProducts=[];
