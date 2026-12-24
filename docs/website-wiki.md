@@ -251,3 +251,13 @@ Bij wijzigingen aan functionaliteit, rollen, routes, database, hosting of releas
 
 ### Toegang Bestuur
 De rol `board` heeft uitsluitend toegang tot de onderdelen onder Vereniging beheer: Agenda, Bladmuziekarchief, Ledenadministratie en Verkoop & concertkaarten. De rol `board` heeft geen toegang tot website- en technisch beheer. De aparte rol `website_communication` krijgt toegang tot Website & communicatie en Techniek (e-mailinstellingen, PHP-errorlog, status en website-wiki), maar niet tot Vereniging beheer of roltoekenning. Organisatie- en platformbeheerders behouden volledige toegang. Alleen deze twee beheerdersrollen kunnen rollen toekennen en wijzigen.
+
+
+## Verkoopbeheer – Tickets & Acties
+De beheerpagina groepeert het aanmaken van acties/ticketverkopen en het bewerken/verwijderen van bestaande acties achter uitklapknoppen. Bestellingen kunnen per actie of ticket worden gefilterd en afzonderlijk als CSV worden geëxporteerd. QR-code-URL's zijn instelbaar per product of actie; na bestellen wordt de bijbehorende betaalinstructie getoond. Er is geen betaalprovider of automatische betaalcontrole.
+
+### Oliebollenactie 2026
+- Bestellen tot 24 december 2026 23.59 uur.
+- Ophalen: 31 december 2026, 10.00–12.30 uur, St. Victorstraat 24, Afferden.
+- Bezorgen: 31 december 2026, 11.00–12.30 uur; bij afwezigheid wordt de bestelling bij de voordeur geplaatst.
+- Naturel 5 stuks €5,50; naturel 10 stuks €10,00; krenten 5 stuks €6,50; krenten 10 stuks €12,00; appelbeignets 2 stuks €4,00; appelbeignets 4 stuks €7,50.
