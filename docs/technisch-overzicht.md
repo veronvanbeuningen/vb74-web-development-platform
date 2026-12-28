@@ -160,6 +160,14 @@ Migratie 023 voegt verkoopdeadlines, QR-betaalinstructies per product/actie en a
 `024_event_images.sql` voegt `events.image_path` toe. Beheer gebruikt de bestaande veilige image-uploadhelper (WebP-conversie) en content_media voor bibliotheekselectie; de publieke bestelpagina toont de gekoppelde afbeelding boven het formulier.
 
 
+### Migraties 025 en 026 – muziekgenres en BUMA-uitvoeringen
+`025_music_genres_and_buma.sql` voegt de beheerde genrecatalogus en de tabel `music_work_performances` toe voor BUMA-uitvoeringen die aan een muziekstuk zijn gekoppeld. `026_music_work_multiple_genres.sql` voegt `music_work_genres` toe als many-to-many-koppeltabel, zodat één muziekstuk meerdere genres kan hebben. De applicatie gebruikt de genres in toevoegen, bewerken, CSV-import/export, filteren en het muziekoverzicht.
+
+In het formulier **Muziekstuk toevoegen** kunnen BUMA-uitvoeringen direct worden geregistreerd. De velden voor uitvoeringsjaren accepteren meerdere jaartallen, gescheiden door spaties of puntkomma's (bijvoorbeeld `2024 2025; 2026`). Bij bewerken worden BUMA-registraties per concertnaam gegroepeerd; de jaren binnen een concertgroep kunnen gezamenlijk worden aangepast en er kan een extra concertregistratie worden toegevoegd. Verschillende concertnamen blijven afzonderlijk bewerkbaar. Het BUMA-overzicht filtert op uitvoeringsjaar en kan als Excel/CSV worden geëxporteerd.
+
+**TEST-status:** migraties 025 en 026 zijn door de beheerder als geïmporteerd bevestigd. De deploymentworkflow voert SQL-migraties niet uit; controleer de status van andere omgevingen afzonderlijk.
+
+
 ## 14. Verkooproutes en URL-opbouw
 De applicatie draait in subdirectories (`/eendracht/test` en `/eendracht/productie`). Interne URL's moeten daarom via `app_url()` worden opgebouwd; gebruik geen filesystem-pad, `DOCUMENT_ROOT` of relatieve externe redirect als browserbestemming.
 
