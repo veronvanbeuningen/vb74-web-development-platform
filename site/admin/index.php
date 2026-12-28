@@ -44,7 +44,7 @@ function resolve_payment_qr(PDO $db,int $orgId,int $userId,?string $current=null
 }
 function rows(PDO $db,string $sql,array $p=[]):array{$q=$db->prepare($sql);$q->execute($p);return $q->fetchAll();}
 function one(PDO $db,string $sql,array $p=[]):?array{$q=$db->prepare($sql);$q->execute($p);return $q->fetch()?:null;}
-function parse_performed_years(string $value):array{$parts=preg_split('/[\\s;]+/',trim($value),-1,PREG_SPLIT_NO_EMPTY)?:[];$years=[];foreach($parts as $part){if(!preg_match('/^\\d{4}$/',$part))throw new RuntimeException('Gebruik jaartallen van vier cijfers, gescheiden door spaties of puntkomma’s.');$year=(int)$part;if($year<1900||$year>2100)throw new RuntimeException('Uitvoeringsjaren moeten tussen 1900 en 2100 liggen.');$years[]=$year;}return array_values(array_unique($years));}
+function parse_performed_years(string $value):array{$parts=preg_split('/[\\s;]+/',trim($value),-1,PREG_SPLIT_NO_EMPTY)?:[];$years=[];foreach($parts as $part){if(!preg_match('/^\\d{4}$/',$part))return [];$year=(int)$part;if($year<1900||$year>2100)return [];$years[]=$year;}return array_values(array_unique($years));}
 $org=one($db,"SELECT id FROM organizations WHERE code='eendracht' AND is_active=1");
 if(!$org){http_response_code(503);exit('Database niet beschikbaar of migraties ontbreken.');}
 $orgId=(int)$org['id'];
