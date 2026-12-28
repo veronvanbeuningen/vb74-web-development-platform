@@ -1,6 +1,6 @@
 # Technisch overzicht – Eendracht Digitaal
 
-**Documentstatus:** 25 december 2026  
+**Documentstatus:** 28 december 2026  
 **Repository:** veronvanbeuningen/vb74-web-development-platform  
 **Gebruikershandleiding:** [Beheerwiki](website-wiki.md)
 
