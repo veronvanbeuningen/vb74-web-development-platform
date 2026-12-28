@@ -832,7 +832,7 @@ catch(Throwable $e){$genreOptions=[];$musicBumaSchemaReady=false;}
 $selectedMusicGenres=array_values(array_intersect(array_map('strval',(array)($_GET['music_genres']??[])),array_column($genreOptions,'genre')));
 $musicWhere=['w.organization_id=?'];$musicParams=[$orgId];
 foreach($musicTextFilters as $field=>$label){$value=trim((string)($_GET['music_'.$field]??''));if($value!==''){$column=$field==='original_name'?'s.original_name':'w.'.$field;$musicWhere[]=$column.' LIKE ?';$musicParams[]='%'.$value.'%';}}
-if($selectedMusicGenres){$placeholders=implode(',',array_fill(0,count($selectedMusicGenres),'?'));$musicWhere[]="(SELECT COUNT(DISTINCT mg.genre) FROM music_work_genres mg WHERE mg.organization_id=w.organization_id AND mg.work_id=w.id AND mg.genre IN ($placeholders))=?";array_push($musicParams,...$selectedMusicGenres,count($selectedMusicGenres));}
+if($selectedMusicGenres){$placeholders=implode(',',array_fill(0,count($selectedMusicGenres),'?'));$musicWhere[]="(SELECT COUNT(DISTINCT mg.genre) FROM music_work_genres mg WHERE mg.organization_id=w.organization_id AND mg.work_id=w.id AND mg.genre IN ($placeholders))=?";$musicParams=array_merge($musicParams,$selectedMusicGenres,[count($selectedMusicGenres)]);}
 $musicSql="SELECT DISTINCT w.id,w.title,w.type,w.composer,w.arranger,w.publisher,w.ensemble,w.notes,s.id AS file_id,s.original_name FROM music_works w LEFT JOIN sheet_files s ON s.work_id=w.id AND s.organization_id=w.organization_id WHERE ".implode(' AND ',$musicWhere)." ORDER BY w.title,s.original_name";
 $musicRows=rows($db,$musicSql,$musicParams);
 ?>
