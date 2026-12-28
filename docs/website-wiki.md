@@ -73,7 +73,12 @@ Ga naar Vereniging beheer → Ledenadministratie. De administratie bevat naam, c
 Gebruik bij CSV-import puntkomma's als scheidingsteken. De import herkent bestaande leden op basis van lidnummer en, als dat ontbreekt, e-mailadres. Controleer het bestand vooraf. Een bevoegde beheerder kan rollen toekennen; de uitnodiging per e-mail is 48 uur geldig. Ken alleen minimaal noodzakelijke rechten toe.
 
 ## 9. Bladmuziekarchief
-Ga naar Vereniging beheer → Bladmuziekarchief. Leg titel, type, componist, arrangeur, uitgever, orkest/sectie en notities vast. Catalogusgegevens kunnen via CSV worden geïmporteerd en geëxporteerd. Partituren worden als PDF geüpload (maximaal 25 MB) en veilig opgeslagen. Gebruik consequente schrijfwijzen zodat de catalogus doorzoekbaar blijft.
+Ga naar Vereniging beheer → Bladmuziekarchief. Bovenaan staat het overzicht van de bladmuziek. Gebruik de compacte filters om te zoeken op de beschikbare velden, zoals titel, componist, arrangeur, uitgever en bezetting; je kunt daarnaast op één of meer genres filteren. Kies bij een muziekstuk één of meer genres. Leg verder titel, componist, arrangeur, uitgever, bezetting en notities vast. Catalogusgegevens kunnen via CSV worden geïmporteerd en geëxporteerd; de kolomnaam **Genre** wordt gebruikt, oudere CSV-bestanden met **Type** blijven ondersteund. Partituren worden als PDF geüpload (maximaal 25 MB) en veilig opgeslagen.
+
+### BUMA-uitvoeringen registreren
+Bij **Muziekstuk toevoegen** kun je direct aanvinken dat je een BUMA-uitvoering wilt registreren. Vul vervolgens de uitvoeringsjaren en de concertnaam in. Je kunt meerdere jaren in één keer opgeven, gescheiden door spaties of puntkomma's, bijvoorbeeld `2024 2025; 2026`. Sla het muziekstuk op; de BUMA-registraties worden aan dat muziekstuk gekoppeld.
+
+Bij een bestaand muziekstuk kies je **Bewerken**. Daar kun je bestaande BUMA-registraties aanpassen of een nieuwe uitvoering toevoegen. Registraties worden per concertnaam als groep getoond; de bijbehorende uitvoeringsjaren kun je gezamenlijk bewerken. Verschillende concerten blijven afzonderlijke registraties. In het BUMA-overzicht kun je per uitvoeringsjaar de geregistreerde uitvoeringen bekijken en de lijst exporteren naar Excel/CSV.
 
 ## Homepage: Actueel
 Op de homepage toont het blok **Actueel** links maximaal vier concerten en acties uit Verkoop & concertkaarten. Alleen items met `sales_open=1` en een `starts_at` in de toekomst worden getoond. Concerten linken rechtstreeks naar `/kaarten?event=<event_id>` zodat direct het gekozen concert wordt geopend; acties linken naar `/acties`. Rechts staan de meest recente Facebook-nieuwsberichten. Als er geen actieve concerten of acties zijn, verschijnt links een melding. Op mobiele schermen staan de twee kolommen onder elkaar.
@@ -203,7 +208,7 @@ SQL-migraties staan in site/database/migrations en worden niet door de deploymen
 | 019 | Fototag voor hoofdafbeelding CMS-pagina. |
 | 020 | Twee YouTube-items voor homepagegalerij. |
 | 021 | Instellingen voor de seizoenssfeer op de publieke website. |
-| 022 | Rol Website beheer en communicatie. |
+| 022 | Rol Website beheer en communicatie. |\n| 023 | Verkoopdeadlines, QR-betaalinstructies en afhaal-/bezorggegevens. |\n| 024 | Afbeeldingen bij verkoopacties en evenementen. |\n| 025 | Muziekgenres en BUMA-uitvoeringen per muziekstuk. |\n| 026 | Meerdere genres per muziekstuk. |
 
 Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan voor de instelbare seizoenssfeer. Migratie 022 voegt de rol `website_communication` toe; migratie 023 voegt verkoopdeadlines, QR-betaalinstructies per product/actie en afhaal-/bezorggegevens toe; migratie 024 voegt `events.image_path` toe voor actie- en evenementfoto's. Migraties 022, 023 en 024 zijn als geïmporteerd in TEST bevestigd. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
