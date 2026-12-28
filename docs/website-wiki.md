@@ -208,9 +208,13 @@ SQL-migraties staan in site/database/migrations en worden niet door de deploymen
 | 019 | Fototag voor hoofdafbeelding CMS-pagina. |
 | 020 | Twee YouTube-items voor homepagegalerij. |
 | 021 | Instellingen voor de seizoenssfeer op de publieke website. |
-| 022 | Rol Website beheer en communicatie. |\n| 023 | Verkoopdeadlines, QR-betaalinstructies en afhaal-/bezorggegevens. |\n| 024 | Afbeeldingen bij verkoopacties en evenementen. |\n| 025 | Muziekgenres en BUMA-uitvoeringen per muziekstuk. |\n| 026 | Meerdere genres per muziekstuk. |
+| 022 | Rol Website beheer en communicatie. |
+| 023 | Verkoopdeadlines, QR-betaalinstructies en afhaal-/bezorggegevens. |
+| 024 | Afbeeldingen bij verkoopacties en evenementen. |
+| 025 | Muziekgenres en BUMA-uitvoeringen per muziekstuk. |
+| 026 | Meerdere genres per muziekstuk. |
 
-Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan voor de instelbare seizoenssfeer. Migratie 022 voegt de rol `website_communication` toe; migratie 023 voegt verkoopdeadlines, QR-betaalinstructies per product/actie en afhaal-/bezorggegevens toe; migratie 024 voegt `events.image_path` toe voor actie- en evenementfoto's. Migraties 022, 023 en 024 zijn als geïmporteerd in TEST bevestigd. Verifieer de status van overige migraties rechtstreeks op de database. Voer een niet-idempotente migratie niet blind opnieuw uit.
+Migratiebestanden tonen wat in code beschikbaar is, niet wat op een specifieke database is toegepast. Migraties 016 en 017 zijn eerder als geïmporteerd in TEST bevestigd. Migratie 021 maakt de tabel `seasonal_atmosphere_settings` aan voor de instelbare seizoenssfeer. Migratie 022 voegt de rol `website_communication` toe; migratie 023 voegt verkoopdeadlines, QR-betaalinstructies per product/actie en afhaal-/bezorggegevens toe; migratie 024 voegt `events.image_path` toe voor actie- en evenementfoto's; migratie 025 maakt de genrecatalogus en BUMA-uitvoeringstabel `music_work_performances` beschikbaar; migratie 026 voegt de koppeltabel `music_work_genres` toe voor meerdere genres per muziekstuk. Migraties 022 t/m 026 zijn als geïmporteerd in TEST bevestigd. BUMA-registraties kunnen per muziekstuk en concertnaam meerdere uitvoeringsjaren bevatten. Verifieer de status van migraties op andere databases rechtstreeks op de betreffende database. Voer een niet-idempotente migratie niet blind opnieuw uit.
 
 ## 21. Integraties en servervoorwaarden
 - **Facebook:** Page ID, Page Access Token, cron-secret en eventuele IP-allowlist in beschermde serverconfiguratie; zie docs/facebook-news.md.
